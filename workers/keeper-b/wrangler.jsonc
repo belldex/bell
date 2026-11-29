@@ -32,6 +32,7 @@
     }
   ],
   "vars": {
+    "SPECIALIST_CONFIG": "{\"registry\":\"0xb6cbc233c252f49d3cdabdb1408d7dcd95764958\",\"stock\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"auction\":\"0xE24092Ed409DfE4edA17c80801f989f2c5D4Ac17\",\"calendar\":\"0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003\",\"halt\":\"0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B\",\"feed\":\"0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15\",\"usdg\":\"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168\",\"nvda\":\"0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC\",\"checkpointEverySeconds\":7200,\"buyUsdgRaw\":\"30000\",\"sellNvdaRaw\":\"150000000000000\"}",
     "BELL_ORACLE_MODE": "chainlink",
     "BELL_EXPECTED_CHAIN_ID": "4663",
     "BELL_ASSET_REGISTRY": "0x0d9c0c8b2065b08a8ad4abc861eb128385ef18c6",
