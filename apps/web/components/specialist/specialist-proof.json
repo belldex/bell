@@ -57,47 +57,95 @@
       "passes": "The withdrawal succeeded, the hook has no remove-liquidity flag, and the next checkpoint failed."
     }
   ],
-  "deployment": null,
+  "deployment": {
+    "chainId": 4663,
+    "label": "test",
+    "deployedAt": "2026-11-29T14:24:17.399Z",
+    "contract": "0xb6cbc233c252f49d3cdabdb1408d7dcd95764958",
+    "deployTx": "0xfca5282ef94391548c6bb132f6b12ec8c0e94a753add147360137f6b73065215",
+    "block": 125806482,
+    "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+    "constructor": {
+      "hybridAuth": "0xBaab2DaE7fF472964eD0dac40CAB1e0e795009C7",
+      "assignRole": "GOVERNANCE",
+      "bell": "0xc5d6c1d90c8a87a07e2670b99b1556e818803228",
+      "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "poolManager": "0x8b26fefa276860592d45114cb30b335dddd87b56",
+      "positionManager": "0x84da249aafa359886c6a2ae1ebdc78a6059b662d",
+      "calendar": "0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003",
+      "haltRegistry": "0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B",
+      "params": {
+        "genesis": "1795910400",
+        "epochSeconds": "86400",
+        "slotSeconds": "900",
+        "unbondDelay": "86400",
+        "d1PassBps": "8000",
+        "d2PassBps": "9000",
+        "minCheckpoints": "4",
+        "auctionBandBps": "150",
+        "minTickWidth": "600",
+        "smallSlashBps": "500",
+        "largeSlashBps": "2500",
+        "rewardShareBps": "1000",
+        "maxRewardPerEpoch": "100000",
+        "checkpointTip": "1000",
+        "minBondBell": "100000000000000000000",
+        "minBondUsdg": "1000000"
+      },
+      "stocks": [
+        {
+          "symbol": "NVDA",
+          "stockId": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+          "auction": "0xE24092Ed409DfE4edA17c80801f989f2c5D4Ac17",
+          "poolId": "0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef",
+          "minBuyQuote": "20000",
+          "minSellBase": "100000000000000",
+          "minLiquidity": "100000000000"
+        }
+      ]
+    },
+    "note": "Test instance: short epochs and a short unbond delay so the whole lifecycle can be measured in days. Run by a team wallet, labelled as such. No owner, no setters, no proxy."
+  },
   "epochs": [],
   "events": [],
   "specialist": null,
   "replay": {
     "S1": {
-      "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "verdict": "PASS",
+      "note": "code at 0xb6cBC233c252F49d3CdAbDb1408D7dCd95764958, the EIP-1967 implementation and admin slots are zero, and the only state-changing functions are assign, bond, checkpoint, closeEpoch, fund, recordAuction, registerPosition, requestUnbond, unbond: no owner, no setter. The only privileged one is assign, which needs a HybridAuth authorization. Sourcify reports a match (runtime match, creation match)."
     },
     "S2": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No bond and assignment yet."
     },
     "S3": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No auction cycle has been recorded yet."
     },
     "S4": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No checkpoint has been taken yet."
     },
     "S5": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No epoch has been scored yet."
     },
     "S6": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No epoch has paid a reward yet."
     },
     "S7": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No slash has happened yet."
     },
     "S8": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "No slash has landed inside an unbond delay yet."
     },
     "S9": {
       "verdict": "PENDING",
-      "note": "SpecialistRegistry is not deployed on mainnet yet."
+      "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
     }
   },
-  "lastBuild": "2026-11-28T05:47:34.508Z"
+  "lastBuild": "2026-11-29T14:26:26.690Z"
 }

@@ -493,6 +493,14 @@ contract SpecialistRegistryTest is SpBase {
         assertEq(ok, 0);
     }
 
+    function testTheSpecialistCannotSampleItself() external {
+        _bondAndAssign();
+        _toEpoch(1);
+        vm.prank(spec);
+        vm.expectRevert(SpecialistRegistry.SpecialistCannotSample.selector);
+        reg.checkpoint(STOCK);
+    }
+
     function testOneCheckpointPerSlot() external {
         _bondAndAssign();
         _toEpoch(1);

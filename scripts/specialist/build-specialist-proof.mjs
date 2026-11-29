@@ -62,8 +62,10 @@ if (!deploy) {
   const writers = artifact.abi.filter((x) => x.type === 'function' && !['view', 'pure'].includes(x.stateMutability)).map((x) => x.name).sort();
   const allowed = ['assign', 'bond', 'checkpoint', 'closeEpoch', 'fund', 'recordAuction', 'registerPosition', 'requestUnbond', 'unbond'];
   const bad = writers.filter((w) => !allowed.includes(w));
+  let sourcify = 'Sourcify lookup unavailable';
+  try { const j = await (await fetch(`https://sourcify.dev/server/v2/contract/4663/${R}`)).json(); if (j?.match) sourcify = `Sourcify reports a ${j.match} (runtime ${j.runtimeMatch}, creation ${j.creationMatch})`; else sourcify = 'Sourcify has no match for this address'; } catch { /* offline */ }
   proof.replay.S1 = code && code !== '0x' && noProxy && !bad.length
-    ? PASS(`code at ${R}, the EIP-1967 implementation and admin slots are zero, and the only state-changing functions are ${writers.join(', ')}: no owner, no setter. The only privileged one is assign, which needs a HybridAuth authorization.`)
+    ? PASS(`code at ${R}, the EIP-1967 implementation and admin slots are zero, and the only state-changing functions are ${writers.join(', ')}: no owner, no setter. The only privileged one is assign, which needs a HybridAuth authorization. ${sourcify}.`)
     : FAIL(`code ${code ? 'present' : 'missing'}, no proxy slots ${noProxy}, unexpected writers ${bad.join(',') || 'none'}`);
 
   // Event rows for the page.

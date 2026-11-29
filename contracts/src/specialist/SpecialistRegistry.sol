@@ -194,6 +194,7 @@ contract SpecialistRegistry {
     error WrongPool();
     error NotOpenSession();
     error SlotDone();
+    error SpecialistCannotSample();
     error NotScoredYet();
     error CycleNotFinal();
     error NoSuchCycle();
@@ -355,10 +356,13 @@ contract SpecialistRegistry {
 
     // ---------------------------------------------------------------- D2
 
-    /// @notice Record one floor-duty sample for the current slot. Anyone may call; the caller earns the tip while the reward pool has it.
+    /// @notice Record one floor-duty sample for the current slot. Anyone but the Specialist may call; the caller earns the tip while the reward pool has it.
     function checkpoint(bytes32 stock) external nonReentrant {
         address specialist = specialistOf[stock];
         if (specialist == address(0)) revert NoSpecialist();
+        // The Specialist cannot choose the moment of its own sample. Whoever else calls first in a slot picks the moment, so the position cannot be
+        // stacked just before a call that the Specialist itself times.
+        if (msg.sender == specialist) revert SpecialistCannotSample();
         uint64 epoch = epochOf(block.timestamp);
         if (epoch < startEpoch[stock]) revert NotScoredYet();
         if (epochs[stock][epoch].closed) revert EpochNotOver();

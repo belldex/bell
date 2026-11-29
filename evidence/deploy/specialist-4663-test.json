@@ -1,10 +1,10 @@
 {
   "chainId": 4663,
   "label": "test",
-  "deployedAt": "2026-11-28T05:52:28.098Z",
-  "contract": "0x425e56e630e6104616ed2b348d0902ad386f5ce1",
-  "deployTx": "0xf949944b691aaf15f85dfea475b0f8c9c53549d2b295c3220115114edf25e0ed",
-  "block": 124816259,
+  "deployedAt": "2026-11-29T14:24:17.399Z",
+  "contract": "0xb6cbc233c252f49d3cdabdb1408d7dcd95764958",
+  "deployTx": "0xfca5282ef94391548c6bb132f6b12ec8c0e94a753add147360137f6b73065215",
+  "block": 125806482,
   "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
   "constructor": {
     "hybridAuth": "0xBaab2DaE7fF472964eD0dac40CAB1e0e795009C7",
@@ -16,7 +16,7 @@
     "calendar": "0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003",
     "haltRegistry": "0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B",
     "params": {
-      "genesis": "1795824000",
+      "genesis": "1795910400",
       "epochSeconds": "86400",
       "slotSeconds": "900",
       "unbondDelay": "86400",
