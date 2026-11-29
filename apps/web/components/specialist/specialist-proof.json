@@ -107,16 +107,62 @@
     "note": "Test instance: short epochs and a short unbond delay so the whole lifecycle can be measured in days. Run by a team wallet, labelled as such. No owner, no setters, no proxy."
   },
   "epochs": [],
-  "events": [],
-  "specialist": null,
+  "events": [
+    {
+      "name": "SpecialistBonded",
+      "tx": "0x1fbaf93ae64818fdeebfe1739022708784275d80b255d071fdd599234b06c074",
+      "block": 125831415,
+      "ts": 1795964979,
+      "args": {
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "bell": "100000000000000000000",
+        "usdg": "1000000"
+      }
+    },
+    {
+      "name": "RewardPoolFunded",
+      "tx": "0x0ff2315c243167ae4eddcdeca6247e5a22ddf015b380e1ab311032eb0170272a",
+      "block": 125831679,
+      "ts": 1795965006,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "from": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+        "usdg": "500000"
+      }
+    },
+    {
+      "name": "SpecialistAssigned",
+      "tx": "0x91f9a43fa31f30ca7ea2fb7f80f223d30fd895f9740459870b576fb5281fd33e",
+      "block": 125832894,
+      "ts": 1795965140,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "startEpoch": "1",
+        "leafIndex": 7
+      }
+    },
+    {
+      "name": "PositionRegistered",
+      "tx": "0xcf100e5d58422107aa7c940ce740d65cd17c89b5a443794dc1ad80daa056f4a8",
+      "block": 125833283,
+      "ts": 1795965183,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "tokenId": "7"
+      }
+    }
+  ],
+  "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
   "replay": {
     "S1": {
       "verdict": "PASS",
       "note": "code at 0xb6cBC233c252F49d3CdAbDb1408D7dCd95764958, the EIP-1967 implementation and admin slots are zero, and the only state-changing functions are assign, bond, checkpoint, closeEpoch, fund, recordAuction, registerPosition, requestUnbond, unbond: no owner, no setter. The only privileged one is assign, which needs a HybridAuth authorization. Sourcify reports a match (runtime match, creation match)."
     },
     "S2": {
-      "verdict": "PENDING",
-      "note": "No bond and assignment yet."
+      "verdict": "PASS",
+      "note": "0xf3784048450e72596cd18bF079aED441894176e4 bonded 100 BELL and 1 USDG in tx 0x1fbaf93ae64818fdeebfe1739022708784275d80b255d071fdd599234b06c074. The assignment, tx 0x91f9a43fa31f30ca7ea2fb7f80f223d30fd895f9740459870b576fb5281fd33e, spent HybridAuth GOVERNANCE leaf 7 (ECDSA and SHRINCS together); scoring starts at epoch 1."
     },
     "S3": {
       "verdict": "PENDING",
@@ -147,5 +193,5 @@
       "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
     }
   },
-  "lastBuild": "2026-11-29T14:26:26.690Z"
+  "lastBuild": "2026-11-29T15:18:35.947Z"
 }
