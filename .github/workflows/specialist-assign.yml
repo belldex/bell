@@ -8,14 +8,19 @@ on:
   workflow_dispatch:
     inputs:
       label:
-        description: "Registry instance: test or production"
+        description: "Registry instance: test (NVDA), ant or production"
         type: choice
-        options: [test, production]
+        options: [test, ant, production]
         required: true
       specialist:
         description: "The bonded Specialist address"
         type: string
         required: true
+      stock:
+        description: "Stock symbol the registry serves: NVDA or ANT"
+        type: choice
+        options: [NVDA, ANT]
+        default: NVDA
       dry:
         description: "Only simulate with the real signer, send nothing"
         type: boolean
@@ -63,12 +68,13 @@ jobs:
           BELL_PQ_MAINNET_ENCRYPTION_KEY: ${{ secrets.BELL_PQ_MAINNET_ENCRYPTION_KEY }}
           LABEL: ${{ inputs.label }}
           SPECIALIST: ${{ inputs.specialist }}
+          STOCK: ${{ inputs.stock }}
           DRY: ${{ inputs.dry }}
         run: |
-          case "$LABEL" in test|production) ;; *) echo "unknown label"; exit 1;; esac
+          case "$LABEL" in test|ant|production) ;; *) echo "unknown label"; exit 1;; esac
           if ! echo "$SPECIALIST" | grep -Eq '^0x[0-9a-fA-F]{40}$'; then echo "bad address"; exit 1; fi
           flag="--broadcast"; if [ "$DRY" = "true" ]; then flag=""; fi
-          node scripts/specialist/assign.mjs --label "$LABEL" --specialist "$SPECIALIST" $flag | tee assign.log
+          node scripts/specialist/assign.mjs --label "$LABEL" --specialist "$SPECIALIST" --stock "$STOCK" $flag | tee assign.log
 
       - name: Save the signer state
         if: always()

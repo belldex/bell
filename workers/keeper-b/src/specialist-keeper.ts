@@ -10,7 +10,7 @@
  * No state is kept between runs: everything is read from the chain. Secrets: SPECIALIST_CALLER_KEY, SPECIALIST_TEST_KEY, RH_MAINNET_RPC_PRIMARY,
  * RH_MAINNET_RPC_SECONDARY. Variable: SPECIALIST_CONFIG, a JSON object (see specialistConfig in scripts/specialist/worker-config.mjs).
  */
-import { createPublicClient, createWalletClient, http, fallback, parseAbi, maxUint256 } from 'viem';
+import { createPublicClient, createWalletClient, http, fallback, parseAbi, maxUint256, keccak256, encodeAbiParameters } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { buildCalendarActivation } from './calendar-maintenance.mjs';
 
@@ -37,7 +37,9 @@ const AUCTION_ABI = parseAbi([
   'function cycleSummary(uint64) view returns (uint64 cycleOpenTime,uint64 deadline,uint8 cycleStage,uint160 priceX96,uint128 matchedBase,bool finalized)',
   'function submitOrder(bool isBuyer,uint128 amountIn,uint160 limitPriceX96) returns (uint32)',
   'function armNext() returns (bool)',
+  'function armResume() returns (bool)',
 ]);
+const POOL_ABI = parseAbi(['function extsload(bytes32) view returns (bytes32)']);
 const LEAF = '(bytes32 assetId,uint32 year,uint32 index,uint64 start,uint64 end,uint8 phase,bytes32 provenanceHash)';
 const CAL_ABI = parseAbi([
   `function currentInterval(bytes32) view returns (${LEAF})`,
@@ -59,9 +61,24 @@ export function limitX96(usdgPerStock, factor) {
   return BigInt(Math.round(((usdgPerStock * factor * 1e6) / 1e18) * 2 ** 96));
 }
 
+/** One registry per config: SPECIALIST_CONFIG and, when there is a second stock, SPECIALIST_CONFIG_2. */
 export async function tick(env) {
-  if (!env.SPECIALIST_CONFIG) return;
-  const cfg = JSON.parse(env.SPECIALIST_CONFIG);
+  for (const raw of [env.SPECIALIST_CONFIG, env.SPECIALIST_CONFIG_2]) {
+    if (!raw) continue;
+    try { await run(env, JSON.parse(raw)); } catch (e) { log({ action: 'failed', error: short(e) }); }
+  }
+}
+
+/** USDG per share from the pool's own slot0, for a stock that has no Chainlink aggregator. */
+async function poolPrice(pc, c) {
+  const slot = keccak256(encodeAbiParameters([{ type: 'bytes32' }, { type: 'uint256' }], [c.poolId, 6n]));
+  const w = BigInt(await pc.readContract({ address: c.poolManager, abi: POOL_ABI, functionName: 'extsload', args: [slot] }));
+  const sqrt = Number(w & ((1n << 160n) - 1n)) / 2 ** 96;
+  const raw = sqrt * sqrt; // currency1 raw per currency0 raw
+  return c.usdgIsCurrency0 ? 1e12 / raw : raw * 1e12;
+}
+
+async function run(env, cfg) {
   const urls = [env.RH_MAINNET_RPC_PRIMARY, env.RH_MAINNET_RPC_SECONDARY].filter(Boolean);
   const transport = fallback(urls.map((u) => http(u, { retryCount: 2, retryDelay: 1000, timeout: 15000 })));
   const pc = createPublicClient({ transport, pollingInterval: 2000 });
@@ -144,9 +161,13 @@ async function placeOrders({ env, cfg, pc, send, now, specialist }) {
     if (o[0].toLowerCase() === me.address.toLowerCase() && !o[5]) { if (o[4]) hasBuy = true; else hasSell = true; }
   }
   if (hasBuy && hasSell) return;
-  const round = await pc.readContract({ address: cfg.feed, abi: FEED_ABI, functionName: 'latestRoundData' });
-  if (now - Number(round[3]) > FEED_MAX_AGE) return log({ step: 'orders', action: 'skipped', reason: 'reference is stale' });
-  const ref = Number(round[1]) / 1e8;
+  let ref;
+  if (cfg.priceFromPool) ref = await poolPrice(pc, cfg.priceFromPool);
+  else {
+    const round = await pc.readContract({ address: cfg.feed, abi: FEED_ABI, functionName: 'latestRoundData' });
+    if (now - Number(round[3]) > FEED_MAX_AGE) return log({ step: 'orders', action: 'skipped', reason: 'reference is stale' });
+    ref = Number(round[1]) / 1e8;
+  }
   const buyUsdg = BigInt(cfg.buyUsdgRaw ?? '30000'); const sellNvda = BigInt(cfg.sellNvdaRaw ?? '150000000000000');
   for (const [token, amount] of [[cfg.usdg, buyUsdg], [cfg.nvda, sellNvda]]) {
     const [bal, allowance] = await Promise.all([pc.readContract({ address: token, abi: ERC20, functionName: 'balanceOf', args: [me.address] }), pc.readContract({ address: token, abi: ERC20, functionName: 'allowance', args: [me.address, cfg.auction] })]);
@@ -185,5 +206,12 @@ async function calendarStep({ cfg, pc, send, caller, now }) {
       const sim = await pc.simulateContract({ address: cfg.auction, abi: AUCTION_ABI, functionName: 'armNext', account: caller });
       if (sim.result) log({ step: 'calendar', action: 'armNext', ...(await send(caller, { address: cfg.auction, abi: AUCTION_ABI, functionName: 'armNext' }, 500_000n)) });
     } catch (e) { log({ step: 'calendar', action: 'armNext', skipped: short(e) }); }
+  }
+  // After a halt the auction reopens through a resume cycle: arm it while the halt registry says RESUME_AUCTION.
+  if (cfg.halt && Number(await pc.readContract({ address: cfg.halt, abi: HALT_ABI, functionName: 'phase', args: [assetId] })) === 2) {
+    try {
+      const sim = await pc.simulateContract({ address: cfg.auction, abi: AUCTION_ABI, functionName: 'armResume', account: caller });
+      if (sim.result) log({ step: 'calendar', action: 'armResume', ...(await send(caller, { address: cfg.auction, abi: AUCTION_ABI, functionName: 'armResume' }, 500_000n)) });
+    } catch (e) { log({ step: 'calendar', action: 'armResume', skipped: short(e) }); }
   }
 }

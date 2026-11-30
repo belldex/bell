@@ -21,7 +21,7 @@ try { for (const l of readFileSync('.env', 'utf8').split(/\r?\n/)) { const m = l
 for (const [k, v] of Object.entries(process.env)) if (v) env[k] = v;
 const deploy = JSON.parse(readFileSync(`evidence/deploy/specialist-4663-${arg('label', 'test')}.json`, 'utf8'));
 const R = getAddress(deploy.contract); const BELL = deploy.constructor.bell; const USDG = deploy.constructor.usdg;
-const STOCK = keccak256(stringToHex('NVDA'));
+const STOCK = deploy.constructor.stocks[0].stockId;
 const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
 const pc = createPublicClient({ transport: http(rpc) });
 const acct = (n) => privateKeyToAccount(env[n].startsWith('0x') ? env[n] : `0x${env[n]}`);

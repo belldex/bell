@@ -32,14 +32,21 @@ if (await pc.getChainId() !== 4663) throw new Error('RPC is not Robinhood mainne
 
 const BELL = '0xc5d6c1d90c8a87a07e2670b99b1556e818803228';
 const USDG = pq.assetDescriptors.USDG.token;
-const NVDA_POOL = '0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef';
+const SYMBOL = arg('stock', 'NVDA');
+// One entry per stock the registry can serve. ANT's pool is on the halt-stack factory, so its auction has the halt-resume path.
+const STOCKS = {
+  NVDA: { pool: '0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef', registry: pq.contracts.auctionRegistry, hook: '0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0', minBuy: '0.02', minSell: '0.0001', minLiquidity: 100_000_000_000n },
+  ANT: { pool: '0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940', registry: halt.contracts.auctionRegistry, hook: '0x5839006Fdb458b81e50d9d393A775c1B5F406cc0', minBuy: '0.02', minSell: '0.0002', minLiquidity: 1_100_000_000_000n },
+};
+if (!STOCKS[SYMBOL]) throw new Error(`unknown stock ${SYMBOL}`);
+const NVDA_POOL = STOCKS[SYMBOL].pool;
 const hybridAuth = halt.reused.hybridAuth;
 const registry = halt.reused.assetRegistry === pq.contracts.assetRegistry ? pq.contracts.assetRegistry : pq.contracts.assetRegistry;
 const calendar = pq.contracts.calendarRegistry;
 const haltRegistry = halt.contracts.haltRegistry;
-const auctionRegistry = pq.contracts.auctionRegistry;
+const auctionRegistry = STOCKS[SYMBOL].registry;
 const auction = await pc.readContract({ address: auctionRegistry, abi: parseAbi(['function auctionFor(bytes32) view returns (address)']), functionName: 'auctionFor', args: [NVDA_POOL] });
-if (/^0x0+$/.test(auction)) throw new Error('the NVDA pool has no auction');
+if (/^0x0+$/.test(auction)) throw new Error(`the ${SYMBOL} pool has no auction`);
 
 const epochSeconds = Number(arg('epoch-seconds', 7 * 86400));
 const day = 86400;
@@ -52,8 +59,8 @@ const params = {
   minBondBell: parseUnits(arg('min-bond-bell', '100'), 18), minBondUsdg: parseUnits(arg('min-bond-usdg', '1'), 6),
 };
 const stocks = [{
-  stockId: keccak256(stringToHex('NVDA')), auction, poolId: NVDA_POOL,
-  minBuyQuote: parseUnits(arg('min-buy-usdg', '0.02'), 6), minSellBase: parseUnits(arg('min-sell-nvda', '0.0001'), 18), minLiquidity: 100_000_000_000n,
+  stockId: keccak256(stringToHex(SYMBOL)), auction, poolId: NVDA_POOL,
+  minBuyQuote: parseUnits(arg('min-buy-usdg', STOCKS[SYMBOL].minBuy), 6), minSellBase: parseUnits(arg('min-sell', arg('min-sell-nvda', STOCKS[SYMBOL].minSell)), 18), minLiquidity: STOCKS[SYMBOL].minLiquidity,
 }];
 const ASSIGN_ROLE = keccak256(stringToHex('GOVERNANCE'));
 const args = [hybridAuth, ASSIGN_ROLE, BELL, USDG, mainnet.poolManager, mainnet.positionManager, calendar, haltRegistry, params, stocks];
@@ -79,9 +86,9 @@ writeFileSync(`evidence/deploy/specialist-4663-${label}.json`, `${JSON.stringify
   constructor: {
     hybridAuth, assignRole: 'GOVERNANCE', bell: BELL, usdg: USDG, poolManager: mainnet.poolManager, positionManager: mainnet.positionManager, calendar, haltRegistry,
     params: Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])),
-    stocks: [{ symbol: 'NVDA', stockId: stocks[0].stockId, auction, poolId: NVDA_POOL, minBuyQuote: String(stocks[0].minBuyQuote), minSellBase: String(stocks[0].minSellBase), minLiquidity: String(stocks[0].minLiquidity) }],
+    stocks: [{ symbol: SYMBOL, hook: STOCKS[SYMBOL].hook, stockId: stocks[0].stockId, auction, poolId: NVDA_POOL, minBuyQuote: String(stocks[0].minBuyQuote), minSellBase: String(stocks[0].minSellBase), minLiquidity: String(stocks[0].minLiquidity) }],
   },
-  note: label === 'test'
+  note: label !== 'production'
     ? 'Test instance: short epochs and a short unbond delay so the whole lifecycle can be measured in days. Run by a team wallet, labelled as such. No owner, no setters, no proxy.'
     : 'No owner, no setters, no proxy. Epochs are one week, the unbond delay is 14 days.',
 }, null, 2)}\n`);
