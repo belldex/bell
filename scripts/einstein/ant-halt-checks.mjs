@@ -88,13 +88,16 @@ export async function haltChecks({ pc, proof, out }) {
     else if (c.V4?.swapTx) {
       // The registry keeps the last halt's record: a renewal would have moved its expiresAt, a resume would have set resumedAt. Reading it needs no log
       // query (RPCs cap eth_getLogs ranges) and stays true until the next halt overwrites it.
-      const cur = await pc.readContract({ address: reg, abi: REG, functionName: 'current', args: [asset] });
+      // It is read at the block of the swap that proves the lapse, not at the head: a later, unrelated halt (the labelled team test of 30 Nov) overwrites the
+      // record, and that must not turn this historical proof into a fail.
+      const s = await rc(pc, c.V4.swapTx);
+      const at = s ? { blockNumber: s.blockNumber } : {};
+      const cur = await pc.readContract({ address: reg, abi: REG, functionName: 'current', args: [asset], ...at });
       const sameHalt = cur.haltId === ev.args.haltId;
       const untouched = sameHalt && cur.resumedAt === 0n && cur.expiresAt === ev.args.expiresAt;
       const touched = untouched ? [] : [1];
-      const s = await rc(pc, c.V4.swapTx);
       const t = s ? await ts(pc, s) : 0; const fee = s ? feeOf(s, pool) : null; const want = sessionFee(t);
-      const phase = ['NORMAL', 'HALTED', 'RESUME_AUCTION'][await pc.readContract({ address: reg, abi: REG, functionName: 'phase', args: [asset] })];
+      const phase = ['NORMAL', 'HALTED', 'RESUME_AUCTION'][await pc.readContract({ address: reg, abi: REG, functionName: 'phase', args: [asset], ...at })];
       out.V4 = touched.length === 0 && phase === 'NORMAL' && s?.status === 'success' && t > Number(ev.args.expiresAt) && want.fee && fee === want.fee
         ? { verdict: 'PASS', note: `The halt recorded in ${v.v4.haltTx.slice(0, 10)}… was never renewed or resumed (the registry's record of it still has its original expiry and no resume); it lapsed by itself at ${new Date(Number(ev.args.expiresAt) * 1000).toISOString()}, the registry reads NORMAL, and a swap after that paid ${fee} pips, the fee of the session it happened in.` }
         : { verdict: 'FAIL', note: `halt record untouched ${untouched} (same halt ${sameHalt}), registry ${phase}, swap ${s?.status} at ${t}, fee ${fee}, session fee ${want.fee}` };
