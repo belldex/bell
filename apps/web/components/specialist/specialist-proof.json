@@ -220,6 +220,40 @@
         "tickUpper": 231420,
         "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
       }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x9edb40ab4051f01a5a2d75bbf119dd342ac15f67f88ef1389751575ca59f2726",
+      "block": 126426686,
+      "ts": 1796031966,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "135",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xaa445472a5265dd7b52d95eb7c63158e156d2fad927ae91b813d69168a57ae72",
+      "block": 126493643,
+      "ts": 1796039166,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "143",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
     }
   ],
   "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
@@ -238,7 +272,7 @@
     },
     "S4": {
       "verdict": "PASS",
-      "note": "4 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
+      "note": "6 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
     },
     "S5": {
       "verdict": "PENDING",
@@ -261,5 +295,5 @@
       "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
     }
   },
-  "lastBuild": "2026-11-30T07:56:50.995Z"
+  "lastBuild": "2026-11-30T12:05:00.454Z"
 }

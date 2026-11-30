@@ -25,7 +25,7 @@ const STOCK = deploy.constructor.stocks[0].stockId;
 const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
 const pc = createPublicClient({ transport: http(rpc) });
 const acct = (n) => privateKeyToAccount(env[n].startsWith('0x') ? env[n] : `0x${env[n]}`);
-const who = arg('from', 'specialist') === 'deployer' ? acct('RH_MAINNET_DEPLOYER_PRIVATE_KEY') : acct('LP_TEST_PRIVATE_KEY');
+const who = arg('key') ? acct(arg('key')) : arg('from', 'specialist') === 'deployer' ? acct('RH_MAINNET_DEPLOYER_PRIVATE_KEY') : acct('LP_TEST_PRIVATE_KEY');
 const wc = createWalletClient({ account: who, transport: http(rpc) });
 const REG = parseAbi([
   'function bond(uint128,uint128)', 'function registerPosition(uint256)', 'function fund(bytes32,uint256)', 'function requestUnbond()', 'function unbond()',

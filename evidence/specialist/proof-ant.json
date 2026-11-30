@@ -117,6 +117,16 @@
       "checkpointsPassed": 7,
       "outcome": 2,
       "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75"
+    },
+    {
+      "epoch": 5,
+      "start": 1796032800,
+      "cycles": 0,
+      "cyclesPassed": 0,
+      "checkpoints": 8,
+      "checkpointsPassed": 8,
+      "outcome": 1,
+      "tx": "0x46489c901af3d094fea8ad00afe064d089de2ff72e177753c27cabe467d50c09"
     }
   ],
   "events": [
@@ -485,6 +495,204 @@
         "bell": "95000000000000000000",
         "usdg": "950000"
       }
+    },
+    {
+      "name": "SpecialistBonded",
+      "tx": "0xbe671388d7b68afd41e94c0607295b47bd657a836e4d525efc34839a370b75c3",
+      "block": 126378945,
+      "ts": 1796026770,
+      "args": {
+        "specialist": "0xbF7D95961719e9dD20079E1929218aff6d69376e",
+        "bell": "100000000000000000000",
+        "usdg": "1000000"
+      }
+    },
+    {
+      "name": "SpecialistAssigned",
+      "tx": "0x05d0229195b76f69d755ba473033eb8977dfc1911bf96567296bc8e70e7e030e",
+      "block": 126380075,
+      "ts": 1796026901,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "specialist": "0xbF7D95961719e9dD20079E1929218aff6d69376e",
+        "startEpoch": "5",
+        "leafIndex": 9
+      }
+    },
+    {
+      "name": "PositionRegistered",
+      "tx": "0xd1646b16359a8882baa9388d775bb63f9b6a3d2c3ab08dff75c3afcaa9328a24",
+      "block": 126380129,
+      "ts": 1796026908,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "specialist": "0xbF7D95961719e9dD20079E1929218aff6d69376e",
+        "tokenId": "8"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xb7e324caa7d4d4d026a93ba7850f421be7f2944b581a5198b008e2770af6f70e",
+      "block": 126435037,
+      "ts": 1796032866,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "40",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x91c04a0bfdef4de6c27524ca58dff87781b3dd450d0e76fad0b0ed3b2eafddf4",
+      "block": 126446304,
+      "ts": 1796034066,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "41",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xf94f60b01f47755c1ffbb2a50c00b5047c5646c2b340749b71150ff3a7c377bc",
+      "block": 126454011,
+      "ts": 1796034906,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "42",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xc927d4db0cd6c5622978596d6774d476af4632020ca799b05cff388a1054239a",
+      "block": 126462765,
+      "ts": 1796035866,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "43",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xbc4622bf1fd2ff9aeafaeefaf8b99dc935bfbd17c37a0a76cc0596008edc1551",
+      "block": 126470712,
+      "ts": 1796036705,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "44",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x70e8b4c4eb359f91f575f016d609d034fdaa5aa6e5b5e0cd322a264d0dd546ff",
+      "block": 126479621,
+      "ts": 1796037665,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "45",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x309773abcb1947d87d111c9ae1db809dcba854afb66bb6e8c8ae98a216716c5e",
+      "block": 126487523,
+      "ts": 1796038506,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "46",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xab6a993b2fe0898156cb43206dfaa266ebfba126e591a45291c0759fd1ac37c5",
+      "block": 126496431,
+      "ts": 1796039466,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "slot": "47",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "EpochScored",
+      "tx": "0x46489c901af3d094fea8ad00afe064d089de2ff72e177753c27cabe467d50c09",
+      "block": 126502145,
+      "ts": 1796040065,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "5",
+        "specialist": "0xbF7D95961719e9dD20079E1929218aff6d69376e",
+        "outcome": 1,
+        "d1Measured": false,
+        "d1Pass": true,
+        "d2Measured": true,
+        "d2Pass": true
+      }
+    },
+    {
+      "name": "Rewarded",
+      "tx": "0x46489c901af3d094fea8ad00afe064d089de2ff72e177753c27cabe467d50c09",
+      "block": 126502145,
+      "ts": 1796040065,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "specialist": "0xbF7D95961719e9dD20079E1929218aff6d69376e",
+        "epoch": "5",
+        "usdg": "32700"
+      }
     }
   ],
   "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
@@ -503,15 +711,15 @@
     },
     "S4": {
       "verdict": "PASS",
-      "note": "15 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
+      "note": "23 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
     },
     "S5": {
       "verdict": "PASS",
-      "note": "1 epoch scored; the outcome, both duty flags and the measured flags of each were recomputed from the checkpoint and cycle events and match."
+      "note": "2 epochs scored; the outcome, both duty flags and the measured flags of each were recomputed from the checkpoint and cycle events and match."
     },
     "S6": {
-      "verdict": "PENDING",
-      "note": "No epoch has paid a reward yet."
+      "verdict": "PASS",
+      "note": "1 reward paid: 0.0327 USDG to 0xbF7D95961719e9dD20079E1929218aff6d69376e in tx 0x46489c901af3d094fea8ad00afe064d089de2ff72e177753c27cabe467d50c09."
     },
     "S7": {
       "verdict": "PASS",
@@ -526,5 +734,5 @@
       "note": "The Specialist withdrew liquidity in tx 0x88b7bb3c8b545d0000910d4400c81fbff5e43487d5165ccb018e30d31f85ecb5: it succeeded, no log came from the hook 0x5839006Fdb458b81e50d9d393A775c1B5F406cc0, and the hook address carries no remove-liquidity flag. The next checkpoint, tx 0xef1df93b50c67bac8eb1d1bbcb8ad765e8428f009e0281524499e3f9ee4ed750, failed and was recorded as a failed slot."
     }
   },
-  "lastBuild": "2026-11-30T07:56:21.448Z"
+  "lastBuild": "2026-11-30T12:04:21.030Z"
 }
