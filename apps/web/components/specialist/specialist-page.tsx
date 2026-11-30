@@ -15,6 +15,7 @@ const SECTIONS = [
   { id: "duties", label: "Duties", desc: "What must show up, and how it is measured." },
   { id: "scorecard", label: "Scorecard", desc: "Epoch by epoch, from the chain." },
   { id: "claims", label: "Claims", desc: "Nine claims, replayed from the chain." },
+  { id: "test", label: "Test day", desc: "We broke it on purpose. The contract held." },
   { id: "limits", label: "Honest limits", desc: "What v1 does not do." },
 ] as const;
 
@@ -38,6 +39,20 @@ const merged: Record<string, { verdict: Verdict; note: string; on?: string }> = 
   return [id, { ...base, on: hit ?? undefined }];
 }));
 const OUTCOME = ["Void", "Passed", "One duty missed", "Removed"];
+
+/** The labelled test of 30 Nov 2026 on the ANT registry, every row with the transaction that proves it. */
+const TEST_DAY: { t: string; ok: boolean; text: string; tx?: string }[] = [
+  { t: "04:13", ok: true, text: "Halt on the ANT pool, labelled TEAM_TEST. Not a real exchange halt. The resume auction opens." },
+  { t: "04:28", ok: false, text: "Our keeper hit a request limit and placed no orders. The contract recorded a missed duty. That was our fault, and it was scored anyway." },
+  { t: "05:50", ok: true, text: "Unbond requested, so the penalty has to land inside the delay.", tx: "0xe62083522b0b8c97af21774ecf61c2c9fde3241cdcd304c02b4f9e7e186e3b43" },
+  { t: "06:01", ok: true, text: "Epoch 2 scored: 5 BELL burned, 0.05 USDG into the reward pool.", tx: "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75" },
+  { t: "06:07", ok: true, text: "Half the liquidity pulled straight out of the position. The hook is never called.", tx: "0x88b7bb3c8b545d0000910d4400c81fbff5e43487d5165ccb018e30d31f85ecb5" },
+  { t: "06:21", ok: false, text: "The next floor checkpoint fails, as it should.", tx: "0xef1df93b50c67bac8eb1d1bbcb8ad765e8428f009e0281524499e3f9ee4ed750" },
+  { t: "07:56", ok: true, text: "Unbond paid out before epoch 3 closed, which the contract allows.", tx: "0x268ebb72d7061b8079c611a9399aaead4462f25623ecdd14a1e8eea30699d578" },
+  { t: "08:21", ok: true, text: "A second team wallet, bonded with 100 BELL and 1 USDG, is assigned from epoch 5.", tx: "0x05d0229195b76f69d755ba473033eb8977dfc1911bf96567296bc8e70e7e030e" },
+  { t: "12:00", ok: true, text: "Epoch 5 scored: eight of eight checkpoints passed and 0.0327 USDG is paid.", tx: "0x46489c901af3d094fea8ad00afe064d089de2ff72e177753c27cabe467d50c09" },
+];
+const TOKEN = (n: string) => `/assets/tokens/${n}`;
 
 const short = (v: string, a = 8, b = 6) => `${v.slice(0, a)}…${v.slice(-b)}`;
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
@@ -119,21 +134,33 @@ export function SpecialistPage() {
               </div>
               <div className="up-chips">
                 {dep ? <span className="up-chip"><i />LIVE ON MAINNET</span> : <span className="up-chip"><i />BUILT AND TESTED, NOT DEPLOYED</span>}
-                {isTest && dep && <span className="up-chip"><i />TEST INSTANCE, TEAM WALLET</span>}
+                {passes === total && <span className="up-chip"><i />{passes} OF {total} CLAIMS PROVEN</span>}
+                {isTest && dep && <span className="up-chip"><i />TEST INSTANCE, TEAM WALLETS</span>}
                 <span className="up-chip"><i />NO OWNER, NO PROXY</span>
               </div>
             </div>
             <figure className="up-art sp-art" style={{ margin: 0 }}>
-              <span className="up-art__badge">THE SPECIALIST · NVDA</span>
+              <span className="up-art__badge">THE SPECIALIST · LIVE ON MAINNET</span>
               <div className="sp-badge">
-                <small>ONE NAME PER STOCK</small>
-                <b>NVDA</b>
+                <div className="sp-score"><b>{passes}<span>/{total}</span></b><small>CLAIMS PROVEN, REPLAYED FROM THE CHAIN</small></div>
+                <ul className="sp-regs">
+                  <li>
+                    <span className="sp-coin"><img src={TOKEN("ant.png")} alt="" width={40} height={40} /></span>
+                    <div><b>ANT</b><small>2-hour epochs · all {total} claims proven</small></div>
+                    {pa.specialist ? <A path={`address/${pa.specialist}`}>{short(pa.specialist, 6, 4)}</A> : <em>none yet</em>}
+                  </li>
+                  <li>
+                    <span className="sp-coin"><img src={TOKEN("nvda.svg")} alt="" width={40} height={40} /></span>
+                    <div><b>NVDA</b><small>1-day epochs · first epoch closes Tue 1 Dec</small></div>
+                    {p.specialist ? <A path={`address/${p.specialist}`}>{short(p.specialist, 6, 4)}</A> : <em>none yet</em>}
+                  </li>
+                </ul>
                 <dl>
-                  <div><dt>SPECIALIST</dt><dd>{p.specialist ? <A path={`address/${p.specialist}`}>{short(p.specialist, 8, 6)}</A> : "none assigned yet"}</dd></div>
-                  <div><dt>ANT SPECIALIST</dt><dd>{pa.specialist ? <A path={`address/${pa.specialist}`}>{short(pa.specialist, 8, 6)}</A> : "none assigned yet"}</dd></div>
                   <div><dt>EPOCHS SCORED</dt><dd>{p.epochs.length + pa.epochs.length}</dd></div>
                   <div><dt>SLASHES</dt><dd>{slashes}</dd></div>
+                  <div><dt>REWARDS PAID</dt><dd>{merged.S6?.verdict === "PASS" ? "yes" : "not yet"}</dd></div>
                 </dl>
+                <div className="sp-bond"><span className="sp-coin sp-coin--sm"><img src="/assets/bell-logo-transparent.png" alt="" width={22} height={26} /></span><span className="sp-coin sp-coin--sm"><img src={TOKEN("usdg.png")} alt="" width={26} height={26} /></span><small>BOND: 100 BELL + 1 USDG PER SPECIALIST</small></div>
               </div>
             </figure>
           </div>
@@ -143,8 +170,8 @@ export function SpecialistPage() {
           <div className="up-wrap up-stats__grid">
             <div className="up-stat"><b>{passes}<span>/{total}</span></b><small>claims replayed from the chain</small></div>
             <div className="up-stat"><b>2</b><small>duties, both read from onchain state</small></div>
-            <div className="up-stat"><b>{epochDays}<span> {epochDays === 1 ? "day" : "days"}</span></b><small>per scoring epoch{isTest ? " on the test instance" : ""}</small></div>
-            <div className="up-stat"><b>{unbondDays}<span> {unbondDays === 1 ? "day" : "days"}</span></b><small>unbond delay, duties still apply</small></div>
+            <div className="up-stat"><b>{epochDays}<span> {epochDays === 1 ? "day" : "days"}</span></b><small>per scoring epoch{isTest ? " on NVDA, 2 hours on ANT" : ""}</small></div>
+            <div className="up-stat"><b>{unbondDays}<span> {unbondDays === 1 ? "day" : "days"}</span></b><small>unbond delay on NVDA, 2 hours on ANT, duties still apply</small></div>
           </div>
         </section>
 
@@ -183,7 +210,7 @@ export function SpecialistPage() {
             <div className="up-sec__head"><h2>NVDA scorecard</h2></div>
             <Scorecard pr={p} />
             <div className="up-sec__head" style={{ marginTop: 40 }}><h2>ANT scorecard</h2></div>
-            <p className="up-sec__lede">A second test registry, for ANT. ANT&apos;s pool runs the auction with the halt-resume path, so an Opening Bell cycle can be run on a labelled team halt instead of waiting for the next weekend. Its epochs last two hours.</p>
+            <p className="up-sec__lede">A second test registry, for ANT. ANT&apos;s pool runs the auction with the halt-resume path, so an Opening Bell cycle can be run on a labelled team halt instead of waiting for the next weekend. Its epochs last two hours. Epoch 2 is the planned miss and Epoch 5 is the first full epoch of the second Specialist wallet. Epochs 3 and 4 are not scored: the first Specialist unbonded before epoch 3 ended, and the second was assigned inside epoch 4.</p>
             <Scorecard pr={pa} fine />
           </div>
         </section>
@@ -207,6 +234,29 @@ export function SpecialistPage() {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="test">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>We broke it on purpose. The contract held.</h2></div>
+            <p className="up-sec__lede">Monday 30 November 2026, UTC, on the ANT registry. We forced a missed duty, took the slash, pulled liquidity out and let the next checkpoint fail. Every row with a transaction can be opened on the explorer.</p>
+            <div className="sp-tokens" aria-hidden="true">
+              <span className="sp-coin"><img className="bell" src="/assets/bell-logo-transparent.png" alt="" width={26} height={30} /></span>
+              <span className="sp-coin"><img src={TOKEN("ant.png")} alt="" width={40} height={40} /></span>
+              <span className="sp-coin"><img src={TOKEN("nvda.svg")} alt="" width={40} height={40} /></span>
+              <span className="sp-coin"><img src={TOKEN("usdg.png")} alt="" width={40} height={40} /></span>
+            </div>
+            <ol className="sp-day">
+              {TEST_DAY.map((r) => (
+                <li key={r.t} data-ok={r.ok ? "1" : "0"}>
+                  <time>{r.t}</time>
+                  <i aria-hidden="true" />
+                  <span>{r.text}</span>
+                  {r.tx ? <A path={`tx/${r.tx}`}>{short(r.tx, 8, 6)}</A> : <em />}
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 

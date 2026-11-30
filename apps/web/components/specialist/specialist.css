@@ -10,3 +10,39 @@
 .sp-slash { margin-top: 28px; }
 .sp code { font-family: var(--font-geist-mono, "Geist Mono"), monospace; font-size: .92em; color: var(--u-red2); }
 @media (min-width: 900px) { .sp-duties { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hero board: score, the two registries with token marks, and the bond. */
+.sp-score { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px dashed var(--u-line2); }
+.sp-score b { font-size: clamp(60px, 7vw, 92px); font-weight: 700; letter-spacing: -.07em; line-height: .9; color: var(--u-red); text-shadow: 0 0 34px rgba(224, 67, 79, .45); }
+.sp-score b span { color: var(--u-txt); opacity: .8; }
+.sp-score small { font: 500 12px/1.4 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .14em; color: var(--u-dim); max-width: 210px; }
+.sp-regs { list-style: none; margin: 0; padding: 0; }
+.sp-regs li { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px dashed var(--u-line); }
+.sp-regs li b { display: block; font-size: 20px; letter-spacing: -.01em; }
+.sp-regs li small { display: block; margin-top: 3px; font: 500 11.5px/1.35 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .06em; color: var(--u-dim); }
+.sp-regs li a, .sp-regs li em { font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--u-red2); font-style: normal; }
+.sp-coin { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 55%, rgba(224, 67, 79, .16)); border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, .45), inset 0 2px 6px rgba(255, 255, 255, .3), inset 0 -6px 12px rgba(120, 20, 30, .3); }
+.sp-coin img { width: 62%; height: 62%; object-fit: contain; border-radius: 50%; background: #f4f1ea; padding: 3px; }
+.sp-coin--sm { width: 36px; height: 36px; }
+.sp-coin--sm img { width: 60%; height: 60%; background: transparent; padding: 0; }
+.sp-bond { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.sp-bond small { font: 500 11.5px/1.3 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .1em; color: var(--u-dim); }
+.sp-badge dl { margin-top: 4px; }
+
+/* The test day: a vertical timeline. */
+.sp-tokens { display: flex; gap: 14px; margin: 4px 0 26px; }
+.sp-day { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--u-line2); margin-left: 6px; }
+.sp-day li { position: relative; display: grid; grid-template-columns: 64px 1fr auto; gap: 6px 18px; align-items: baseline; padding: 14px 0 14px 28px; border-bottom: 1px dashed var(--u-line); }
+.sp-day li i { position: absolute; left: -8px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: var(--u-txt); box-shadow: 0 0 0 4px #121212, 0 0 14px rgba(242, 239, 232, .55); }
+.sp-day li[data-ok="0"] i { background: var(--u-red); box-shadow: 0 0 0 4px #121212, 0 0 16px rgba(224, 67, 79, .8); }
+.sp-day time { font: 600 15px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--u-dim); letter-spacing: .04em; }
+.sp-day li[data-ok="0"] time { color: var(--u-red2); }
+.sp-day li span { font-size: 18px; line-height: 1.4; color: var(--u-txt); }
+.sp-day li a { font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--u-red2); text-decoration: none; border-bottom: 1px dotted currentColor; }
+@media (max-width: 680px) {
+  .sp-day li { grid-template-columns: 1fr; padding-left: 22px; }
+  .sp-regs li { grid-template-columns: auto 1fr; } .sp-regs li a, .sp-regs li em { grid-column: 2; }
+}
+.sp-coin img.bell { background: #101010; padding: 9px 11px; object-fit: contain; }
