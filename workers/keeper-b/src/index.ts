@@ -962,7 +962,10 @@ const worker = {
     }
     // The Specialist registry: record finished auction cycles, score finished epochs, take floor checkpoints, and (for the test Specialist) place the
     // Opening Bell orders. Every call is simulated first. Isolated like the bot above.
-    if (env.SPECIALIST_CONFIG && Math.floor(nowSeconds / 60) % 2 === 0) {
+    // The Specialist keeper is its own Worker (own subrequest budget), called through a service binding every minute.
+    if (env.SPECIALIST) {
+      ctx.waitUntil(env.SPECIALIST.fetch('https://specialist/tick').catch((e) => console.error('specialist call failed', String(e?.message ?? e).slice(0, 160))));
+    } else if (env.SPECIALIST_CONFIG && Math.floor(nowSeconds / 60) % 2 === 0) {
       ctx.waitUntil(specialistTick(env).catch((e) => console.error('specialist tick failed', String(e?.shortMessage ?? e?.message ?? e).slice(0, 160))));
     }
     // ANT's calendar interval is switched on here, not from the owner's computer; its price rides in the swap. Independent of the work below.

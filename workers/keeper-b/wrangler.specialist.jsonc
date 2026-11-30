@@ -1,0 +1,11 @@
+{
+  "name": "bell-specialist-keeper",
+  "main": "src/specialist-worker.ts",
+  "compatibility_date": "2026-10-24",
+  "compatibility_flags": ["nodejs_compat"],
+    "vars": {
+    "SPECIALIST_CONFIG": "{\"registry\":\"0xb6cbc233c252f49d3cdabdb1408d7dcd95764958\",\"stock\":\"0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb\",\"auction\":\"0xE24092Ed409DfE4edA17c80801f989f2c5D4Ac17\",\"calendar\":\"0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003\",\"halt\":\"0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B\",\"feed\":\"0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15\",\"usdg\":\"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168\",\"nvda\":\"0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC\",\"checkpointEverySeconds\":7200,\"buyUsdgRaw\":\"30000\",\"sellNvdaRaw\":\"150000000000000\",\"calendarRoot\":{\"root\":\"0x3d8a6bad26d975ac2725b862c4e8e626f8588dc825864e0ad7f2fee1be6dacf7\",\"year\":2026,\"coverageStart\":1794633363,\"coverageEnd\":1798761600,\"capabilityMask\":30},\"calendarRootsUrl\":\"https://raw.githubusercontent.com/belldex/bell/main/evidence/deploy/calendar-roots-NVDA.json\"}",
+    "SPECIALIST_CONFIG_2": "{\"registry\":\"0xf9a97a28268d9f3f7b5dee86724eb106f74bd5b1\",\"stock\":\"0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57\",\"auction\":\"0x7d34bc0B5bA6506d98C373681f4ef6F39A110A2a\",\"calendar\":\"0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003\",\"halt\":\"0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B\",\"usdg\":\"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168\",\"nvda\":\"0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373\",\"priceFromPool\":{\"poolManager\":\"0x8b26fefa276860592d45114cb30b335dddd87b56\",\"poolId\":\"0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940\",\"usdgIsCurrency0\":true},\"checkpointEverySeconds\":1200,\"buyUsdgRaw\":\"60000\",\"sellNvdaRaw\":\"700000000000000\",\"calendarRoot\":{\"root\":\"0xe0d59218fdeb5f4ab2b10064e454a4490d54a90b58f52d514d7977f0ebc3c33d\",\"year\":2026,\"coverageStart\":1795407371,\"coverageEnd\":1798761600,\"capabilityMask\":30},\"calendarRootsUrl\":\"https://raw.githubusercontent.com/belldex/bell/main/evidence/deploy/calendar-roots-ANT.json\"}"
+  },
+  "observability": { "enabled": true }
+}
