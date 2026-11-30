@@ -17,7 +17,8 @@ const rpcUrl = arg('rpc', process.env.RPC_URL ?? null);
 const label = arg('label', 'test');
 const read = (f, d) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : d);
 const deploy = read(`evidence/deploy/specialist-4663-${label}.json`, null);
-const exit = read('evidence/specialist/exit.json', null);
+const suffix = label === 'test' ? '' : `-${label}`;
+const exit = read(`evidence/specialist/exit${suffix}.json`, null);
 const BURN = '0x000000000000000000000000000000000000dead';
 const CLAIMS = [
   ['S1', 'The registry cannot be changed', 'Code on chain, no proxy slots, no owner or setter in the ABI.', 'All three hold.'],
@@ -179,8 +180,8 @@ if (!deploy) {
 }
 
 mkdirSync('evidence/specialist', { recursive: true });
-writeFileSync('evidence/specialist/proof.json', `${JSON.stringify(proof, null, 2)}\n`);
+writeFileSync(`evidence/specialist/proof${suffix}.json`, `${JSON.stringify(proof, null, 2)}\n`);
 mkdirSync('apps/web/components/specialist', { recursive: true });
-copyFileSync('evidence/specialist/proof.json', 'apps/web/components/specialist/specialist-proof.json');
+copyFileSync(`evidence/specialist/proof${suffix}.json`, `apps/web/components/specialist/specialist-proof${suffix}.json`);
 const counts = Object.values(proof.replay).reduce((a, r) => { a[r.verdict] = (a[r.verdict] ?? 0) + 1; return a; }, {});
-console.log(`wrote evidence/specialist/proof.json: ${JSON.stringify(counts)}`);
+console.log(`wrote evidence/specialist/proof${suffix}.json: ${JSON.stringify(counts)}`);

@@ -2,6 +2,7 @@ import { LandingEffects } from "@/components/landing/gyevo/landing-effects";
 import { LandingNav } from "@/components/landing/gyevo/landing-nav";
 import { CopyCommand } from "@/components/einstein/copy-command";
 import proof from "./specialist-proof.json";
+import proofAnt from "./specialist-proof-ant.json";
 import "../upstairs/upstairs.css";
 import "./specialist.css";
 
@@ -29,6 +30,13 @@ type Proof = {
   lastBuild: string;
 };
 const p = proof as unknown as Proof;
+const pa = proofAnt as unknown as Proof;
+/** A claim is proven when it passes on either test registry; the note says which one. */
+const merged: Record<string, { verdict: Verdict; note: string; on?: string }> = Object.fromEntries(Object.keys(p.replay).map((id) => {
+  const hit = p.replay[id]?.verdict === "PASS" ? "NVDA" : pa.replay[id]?.verdict === "PASS" ? "ANT" : null;
+  const base = hit === "ANT" ? pa.replay[id] : p.replay[id];
+  return [id, { ...base, on: hit ?? undefined }];
+}));
 const OUTCOME = ["Void", "Passed", "One duty missed", "Removed"];
 
 const short = (v: string, a = 8, b = 6) => `${v.slice(0, a)}…${v.slice(-b)}`;
@@ -69,15 +77,30 @@ function Lifecycle() {
   );
 }
 
+function Scorecard({ pr, fine }: { pr: Proof; fine?: boolean }) {
+  const when = (ts: number) => (fine ? new Date(ts * 1000).toISOString().slice(5, 16).replace("T", " ") : day(ts));
+  if (pr.epochs.length === 0) {
+    return <p className="up-sec__lede">{pr.deployment ? "No epoch has been scored yet. Each row below is written by the contract when anyone closes a finished epoch." : "The registry is not deployed yet. Each epoch the contract scores will appear here, straight from its EpochScored events."}</p>;
+  }
+  return (
+    <div className="up-table"><table>
+      <thead><tr><th>EPOCH (UTC)</th><th>OPENING BELL</th><th>FLOOR CHECKPOINTS</th><th>RESULT</th><th>TX</th></tr></thead>
+      <tbody>{pr.epochs.map((e) => (
+        <tr key={e.epoch}><td>{when(e.start)}</td><td>{e.cycles ? `${e.cyclesPassed} of ${e.cycles}` : "not measured"}</td><td>{e.checkpoints ? `${e.checkpointsPassed} of ${e.checkpoints}` : "none"}</td><td>{OUTCOME[e.outcome]}</td><td><A path={`tx/${e.tx}`}>{short(e.tx)}</A></td></tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
 export function SpecialistPage() {
   const dep = p.deployment;
-  const passes = Object.values(p.replay).filter((r) => r.verdict === "PASS").length;
+  const passes = Object.values(merged).filter((r) => r.verdict === "PASS").length;
   const total = p.claims.length;
   const prm = dep?.constructor.params;
   const epochDays = prm ? Number(prm.epochSeconds) / 86400 : 7;
   const unbondDays = prm ? Number(prm.unbondDelay) / 86400 : 14;
   const isTest = p.label === "test";
-  const slashes = p.epochs.filter((e) => e.outcome >= 2).length;
+  const slashes = [...p.epochs, ...pa.epochs].filter((e) => e.outcome >= 2).length;
   return (
     <div className="lp lp--bell up sp" id="top" data-phase="dark">
       <a className="lp-skip" href="#main">Skip to content</a>
@@ -107,7 +130,8 @@ export function SpecialistPage() {
                 <b>NVDA</b>
                 <dl>
                   <div><dt>SPECIALIST</dt><dd>{p.specialist ? <A path={`address/${p.specialist}`}>{short(p.specialist, 8, 6)}</A> : "none assigned yet"}</dd></div>
-                  <div><dt>EPOCHS SCORED</dt><dd>{p.epochs.length}</dd></div>
+                  <div><dt>ANT SPECIALIST</dt><dd>{pa.specialist ? <A path={`address/${pa.specialist}`}>{short(pa.specialist, 8, 6)}</A> : "none assigned yet"}</dd></div>
+                  <div><dt>EPOCHS SCORED</dt><dd>{p.epochs.length + pa.epochs.length}</dd></div>
                   <div><dt>SLASHES</dt><dd>{slashes}</dd></div>
                 </dl>
               </div>
@@ -157,16 +181,10 @@ export function SpecialistPage() {
         <section className="up-sec" id="scorecard">
           <div className="up-wrap">
             <div className="up-sec__head"><h2>NVDA scorecard</h2></div>
-            {p.epochs.length === 0 ? (
-              <p className="up-sec__lede">{dep ? "No epoch has been scored yet. Each row below is written by the contract when anyone closes a finished epoch." : "The registry is not deployed yet. Each epoch the contract scores will appear here, straight from its EpochScored events."}</p>
-            ) : (
-              <div className="up-table"><table>
-                <thead><tr><th>EPOCH (UTC)</th><th>OPENING BELL</th><th>FLOOR CHECKPOINTS</th><th>RESULT</th><th>TX</th></tr></thead>
-                <tbody>{p.epochs.map((e) => (
-                  <tr key={e.epoch}><td>{day(e.start)}</td><td>{e.cycles ? `${e.cyclesPassed} of ${e.cycles}` : "not measured"}</td><td>{e.checkpoints ? `${e.checkpointsPassed} of ${e.checkpoints}` : "none"}</td><td>{OUTCOME[e.outcome]}</td><td><A path={`tx/${e.tx}`}>{short(e.tx)}</A></td></tr>
-                ))}</tbody>
-              </table></div>
-            )}
+            <Scorecard pr={p} />
+            <div className="up-sec__head" style={{ marginTop: 40 }}><h2>ANT scorecard</h2></div>
+            <p className="up-sec__lede">A second test registry, for ANT. ANT&apos;s pool runs the auction with the halt-resume path, so an Opening Bell cycle can be run on a labelled team halt instead of waiting for the next weekend. Its epochs last two hours.</p>
+            <Scorecard pr={pa} fine />
           </div>
         </section>
 
@@ -176,14 +194,14 @@ export function SpecialistPage() {
             <p className="up-sec__lede">Every claim links to a transaction. Nothing here is typed by hand: one script rebuilds each verdict from the chain, and pending is never a pass.</p>
             <div className="up-claims">
               {p.claims.map((c) => {
-                const r = p.replay[c.id];
+                const r = merged[c.id];
                 const v = r?.verdict ?? "PENDING";
                 return (
                   <article key={c.id} className="up-claim" data-v={v}>
                     <span className="up-claim__id">{c.id}</span>
                     {v === "PASS" && <span className="up-claim__ok" aria-label="Proven">&#10003;</span>}
                     <h3>{CLAIM_TITLES[c.id] ?? c.title}</h3>
-                    <p>{linkify(r?.note ?? c.passes)}</p>
+                    <p>{r?.on ? <b>[{r.on} registry] </b> : null}{linkify(r?.note ?? c.passes)}</p>
                     <span className="up-v">{v === "PASS" ? "PROVEN" : v}</span>
                   </article>
                 );
@@ -197,7 +215,8 @@ export function SpecialistPage() {
             <div className="up-sec__head"><h2>Honest limits</h2></div>
             <div className="up-limits">
               {isTest && <div className="up-limit"><i>!</i><div><h3>This is a test instance</h3><p>Epochs last {epochDays} {epochDays === 1 ? "day" : "days"} and the unbond delay {unbondDays} {unbondDays === 1 ? "day" : "days"}, so a full lifecycle fits in days. The Specialist is a team wallet and is labelled as one. The production registry uses one-week epochs and a 14-day delay, and will be a new deployment with an outside market maker.</p></div></div>}
-              <div className="up-limit"><i>1</i><div><h3>Not independently audited</h3><p>No external audit exists yet. The contract is tested with 40 Foundry tests including a fuzz run, and every claim above is replayable.</p></div></div>
+              <div className="up-limit"><i>!</i><div><h3>Two test registries, one halt on a team test</h3><p>The NVDA registry has one-day epochs. The ANT registry has two-hour epochs and exists because NVDA&apos;s auction only opens after a weekend or a market holiday, so its first measurable Opening Bell is Monday 7 December. ANT&apos;s auction can reopen after a halt, so we recorded a halt on the ANT pool with the reason label TEAM_TEST. It was not a real exchange halt. A claim counts when it is proven on either registry, and the claim card names which one.</p></div></div>
+              <div className="up-limit"><i>1</i><div><h3>Not independently audited</h3><p>No external audit exists yet. The contract is tested with 41 Foundry tests including a fuzz run, and every claim above is replayable.</p></div></div>
               <div className="up-limit"><i>2</i><div><h3>Approved, not open</h3><p>In v1 only known counterparties can be assigned, because a designated market maker for securities-like tokens may need regulatory review in its own jurisdiction. This page is not legal advice.</p></div></div>
               <div className="up-limit"><i>3</i><div><h3>Rewards are small, and not a yield</h3><p>They come from protocol revenue for a duty performed: slashed USDG, and half of the Upstairs fees charged on NVDA. The fee recipient is a team wallet, so that half is paid by the team on a public rule, with a script anyone can rerun to see what is owed and what was paid. It is not an onchain split. The 49 USDG pool service fee is not routed in v1. Rewards are not a yield to $BELL holders, and they grow only with real usage.</p></div></div>
               <div className="up-limit"><i>4</i><div><h3>The auction duty can be self-matched</h3><p>A Specialist&apos;s own buy and sell can cross each other. v1 measures that orders were placed inside the band, not that a third party traded against them.</p></div></div>
@@ -214,7 +233,7 @@ export function SpecialistPage() {
             <CopyCommand command={"git clone https://github.com/belldex/bell && cd bell\nnode scripts/specialist/build-specialist-proof.mjs --rpc https://rpc.mainnet.chain.robinhood.com"} />
             <div className="up-actions" style={{ marginTop: 26, marginBottom: 0 }}>
               <a className="up-btn" href={`${REPO}/contracts/src/specialist/SpecialistRegistry.sol`} target="_blank" rel="noreferrer">Source</a>
-              <a className="up-btn" href={`${REPO}/contracts/test/SpecialistRegistry.t.sol`} target="_blank" rel="noreferrer">40 tests</a>
+              <a className="up-btn" href={`${REPO}/contracts/test/SpecialistRegistry.t.sol`} target="_blank" rel="noreferrer">41 tests</a>
               <a className="up-btn" href={`${REPO}/evidence/specialist/proof.json`} target="_blank" rel="noreferrer">proof.json</a>
             </div>
             <p className="up-fine">BELL is an independent protocol. This page is not an audit and not financial advice. Last replay {new Date(p.lastBuild).toISOString().slice(0, 16).replace("T", " ")} UTC.</p>

@@ -1,0 +1,198 @@
+{
+  "title": "BELL Specialist",
+  "label": "ant",
+  "claims": [
+    {
+      "id": "S1",
+      "title": "The registry cannot be changed",
+      "proof": "Code on chain, no proxy slots, no owner or setter in the ABI.",
+      "passes": "All three hold."
+    },
+    {
+      "id": "S2",
+      "title": "A Specialist is bonded and assigned",
+      "proof": "A bond transaction, and an assignment that spent one HybridAuth leaf (ECDSA and SHRINCS).",
+      "passes": "Both exist, from the same address."
+    },
+    {
+      "id": "S3",
+      "title": "The auction duty is measured",
+      "proof": "AuctionDutyRecorded for each cycle, matching the auction contract's own order events.",
+      "passes": "Every recorded cycle agrees with the auction."
+    },
+    {
+      "id": "S4",
+      "title": "The floor duty is measured",
+      "proof": "Checkpoint events, each matching the position and the pool tick at its block.",
+      "passes": "Every checkpoint agrees with the chain at its block."
+    },
+    {
+      "id": "S5",
+      "title": "Scoring follows the rules",
+      "proof": "Each EpochScored recomputed from the checkpoint and cycle events.",
+      "passes": "The recomputed outcome equals the emitted one."
+    },
+    {
+      "id": "S6",
+      "title": "Rewards are paid",
+      "proof": "A Rewarded event after a passing epoch, with the USDG transfer.",
+      "passes": "The transfer exists and equals the event."
+    },
+    {
+      "id": "S7",
+      "title": "Slashing works",
+      "proof": "A Slashed event after a missed duty, with the BELL burn transfer.",
+      "passes": "The burn transfer exists and equals the event."
+    },
+    {
+      "id": "S8",
+      "title": "Unbonding cannot dodge a bad epoch",
+      "proof": "A slash applied after UnbondRequested and before Unbonded.",
+      "passes": "Such a slash exists."
+    },
+    {
+      "id": "S9",
+      "title": "Exits stay open",
+      "proof": "The Specialist withdraws liquidity without a hook call, and D2 fails for the next checkpoint.",
+      "passes": "The withdrawal succeeded, the hook has no remove-liquidity flag, and the next checkpoint failed."
+    }
+  ],
+  "deployment": {
+    "chainId": 4663,
+    "label": "ant",
+    "deployedAt": "2026-11-30T02:30:42.470Z",
+    "contract": "0xf9a97a28268d9f3f7b5dee86724eb106f74bd5b1",
+    "deployTx": "0xfd0c6255f07a8841a7c28c7866e78a7f178430b05f17a348b29b1caa1aed7ddd",
+    "block": 126197649,
+    "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+    "constructor": {
+      "hybridAuth": "0xBaab2DaE7fF472964eD0dac40CAB1e0e795009C7",
+      "assignRole": "GOVERNANCE",
+      "bell": "0xc5d6c1d90c8a87a07e2670b99b1556e818803228",
+      "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "poolManager": "0x8b26fefa276860592d45114cb30b335dddd87b56",
+      "positionManager": "0x84da249aafa359886c6a2ae1ebdc78a6059b662d",
+      "calendar": "0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003",
+      "haltRegistry": "0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B",
+      "params": {
+        "genesis": "1795996800",
+        "epochSeconds": "7200",
+        "slotSeconds": "900",
+        "unbondDelay": "7200",
+        "d1PassBps": "8000",
+        "d2PassBps": "9000",
+        "minCheckpoints": "4",
+        "auctionBandBps": "150",
+        "minTickWidth": "600",
+        "smallSlashBps": "500",
+        "largeSlashBps": "2500",
+        "rewardShareBps": "1000",
+        "maxRewardPerEpoch": "100000",
+        "checkpointTip": "1000",
+        "minBondBell": "100000000000000000000",
+        "minBondUsdg": "1000000"
+      },
+      "stocks": [
+        {
+          "symbol": "ANT",
+          "hook": "0x5839006Fdb458b81e50d9d393A775c1B5F406cc0",
+          "stockId": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+          "auction": "0x7d34bc0B5bA6506d98C373681f4ef6F39A110A2a",
+          "poolId": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
+          "minBuyQuote": "20000",
+          "minSellBase": "200000000000000",
+          "minLiquidity": "1100000000000"
+        }
+      ]
+    },
+    "note": "Test instance: short epochs and a short unbond delay so the whole lifecycle can be measured in days. Run by a team wallet, labelled as such. No owner, no setters, no proxy."
+  },
+  "epochs": [],
+  "events": [
+    {
+      "name": "SpecialistBonded",
+      "tx": "0x87740e6632af1b8e153a45a918f6cd2c3ef5dcea82bc1c31496d12e7bce591e1",
+      "block": 126202787,
+      "ts": 1796006403,
+      "args": {
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "bell": "100000000000000000000",
+        "usdg": "1000000"
+      }
+    },
+    {
+      "name": "SpecialistAssigned",
+      "tx": "0x301d4fdd0509a0806c20e31a859762f1b662cedf34e3015fda604b524edd9624",
+      "block": 126203671,
+      "ts": 1796006499,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "startEpoch": "2",
+        "leafIndex": 8
+      }
+    },
+    {
+      "name": "PositionRegistered",
+      "tx": "0x44d4e4517466218c9d3af444ddcce1603b4ad7054f7fb8ca85f58b93d76a9941",
+      "block": 126203878,
+      "ts": 1796006523,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "tokenId": "8"
+      }
+    },
+    {
+      "name": "RewardPoolFunded",
+      "tx": "0x3f698974eac0ac85fbcbfc99930a37cd892cb6ec0b4d9a4b584d5223439739d2",
+      "block": 126203922,
+      "ts": 1796006528,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "from": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "usdg": "300000"
+      }
+    }
+  ],
+  "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+  "replay": {
+    "S1": {
+      "verdict": "PASS",
+      "note": "code at 0xF9a97a28268D9F3F7b5dEe86724EB106f74bd5b1, the EIP-1967 implementation and admin slots are zero, and the only state-changing functions are assign, bond, checkpoint, closeEpoch, fund, recordAuction, registerPosition, requestUnbond, unbond: no owner, no setter. The only privileged one is assign, which needs a HybridAuth authorization. Sourcify reports a match (runtime match, creation match)."
+    },
+    "S2": {
+      "verdict": "PASS",
+      "note": "0xf3784048450e72596cd18bF079aED441894176e4 bonded 100 BELL and 1 USDG in tx 0x87740e6632af1b8e153a45a918f6cd2c3ef5dcea82bc1c31496d12e7bce591e1. The assignment, tx 0x301d4fdd0509a0806c20e31a859762f1b662cedf34e3015fda604b524edd9624, spent HybridAuth GOVERNANCE leaf 8 (ECDSA and SHRINCS together); scoring starts at epoch 2."
+    },
+    "S3": {
+      "verdict": "PENDING",
+      "note": "No auction cycle has been recorded yet."
+    },
+    "S4": {
+      "verdict": "PENDING",
+      "note": "No checkpoint has been taken yet."
+    },
+    "S5": {
+      "verdict": "PENDING",
+      "note": "No epoch has been scored yet."
+    },
+    "S6": {
+      "verdict": "PENDING",
+      "note": "No epoch has paid a reward yet."
+    },
+    "S7": {
+      "verdict": "PENDING",
+      "note": "No slash has happened yet."
+    },
+    "S8": {
+      "verdict": "PENDING",
+      "note": "No slash has landed inside an unbond delay yet."
+    },
+    "S9": {
+      "verdict": "PENDING",
+      "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
+    }
+  },
+  "lastBuild": "2026-11-30T02:43:39.758Z"
+}
