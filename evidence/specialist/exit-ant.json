@@ -1,0 +1,11 @@
+{
+  "tx": "0x88b7bb3c8b545d0000910d4400c81fbff5e43487d5165ccb018e30d31f85ecb5",
+  "tokenId": "8",
+  "block": 126311451,
+  "timestamp": 1796018847,
+  "status": "success",
+  "percent": 50,
+  "liquidityBefore": "1969771522740",
+  "liquidityAfter": "984885761370",
+  "hookEmittedLogs": false
+}

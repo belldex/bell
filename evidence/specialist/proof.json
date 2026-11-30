@@ -169,6 +169,57 @@
         "tickUpper": 231420,
         "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
       }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x43f7203ab61a87ebf4a7501a9cfcddd86f4e70577aff6a4ab54652da54b0efbb",
+      "block": 126238440,
+      "ts": 1796010370,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "111",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xb150ba33be0899405395cb3e1679d6e927fc9bd7bc3ebdd0d14707e0927e5121",
+      "block": 126300934,
+      "ts": 1796017566,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "119",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x44f2e0125b6c7d2a5ca72c7d361a6d5dec030300f1270f08ca7617eac12798f9",
+      "block": 126361668,
+      "ts": 1796024766,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "127",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
     }
   ],
   "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
@@ -186,8 +237,8 @@
       "note": "No auction cycle has been recorded yet."
     },
     "S4": {
-      "verdict": "PENDING",
-      "note": "1 of the 4 checkpoints an epoch needs so far; each one matches the chain at its block."
+      "verdict": "PASS",
+      "note": "4 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
     },
     "S5": {
       "verdict": "PENDING",
@@ -210,5 +261,5 @@
       "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
     }
   },
-  "lastBuild": "2026-11-30T01:49:37.461Z"
+  "lastBuild": "2026-11-30T07:56:50.995Z"
 }

@@ -107,7 +107,18 @@
     },
     "note": "Test instance: short epochs and a short unbond delay so the whole lifecycle can be measured in days. Run by a team wallet, labelled as such. No owner, no setters, no proxy."
   },
-  "epochs": [],
+  "epochs": [
+    {
+      "epoch": 2,
+      "start": 1796011200,
+      "cycles": 1,
+      "cyclesPassed": 0,
+      "checkpoints": 7,
+      "checkpointsPassed": 7,
+      "outcome": 2,
+      "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75"
+    }
+  ],
   "events": [
     {
       "name": "SpecialistBonded",
@@ -153,6 +164,327 @@
         "from": "0xf3784048450e72596cd18bF079aED441894176e4",
         "usdg": "300000"
       }
+    },
+    {
+      "name": "AuctionDutyRecorded",
+      "tx": "0x05e350bc7543740c7669848ba2835bcd78d6d810cc68b94ce4e1cd36d158caa0",
+      "block": 126255593,
+      "ts": 1796012346,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "cycle": "2",
+        "pass": false,
+        "hasBuy": false,
+        "hasSell": false,
+        "counted": true
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x12405688fce617b648e2716dac23e2b19d7aab2d842eadd74818283ebc32f791",
+      "block": 126255602,
+      "ts": 1796012347,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "17",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x85f333308f1ee594f80f4bc54ae28844cd60e895d0d3702cbc56a27da280ac12",
+      "block": 126263870,
+      "ts": 1796013306,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "18",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xbf41bbe89d70b0f68c0216df0fccf50a62ecf60280155a955aa831c71b282841",
+      "block": 126272375,
+      "ts": 1796014266,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "19",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xcbfaf9e5076900a48dd969286fa4366dd87de07a87364bb3b13ac95aa14ddc11",
+      "block": 126279618,
+      "ts": 1796015106,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "20",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x85ec1789d381e30b6de8e6ba153e6f8a23f6a4b747dcd991ae08b3b5d5028f06",
+      "block": 126288108,
+      "ts": 1796016066,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "21",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x6046c0a0e66b7eeabeed32f86d91a18a9badeb79dde74288fc95fdc80a973260",
+      "block": 126295306,
+      "ts": 1796016907,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "22",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "UnbondRequested",
+      "tx": "0xe62083522b0b8c97af21774ecf61c2c9fde3241cdcd304c02b4f9e7e186e3b43",
+      "block": 126303022,
+      "ts": 1796017814,
+      "args": {
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "unbondAt": "1796025014"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x4de94c865a892a2de5f2ab32802c25e2fe9cfb49204cafb282d237c4ad7de777",
+      "block": 126303445,
+      "ts": 1796017866,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "slot": "23",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "EpochScored",
+      "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75",
+      "block": 126308170,
+      "ts": 1796018466,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "2",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "outcome": 2,
+        "d1Measured": true,
+        "d1Pass": false,
+        "d2Measured": true,
+        "d2Pass": true
+      }
+    },
+    {
+      "name": "Slashed",
+      "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75",
+      "block": 126308170,
+      "ts": 1796018466,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "epoch": "2",
+        "bellBurned": "5000000000000000000",
+        "usdgToPool": "50000",
+        "removed": false
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xea1daa6ca102523bd95a32489b2790a7f2eec43c503d90dad873f382c278c8a5",
+      "block": 126310250,
+      "ts": 1796018706,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "24",
+        "pass": true,
+        "liquidity": "1969771522740",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xef1df93b50c67bac8eb1d1bbcb8ad765e8428f009e0281524499e3f9ee4ed750",
+      "block": 126318274,
+      "ts": 1796019669,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "25",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xbe652952af246f400f3b3adad1e53000aa9e7143b282b9c9cd48fe8fff0a8a60",
+      "block": 126325524,
+      "ts": 1796020505,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "26",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x585078c673f462194652c4218ba27eb48254664d8c3e9e2f44948fad605ef2c8",
+      "block": 126333652,
+      "ts": 1796021466,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "27",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xb9d0ab54f7104c744bec5dc4393df7f6523b0a8e83cdcd75f5a4e2db508a898e",
+      "block": 126340548,
+      "ts": 1796022306,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "28",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x7b645604b15cafeef0a2ef76e8a76e3a86e0a396748c8b862b87935bccf3dd22",
+      "block": 126348761,
+      "ts": 1796023266,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "29",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x4366167b5f8906199fad1420568c721fa23da0a71b83415137ce79ad78bf73ce",
+      "block": 126355899,
+      "ts": 1796024106,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "30",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xbc5a03518c342f754775cbbb63822b6bfbdd76d4617db14076c529b660fe3284",
+      "block": 126364206,
+      "ts": 1796025066,
+      "args": {
+        "stock": "0x764b281811b7e66cd9576c2048ed61e5011f9ec6d867f3eaa7386cac5c6ecf57",
+        "epoch": "3",
+        "slot": "31",
+        "pass": false,
+        "liquidity": "984885761370",
+        "tick": 231631,
+        "tickLower": 225780,
+        "tickUpper": 237840,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Unbonded",
+      "tx": "0x268ebb72d7061b8079c611a9399aaead4462f25623ecdd14a1e8eea30699d578",
+      "block": 126366754,
+      "ts": 1796025375,
+      "args": {
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "bell": "95000000000000000000",
+        "usdg": "950000"
+      }
     }
   ],
   "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
@@ -166,33 +498,33 @@
       "note": "0xf3784048450e72596cd18bF079aED441894176e4 bonded 100 BELL and 1 USDG in tx 0x87740e6632af1b8e153a45a918f6cd2c3ef5dcea82bc1c31496d12e7bce591e1. The assignment, tx 0x301d4fdd0509a0806c20e31a859762f1b662cedf34e3015fda604b524edd9624, spent HybridAuth GOVERNANCE leaf 8 (ECDSA and SHRINCS together); scoring starts at epoch 2."
     },
     "S3": {
-      "verdict": "PENDING",
-      "note": "No auction cycle has been recorded yet."
+      "verdict": "PASS",
+      "note": "1 cycle recorded; each AuctionDutyRecorded agrees with the OrderSubmitted events of auction 0x7d34bc0B5bA6506d98C373681f4ef6F39A110A2a."
     },
     "S4": {
-      "verdict": "PENDING",
-      "note": "No checkpoint has been taken yet."
+      "verdict": "PASS",
+      "note": "15 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
     },
     "S5": {
-      "verdict": "PENDING",
-      "note": "No epoch has been scored yet."
+      "verdict": "PASS",
+      "note": "1 epoch scored; the outcome, both duty flags and the measured flags of each were recomputed from the checkpoint and cycle events and match."
     },
     "S6": {
       "verdict": "PENDING",
       "note": "No epoch has paid a reward yet."
     },
     "S7": {
-      "verdict": "PENDING",
-      "note": "No slash has happened yet."
+      "verdict": "PASS",
+      "note": "1 slash: 5 BELL burned and 0.05 USDG moved to the reward pool in tx 0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75."
     },
     "S8": {
-      "verdict": "PENDING",
-      "note": "No slash has landed inside an unbond delay yet."
+      "verdict": "PASS",
+      "note": "Unbond was requested in tx 0xe62083522b0b8c97af21774ecf61c2c9fde3241cdcd304c02b4f9e7e186e3b43; the epoch that ended during the delay was still scored and slashed in tx 0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75, and the bond left only afterwards, in tx 0x268ebb72d7061b8079c611a9399aaead4462f25623ecdd14a1e8eea30699d578."
     },
     "S9": {
-      "verdict": "PENDING",
-      "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
+      "verdict": "PASS",
+      "note": "The Specialist withdrew liquidity in tx 0x88b7bb3c8b545d0000910d4400c81fbff5e43487d5165ccb018e30d31f85ecb5: it succeeded, no log came from the hook 0x5839006Fdb458b81e50d9d393A775c1B5F406cc0, and the hook address carries no remove-liquidity flag. The next checkpoint, tx 0xef1df93b50c67bac8eb1d1bbcb8ad765e8428f009e0281524499e3f9ee4ed750, failed and was recorded as a failed slot."
     }
   },
-  "lastBuild": "2026-11-30T02:43:39.758Z"
+  "lastBuild": "2026-11-30T07:56:21.448Z"
 }
