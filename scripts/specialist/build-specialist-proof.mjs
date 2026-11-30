@@ -118,8 +118,10 @@ if (!deploy) {
     const pass = alive && liq >= BigInt(stock.minLiquidity) && lo <= tick && tick < hi && hi - lo >= Number(P.minTickWidth);
     if (pass !== c.args.pass || tick !== Number(c.args.tick)) s4Bad += 1;
   }
-  proof.replay.S4 = checks.length && !s4Bad ? PASS(`${checks.length} checkpoint${checks.length > 1 ? 's' : ''}; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches.`)
-    : checks.length ? FAIL(`${s4Bad} of ${checks.length} checkpoints disagree with the chain at their block`) : pending('No checkpoint has been taken yet.');
+  const s4Need = Number(P.minCheckpoints);
+  proof.replay.S4 = checks.length >= s4Need && !s4Bad ? PASS(`${checks.length} checkpoint${checks.length > 1 ? 's' : ''}; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches.`)
+    : s4Bad ? FAIL(`${s4Bad} of ${checks.length} checkpoints disagree with the chain at their block`)
+    : checks.length ? pending(`${checks.length} of the ${s4Need} checkpoints an epoch needs so far; each one matches the chain at its block.`) : pending('No checkpoint has been taken yet.');
 
   // S5: recompute every EpochScored.
   const scored = by('EpochScored');

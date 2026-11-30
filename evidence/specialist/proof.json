@@ -152,6 +152,23 @@
         "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
         "tokenId": "7"
       }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x2fd9006f412a97e58a027dd486fe47610d300d9f27f15c07ac6759eba83c59ba",
+      "block": 126172869,
+      "ts": 1796003167,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "103",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
     }
   ],
   "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
@@ -170,7 +187,7 @@
     },
     "S4": {
       "verdict": "PENDING",
-      "note": "No checkpoint has been taken yet."
+      "note": "1 of the 4 checkpoints an epoch needs so far; each one matches the chain at its block."
     },
     "S5": {
       "verdict": "PENDING",
@@ -193,5 +210,5 @@
       "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
     }
   },
-  "lastBuild": "2026-11-29T15:18:35.947Z"
+  "lastBuild": "2026-11-30T01:49:37.461Z"
 }
