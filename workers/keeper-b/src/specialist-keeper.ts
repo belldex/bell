@@ -12,6 +12,7 @@
  */
 import { createPublicClient, createWalletClient, http, fallback, parseAbi, maxUint256 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import { buildCalendarActivation } from './calendar-maintenance.mjs';
 
 const REGISTRY_ABI = parseAbi([
   'function specialistOf(bytes32) view returns (address)',
@@ -35,8 +36,14 @@ const AUCTION_ABI = parseAbi([
   'function order(uint32) view returns (address owner,uint128 amountIn,uint160 limitPriceX96,uint64 cycleId,bool isBuyer,bool cancelled,bool claimed)',
   'function cycleSummary(uint64) view returns (uint64 cycleOpenTime,uint64 deadline,uint8 cycleStage,uint160 priceX96,uint128 matchedBase,bool finalized)',
   'function submitOrder(bool isBuyer,uint128 amountIn,uint160 limitPriceX96) returns (uint32)',
+  'function armNext() returns (bool)',
 ]);
-const CAL_ABI = parseAbi(['function currentInterval(bytes32) view returns ((bytes32 assetId,uint32 year,uint32 index,uint64 start,uint64 end,uint8 phase,bytes32 provenanceHash))']);
+const LEAF = '(bytes32 assetId,uint32 year,uint32 index,uint64 start,uint64 end,uint8 phase,bytes32 provenanceHash)';
+const CAL_ABI = parseAbi([
+  `function currentInterval(bytes32) view returns (${LEAF})`,
+  `function activateInterval(bytes32 assetId, ${LEAF} current, ${LEAF} previous, ${LEAF} next, bytes32[][] proofs)`,
+]);
+const PHASE_CLOSED = 5;
 const HALT_ABI = parseAbi(['function phase(bytes32) view returns (uint8)']);
 const FEED_ABI = parseAbi(['function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)']);
 const ERC20 = parseAbi(['function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)', 'function approve(address,uint256) returns (bool)']);
@@ -65,7 +72,7 @@ export async function tick(env) {
   const send = async (account, params, gas) => {
     const wc = createWalletClient({ account, transport });
     await pc.simulateContract({ ...params, account });
-    const hash = await wc.writeContract({ ...params, gas });
+    const hash = await wc.writeContract(gas ? { ...params, gas } : params);
     const r = await pc.waitForTransactionReceipt({ hash });
     return { hash, status: r.status };
   };
@@ -81,6 +88,10 @@ export async function tick(env) {
   if (!env.SPECIALIST_CALLER_KEY) return;
   const caller = acct(env.SPECIALIST_CALLER_KEY);
   if (!assigned) return log({ action: 'idle', reason: 'no Specialist assigned' });
+
+  // The calendar only holds an interval once somebody switches it on, so the keeper does it: it is what lets a checkpoint see an open session and lets
+  // the Opening Bell auction be armed after a closed stretch.
+  try { await calendarStep({ cfg, pc, send, caller, now }); } catch (e) { log({ step: 'calendar', action: 'failed', error: short(e) }); }
 
   const [genesis, epochSeconds, slotSeconds, start, nextClose, nextCycle, lastSlot, cycleId] = await Promise.all([
     pc.readContract({ address: R, abi: REGISTRY_ABI, functionName: 'GENESIS' }), pc.readContract({ address: R, abi: REGISTRY_ABI, functionName: 'EPOCH_SECONDS' }),
@@ -144,4 +155,35 @@ async function placeOrders({ env, cfg, pc, send, now, specialist }) {
   }
   if (!hasBuy) log({ step: 'orders', side: 'buy', cycle: Number(cycle), ...(await send(me, { address: cfg.auction, abi: AUCTION_ABI, functionName: 'submitOrder', args: [true, buyUsdg, limitX96(ref, 1.005)] }, 400_000n)) });
   if (!hasSell) log({ step: 'orders', side: 'sell', cycle: Number(cycle), ...(await send(me, { address: cfg.auction, abi: AUCTION_ABI, functionName: 'submitOrder', args: [false, sellNvda, limitX96(ref, 0.995)] }, 400_000n)) });
+}
+
+async function loadRoots(cfg) {
+  let roots = cfg.calendarRoot ? [cfg.calendarRoot] : [];
+  if (cfg.calendarRootsUrl) {
+    try { const r = await fetch(cfg.calendarRootsUrl); if (r.ok) { const doc = await r.json(); if (Array.isArray(doc.roots) && doc.roots.length) roots = doc.roots; } } catch { /* keep the compiled-in root */ }
+  }
+  return roots;
+}
+
+/** Switch on the calendar interval for the stock when none is active, and arm the Opening Bell cycle while a closed stretch is running. Both are plain,
+ *  permissionless calls, simulated first. */
+async function calendarStep({ cfg, pc, send, caller, now }) {
+  const reg = cfg.calendar;
+  const assetId = await pc.readContract({ address: cfg.auction, abi: AUCTION_ABI, functionName: 'assetId' });
+  let cur = await pc.readContract({ address: reg, abi: CAL_ABI, functionName: 'currentInterval', args: [assetId] });
+  if (Number(cur.end) === 0) {
+    const root = (await loadRoots(cfg)).find((r) => now >= Number(r.coverageStart) && now < Number(r.coverageEnd));
+    if (!root) return log({ step: 'calendar', action: 'skipped', reason: 'no published calendar root covers this time' });
+    const act = buildCalendarActivation({ config: root, chainId: 4663, calendarRegistry: reg, assetId, nowSeconds: now });
+    try {
+      log({ step: 'calendar', action: 'activateInterval', phase: act.phase, ...(await send(caller, { address: reg, abi: CAL_ABI, functionName: 'activateInterval', args: [assetId, act.current, act.previous, act.next, act.proofs] })) });
+    } catch (e) { log({ step: 'calendar', action: 'activateInterval', skipped: short(e) }); }
+    cur = await pc.readContract({ address: reg, abi: CAL_ABI, functionName: 'currentInterval', args: [assetId] });
+  }
+  if (Number(cur.end) !== 0 && Number(cur.phase) === PHASE_CLOSED) {
+    try {
+      const sim = await pc.simulateContract({ address: cfg.auction, abi: AUCTION_ABI, functionName: 'armNext', account: caller });
+      if (sim.result) log({ step: 'calendar', action: 'armNext', ...(await send(caller, { address: cfg.auction, abi: AUCTION_ABI, functionName: 'armNext' }, 500_000n)) });
+    } catch (e) { log({ step: 'calendar', action: 'armNext', skipped: short(e) }); }
+  }
 }
