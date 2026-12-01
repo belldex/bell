@@ -106,7 +106,18 @@
     },
     "note": "Test instance: short epochs and a short unbond delay so the whole lifecycle can be measured in days. Run by a team wallet, labelled as such. No owner, no setters, no proxy."
   },
-  "epochs": [],
+  "epochs": [
+    {
+      "epoch": 1,
+      "start": 1795996800,
+      "cycles": 0,
+      "cyclesPassed": 0,
+      "checkpoints": 12,
+      "checkpointsPassed": 12,
+      "outcome": 1,
+      "tx": "0x64a44a7eb29b26aae54ba3f5c9c917c81adcef8a702e6af0e1a27a870f6ce4d4"
+    }
+  ],
   "events": [
     {
       "name": "SpecialistBonded",
@@ -254,6 +265,136 @@
         "tickUpper": 231420,
         "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
       }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x14286fe21f73151af9a917f6fc625ce88b6c5416ddca462cb9738777e464d5b7",
+      "block": 126562233,
+      "ts": 1796046366,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "151",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xa3dc1fea9ab72f8db610b69ac9b839983455ee9246bf66858cc62b29ebf2e375",
+      "block": 126633233,
+      "ts": 1796053568,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "159",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0xff5ad10396282985ddaea7a845b057dc062f5eb945812fdd84010d282f01e53b",
+      "block": 126704142,
+      "ts": 1796060766,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "167",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x98c5cf7bb316fe957ecc31ab817b0a329a674e0c01627dab7c3708a657bcebeb",
+      "block": 126774522,
+      "ts": 1796067968,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "175",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x239c5759796ab38fd319701e55e71e98671ab26effe7427b60d897ceffc6f042",
+      "block": 126843618,
+      "ts": 1796075166,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "183",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "tx": "0x65597d2413751a72c6de9bf6b3823e7ac9f94db1239177360d80eee6c20995f2",
+      "block": 126910129,
+      "ts": 1796082365,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "slot": "191",
+        "pass": true,
+        "liquidity": "171410381287",
+        "tick": 224903,
+        "tickLower": 219360,
+        "tickUpper": 231420,
+        "caller": "0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6"
+      }
+    },
+    {
+      "name": "EpochScored",
+      "tx": "0x64a44a7eb29b26aae54ba3f5c9c917c81adcef8a702e6af0e1a27a870f6ce4d4",
+      "block": 126917945,
+      "ts": 1796083208,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "epoch": "1",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "outcome": 1,
+        "d1Measured": false,
+        "d1Pass": true,
+        "d2Measured": true,
+        "d2Pass": true
+      }
+    },
+    {
+      "name": "Rewarded",
+      "tx": "0x64a44a7eb29b26aae54ba3f5c9c917c81adcef8a702e6af0e1a27a870f6ce4d4",
+      "block": 126917945,
+      "ts": 1796083208,
+      "args": {
+        "stock": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+        "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
+        "epoch": "1",
+        "usdg": "48800"
+      }
     }
   ],
   "specialist": "0xf3784048450e72596cd18bF079aED441894176e4",
@@ -272,15 +413,15 @@
     },
     "S4": {
       "verdict": "PASS",
-      "note": "6 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
+      "note": "12 checkpoints; each one re-derived from the position's liquidity and range and the pool tick at its own block, and each matches."
     },
     "S5": {
-      "verdict": "PENDING",
-      "note": "No epoch has been scored yet."
+      "verdict": "PASS",
+      "note": "1 epoch scored; the outcome, both duty flags and the measured flags of each were recomputed from the checkpoint and cycle events and match."
     },
     "S6": {
-      "verdict": "PENDING",
-      "note": "No epoch has paid a reward yet."
+      "verdict": "PASS",
+      "note": "1 reward paid: 0.0488 USDG to 0xf3784048450e72596cd18bF079aED441894176e4 in tx 0x64a44a7eb29b26aae54ba3f5c9c917c81adcef8a702e6af0e1a27a870f6ce4d4."
     },
     "S7": {
       "verdict": "PENDING",
@@ -295,5 +436,5 @@
       "note": "The exit has not been run yet. It runs after the v3 Evolve window closes, so the pool's liquidity is not touched during the run."
     }
   },
-  "lastBuild": "2026-11-30T12:05:00.454Z"
+  "lastBuild": "2026-12-01T00:59:40.854Z"
 }
