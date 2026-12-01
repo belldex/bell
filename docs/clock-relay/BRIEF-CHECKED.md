@@ -69,7 +69,7 @@ Funding needed: about 0.0005 ETH on Robinhood (deploy at 0.02 gwei, one relay is
 - Independent DVN (recommended: Paxos).
 - Whether to wait for Zero or go Base first (recommended: Base first).
 - Funding the deployer for mainnet fees and a Base wallet.
-- Who runs the relayer long term.
+- Who runs the relayer long term. Done for session changes: `.github/workflows/clock-relay.yml` runs `scripts/clock-relay/relay-auto.mjs` every ten minutes with the Clock Relay wallet and relays only when Base is behind (ANT and NVDA). It skips an asset while the calendar has no active interval (`NoClock`); the keeper Worker activates that interval, so the relay is never fresher than the activation. No heartbeat inside an open session (about 0.015 ETH a day per asset at the 900 s maxAge); `--heartbeat` exists if someone funds it.
 
 ## Blocked on things only the team can give
 

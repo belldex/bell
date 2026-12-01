@@ -56,5 +56,10 @@
     "chain": "Base 8453",
     "address": "0x69f1076b98ca787490a5d153387f83cf12125127",
     "sourcify": "match"
+  },
+  "relayer": {
+    "status": "RUNNING at session changes",
+    "workflow": ".github/workflows/clock-relay.yml",
+    "note": "Checks every 10 minutes and relays ANT and NVDA only when Base is behind Robinhood. First CI relay: NVDA REGULAR, tx 0x49435e5afc10149ac57c296773f624c1581b8576b31667d683c57ced7eb33894. No heartbeat inside an open session, so the state reads CLOSED on Base after 15 minutes until the next change or a paid relay."
   }
 }
