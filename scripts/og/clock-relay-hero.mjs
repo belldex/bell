@@ -47,7 +47,8 @@ const dial = (state) => {
 const claims = ['Verified source', 'Two independent DVNs', 'Clock lands on Base', 'Old state rejected (tests only)', 'Stale reads CLOSED', 'Halt and resume cross chains', 'A contract obeys the clock'];
 const list = claims.map((c, i) => `<div class="cl"><span class="${i === 3 ? 'ts' : 'ck'}">${i === 3 ? '·' : '✓'}</span>${c}</div>`).join('');
 
-const callout = (top, time, text, hash, ly, lx) => `<div class="a co" style="left:1330px;top:${top}px"><div class="mono ct">${time}</div><div class="cx">${text}</div><div class="mono ch">${sh(hash)}</div></div><svg class="a" style="left:0;top:0;pointer-events:none" width="1600" height="900"><line x1="1326" y1="${top + 36}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><circle cx="${lx}" cy="${ly}" r="4" fill="#fff"/></svg>`;
+const callout = (top, time, text, hash) => `<div class="a co" style="left:1336px;top:${top}px"><div class="mono ct">${time}</div><div class="cx">${text}</div><div class="mono ch">${sh(hash)}</div></div><div class="a" style="left:1316px;top:${top + 46}px;width:20px;height:1.5px;background:rgba(255,255,255,.7)"></div>`;
+const bracket = (top, h) => `<div class="a" style="left:1316px;top:${top}px;width:1.5px;height:${h}px;background:rgba(255,255,255,.7)"></div>`;
 
 const ring = (() => { const cx = 800; const cy = 450; const R = 560; const o = []; for (let i = 0; i < 96; i++) { const a = (i / 96) * 2 * Math.PI; const m = i % 4 === 0; const r1 = R - (m ? 24 : 11); o.push(`<line x1="${(cx + r1 * Math.sin(a)).toFixed(1)}" y1="${(cy - r1 * Math.cos(a)).toFixed(1)}" x2="${(cx + R * Math.sin(a)).toFixed(1)}" y2="${(cy - R * Math.cos(a)).toFixed(1)}" stroke="#fff" stroke-opacity="${m ? 0.26 : 0.1}" stroke-width="${m ? 2.4 : 1.2}"/>`); } return o.join(''); })();
 
@@ -77,7 +78,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#FFDADC 60%,#FF
 .slab::after{content:"";position:absolute;inset:0;border-radius:40px;transform:translateZ(-26px);background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3)}
 .slab svg{position:absolute;left:0;top:0}
 .plate{border-radius:16px;display:flex;align-items:center;justify-content:center}
-.co{width:176px;padding:11px 14px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1.5px solid rgba(255,255,255,.4);backdrop-filter:blur(20px)}
+.co{width:176px;height:92px;padding:10px 14px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1.5px solid rgba(255,255,255,.4);backdrop-filter:blur(20px)}
 .ct{font-size:15px;font-weight:700;color:#fff}
 .cx{font-size:15px;line-height:1.2;margin-top:3px;font-weight:500}
 .ch{font-size:11px;margin-top:5px;color:rgba(255,255,255,.62)}
@@ -89,7 +90,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#FFDADC 60%,#FF
 <div class="a blob" style="right:-260px;top:60px;width:860px;height:860px;background:#E2606C;opacity:.7"></div>
 <div class="a blob" style="right:140px;top:-340px;width:620px;height:620px;background:#B8323F;opacity:.55"></div>
 <div class="a blob" style="left:700px;top:380px;width:520px;height:420px;background:#FF8A70;opacity:.32"></div>
-<svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0"/></filter></defs>${ring}<rect width="1600" height="900" filter="url(#grain)" opacity=".09"/></svg>
+<svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" filter="url(#grain)" opacity=".09"/></svg>
 <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(12,10,11,0) 55%,rgba(12,10,11,.55))"></div>
 
 <img class="a logo" src="${A}bell-logo-transparent.png">
@@ -100,29 +101,31 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#FFDADC 60%,#FF
 <div class="a cls">${list}</div>
 
 <div class="a stage">
-  <div class="a slab glass" style="left:840px;top:108px">${dial('base')}</div>
-  <div class="a slab glass" style="left:840px;top:420px">${dial('rh')}</div>
+  <div class="a slab glass" style="left:800px;top:108px">${dial('base')}</div>
+  <div class="a slab glass" style="left:800px;top:420px">${dial('rh')}</div>
 </div>
 
-<svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" y1="596" x2="0" y2="300"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient><filter id="bg"><feGaussianBlur stdDeviation="9"/></filter></defs>
-<line x1="1060" y1="596" x2="1060" y2="300" stroke="#fff" stroke-width="12" stroke-opacity=".28" filter="url(#bg)"/><line x1="1060" y1="596" x2="1060" y2="300" stroke="url(#beam)" stroke-width="3"/>
-<ellipse cx="1060" cy="410" rx="92" ry="28" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/><ellipse cx="1060" cy="478" rx="92" ry="28" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/>
-<circle cx="1060" cy="540" r="16" fill="#fff" filter="url(#bg)"/><circle cx="1060" cy="540" r="7" fill="#fff"/>
-<line x1="912" y1="377" x2="968" y2="405" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><line x1="912" y1="513" x2="968" y2="486" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></svg>
-<div class="a glass plate" style="left:752px;top:344px;width:160px;height:66px"><img src="${B}layerzero.png" style="width:122px;filter:invert(1)"></div>
-<div class="a glass plate" style="left:752px;top:480px;width:160px;height:66px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.74))"><img src="${B}paxos.png" style="width:122px"></div>
-<div class="a mono" style="left:752px;top:322px;font-size:12px;letter-spacing:.16em;color:#fff">GATE 1 · VERIFIES</div>
-<div class="a mono" style="left:752px;top:458px;font-size:12px;letter-spacing:.16em;color:#fff">GATE 2 · VERIFIES</div>
+<svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="372"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient><filter id="bg"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<line x1="1020" y1="540" x2="1020" y2="372" stroke="#fff" stroke-width="12" stroke-opacity=".28" filter="url(#bg)"/><line x1="1020" y1="540" x2="1020" y2="372" stroke="url(#beam)" stroke-width="3"/>
+<ellipse cx="1020" cy="418" rx="88" ry="26" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/><ellipse cx="1020" cy="488" rx="88" ry="26" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/>
+<circle cx="1020" cy="528" r="15" fill="#fff" filter="url(#bg)"/><circle cx="1020" cy="528" r="6" fill="#fff"/>
+<line x1="872" y1="377" x2="934" y2="412" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><line x1="872" y1="513" x2="934" y2="492" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>
+<div class="a glass plate" style="left:712px;top:344px;width:160px;height:66px"><img src="${B}layerzero.png" style="width:122px;filter:invert(1)"></div>
+<div class="a glass plate" style="left:712px;top:480px;width:160px;height:66px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.74))"><img src="${B}paxos.png" style="width:122px"></div>
+<div class="a mono" style="left:712px;top:322px;font-size:12px;letter-spacing:.16em;color:#fff">GATE 1 · VERIFIES</div>
+<div class="a mono" style="left:712px;top:458px;font-size:12px;letter-spacing:.16em;color:#fff">GATE 2 · VERIFIES</div>
 
-<div class="a glass plate" style="left:760px;top:70px;width:150px;height:60px"><img src="${B}base-lockup-white.svg" style="height:28px"></div>
-<div class="a glass plate" style="left:760px;top:760px;width:150px;height:60px"><img src="${RH}" style="height:24px;filter:invert(1)"></div>
+<div class="a glass plate" style="left:1336px;top:34px;width:176px;height:46px;border-radius:14px"><img src="${B}base-lockup-white.svg" style="height:22px"></div>
+${bracket(80, 300)}
+${callout(98, '09:49 UTC', 'Relayed 8 s later. Base reads phase 1', x.relayHalted)}
+${callout(198, '09:51 UTC', 'Resume auction: contract refuses', x.relayResumeAuction)}
+${callout(298, '12:02 UTC', 'Normal again. Test contract runs', prog.claims.C7.tx)}
 
-${callout(70, '09:49 UTC', 'Relayed 8 s later. Base reads phase 1', x.relayHalted, 210, 1240)}
-${callout(178, '09:51 UTC', 'Resume auction: contract refuses', x.relayResumeAuction, 250, 1210)}
-${callout(290, '12:02 UTC', 'Normal again. Test contract runs', prog.claims.C7.tx, 290, 1180)}
-${callout(480, '09:49:45 UTC', 'Test halt on ANT recorded', x.halt, 600, 1250)}
-${callout(584, '09:51 UTC', 'Halt resumed', x.resume, 650, 1210)}
-${callout(688, '14:31 UTC', 'Workflow relays NVDA itself', '0x49435e5afc10149ac57c296773f624c1581b8576b31667d683c57ced7eb33894', 700, 1150)}
+<div class="a glass plate" style="left:1336px;top:424px;width:176px;height:46px;border-radius:14px"><img src="${RH}" style="height:20px;filter:invert(1)"></div>
+${bracket(470, 304)}
+${callout(488, '09:49:45 UTC', 'Test halt on ANT recorded', x.halt)}
+${callout(588, '09:51 UTC', 'Halt resumed', x.resume)}
+${callout(688, '14:31 UTC', 'Workflow relays NVDA itself', '0x49435e5afc10149ac57c296773f624c1581b8576b31667d683c57ced7eb33894')}
 
 <p class="a note">Sourcify match, not exact · test consumer written by the team · no heartbeat in an open session · no external audit</p>
 <p class="a url">bellstocks.tech/clock-relay</p>
