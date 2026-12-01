@@ -158,6 +158,9 @@ export function FinalReveal({ appName }: { appName: string }) {
                 <li><Link href="/protocol#contracts">Deployed contracts</Link></li>
                 <li><Link href="/#facts">Mainnet snapshot</Link></li>
                 <li><Link href="/clock-relay">Clock Relay</Link></li>
+                <li><Link href="/einstein">Einstein</Link></li>
+                <li><Link href="/upstairs">Upstairs</Link></li>
+                <li><Link href="/specialist">Specialist</Link></li>
                 <li>
                   <a className="lp-footer-x" href="https://x.com/BELLdexFi" target="_blank" rel="noopener noreferrer">
                     <FaXTwitter aria-hidden="true" /> BELL on X <span className="arr" aria-hidden="true">↗</span>
