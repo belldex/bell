@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One 1600 by 900 glass image for the Clock Relay X post. The background is generated here (colour mesh in each chain's colour, a thin clock ring,
+ * One 1600 by 900 glass image for the Clock Relay X post. The background is generated here (colour mesh in BELL colours, a thin clock ring,
  * film grain); no stock or earlier image is used. Left card: Robinhood Chain, where the test halt of 1 Dec 2026 09:49:45 UTC was recorded. Right
  * card: Base, which read it. Between them the LayerZero thread and its two required verifiers. Logos are the official files in assets/brands (and
  * partners/robinhood.svg), unmodified except that the one-colour black marks are shown in white on the dark glass. Hashes come from
@@ -48,7 +48,7 @@ html,body{width:1600px;height:900px;background:#0a0b0f;color:#F6F3EC;font-family
 .tag{left:158px;top:58px;display:flex;align-items:center;gap:18px;font:600 19px/1 "Geist Mono",monospace;letter-spacing:.14em}
 .tag b{border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.1);backdrop-filter:blur(12px);color:#fff;padding:8px 16px;font-weight:600;border-radius:10px}.tag span{color:rgba(255,255,255,.78)}
 h1{left:92px;top:122px;font-size:104px;line-height:.96;letter-spacing:-.055em;font-weight:700;text-shadow:0 10px 50px rgba(0,0,0,.55)}
-h1 em{font-style:normal;background:linear-gradient(90deg,#FFD0D2,#FF8F95 60%,#FF6B78);-webkit-background-clip:text;color:transparent}
+h1 em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#FFDADC 60%,#FFB8BD);-webkit-background-clip:text;color:transparent}
 .big{font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
 .sm{font-size:22px;line-height:1.35;color:rgba(255,255,255,.88);margin-top:10px}
 .url{right:92px;bottom:46px;font-size:32px;font-weight:700;text-shadow:0 4px 24px rgba(0,0,0,.6)}
@@ -57,10 +57,10 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#FFD0D2,#FF8F95 60%,#FF
 .txs b{color:#fff;font-weight:700;margin-right:6px}
 </style></head><body>
 <div class="a blob" style="left:-260px;top:140px;width:820px;height:820px;background:#E0414F;opacity:.75"></div>
-<div class="a blob" style="left:-120px;top:-300px;width:640px;height:640px;background:#7B3BFF;opacity:.4"></div>
-<div class="a blob" style="right:-260px;top:80px;width:860px;height:860px;background:#1E55FF;opacity:.8"></div>
-<div class="a blob" style="right:140px;top:-340px;width:620px;height:620px;background:#00C2FF;opacity:.32"></div>
-<div class="a blob" style="left:560px;top:520px;width:560px;height:520px;background:#FF9B54;opacity:.38"></div>
+<div class="a blob" style="left:-120px;top:-300px;width:640px;height:640px;background:#8C2535;opacity:.7"></div>
+<div class="a blob" style="right:-260px;top:80px;width:860px;height:860px;background:#E2606C;opacity:.78"></div>
+<div class="a blob" style="right:140px;top:-340px;width:620px;height:620px;background:#B8323F;opacity:.55"></div>
+<div class="a blob" style="left:560px;top:520px;width:560px;height:520px;background:#FF8A70;opacity:.32"></div>
 <svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0"/></filter></defs>${ring}<rect width="1600" height="900" filter="url(#grain)" opacity=".09"/></svg>
 <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(8,9,13,.0) 55%,rgba(8,9,13,.62))"></div>
 
