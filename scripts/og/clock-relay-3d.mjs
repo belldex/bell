@@ -71,7 +71,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#FFDADC 60%,#FF
 <div class="a tag"><b>CLOCK RELAY</b><span>LIVE ON MAINNET</span></div>
 <h1 class="a">One clock.<br><em>Two chains.</em></h1>
 <p class="a para">BELL's market clock for ANT and NVDA, sent from Robinhood Chain to Base over LayerZero. No owner, no proxy, two verifiers on every message. A halt on one chain made a contract on the other refuse to run.</p>
-<div class="a six">6/7</div><div class="a sixc">CLAIMS<br>PROVEN<br>ON MAINNET</div>
+<div class="a six">6/7</div><div class="a sixc">PROVEN ON MAINNET<br>THE 7TH IS<br>PROVEN IN TESTS</div>
 <div class="a cls">${list}</div>
 
 <div id="c" class="a"></div>
