@@ -218,3 +218,55 @@ contract ClockRelayTest {
 
     receive() external payable {}
 }
+
+import {ClockGatedCounter} from "../../src/relay/ClockGatedCounter.sol";
+
+contract ClockGatedCounterTest {
+    VmRelay constant vm = VmRelay(address(uint160(uint256(keccak256("hevm cheat code")))));
+    bytes32 constant ASSET = keccak256("ASSET");
+
+    function _fixture() internal returns (MockEndpoint ep, MockCalendar cal, MockHalts halts, ClockRelaySender snd, ClockRelayReceiver rcv, ClockGatedCounter gate) {
+        vm.warp(1_800_000_000);
+        vm.roll(1000);
+        ep = new MockEndpoint(30184);
+        cal = new MockCalendar();
+        halts = new MockHalts();
+        // the receiver only checks the sender bytes; deliver as the mock endpoint
+        snd = new ClockRelaySender(address(ep), address(cal), address(halts), 30184, bytes32(uint256(1)), 300_000, address(this));
+        rcv = new ClockRelayReceiver(address(ep), 30416, bytes32(uint256(uint160(address(snd)))), 900, address(this));
+        gate = new ClockGatedCounter(address(rcv));
+        cal.set(ASSET, 2, uint64(block.timestamp - 1000), uint64(block.timestamp + 6 hours));
+    }
+
+    function _push(MockEndpoint ep, ClockRelaySender snd, ClockRelayReceiver rcv) internal {
+        snd.relay{value: 0.00002 ether}(ASSET);
+        ep.deliver(rcv, 30416, bytes32(uint256(uint160(address(snd)))), ep.message());
+    }
+
+    function testGateOpensOnFreshClockAndClosesOnHaltAndExpiry() public {
+        vm.deal(address(this), 1 ether);
+        (MockEndpoint ep,, MockHalts halts,, ClockRelayReceiver rcv, ClockGatedCounter gate) = _fixture();
+        ClockRelaySender snd = ClockRelaySender(address(uint160(uint256(rcv.sender()))));
+        // nothing relayed yet: reads CLOSED and stale, so the gate refuses
+        vm.expectRevert();
+        gate.execute(ASSET);
+        _push(ep, snd, rcv);
+        gate.execute(ASSET);
+        require(gate.executed(ASSET) == 1, "ran once on a fresh open clock");
+        halts.set(1, uint64(block.timestamp + 1 hours));
+        vm.roll(block.number + 2);
+        _push(ep, snd, rcv);
+        vm.expectRevert();
+        gate.execute(ASSET);
+        halts.set(0, 0);
+        vm.roll(block.number + 2);
+        _push(ep, snd, rcv);
+        gate.execute(ASSET);
+        vm.warp(block.timestamp + 901);
+        vm.expectRevert();
+        gate.execute(ASSET);
+        require(gate.executed(ASSET) == 2, "two runs only");
+    }
+
+    receive() external payable {}
+}

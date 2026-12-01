@@ -8,5 +8,8 @@
   "sendConfigTx": "0xe9d76547c3ce611d689abdf64008748fbc3f7a5580b32d4d87f323f1dbddecd9",
   "receiveConfigTx": "0x749ead94c5dc07df3355ef61a5148b80353456ca74530d868b1176af2ee08154",
   "senderRenounceTx": "0x4535c7ff80a741db5a37079510f6228b46e08f333204e10f26cb4f3d7ce0fec8",
-  "receiverRenounceTx": "0x028e77d56645dc414e97b8085374cec8541f35d171e7fc90d02b40cc10a87b8e"
+  "receiverRenounceTx": "0x028e77d56645dc414e97b8085374cec8541f35d171e7fc90d02b40cc10a87b8e",
+  "consumer": "0x69f1076b98ca787490a5d153387f83cf12125127",
+  "consumerTx": "0x61d90adcd0423c6f2b787f027e8372aaf18caa8c5fbf2073e36fbe1f0c5bac96",
+  "consumerExecuteTx": "0xe30cff96ad31dad76c22b400696ae6ce0e44c3592eb8b0825c67dae66b06d756"
 }

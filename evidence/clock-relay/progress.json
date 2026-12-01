@@ -1,15 +1,60 @@
 {
-  "updated": "2026-12-01T09:50:00Z",
-  "sender": { "chain": "Robinhood Chain 4663", "address": "0xc65C1950058E38759C123321505E66f5E90ECB7f" },
-  "receiver": { "chain": "Base 8453", "address": "0x9dfCf843Cf890d2ad539A98bE4f4B7Ed150170E7" },
-  "claims": {
-    "C1": { "status": "PASS (match, not exact)", "note": "Sourcify runtime and creation match on both chains, no proxy, no owner after the delegate was renounced. The build uses bytecode_hash none, so Sourcify can only report match, not exact.", "sourcify": ["https://sourcify.dev/server/v2/contract/4663/0xc65C1950058E38759C123321505E66f5E90ECB7f", "https://sourcify.dev/server/v2/contract/8453/0x9dfCf843Cf890d2ad539A98bE4f4B7Ed150170E7"] },
-    "C2": { "status": "PASS", "note": "LayerZero Labs and Paxos required on both sides, 15 confirmations, read back before the delegate was renounced; see deploy.json for the txs." },
-    "C3": { "status": "PASS", "relayTx": "0xb7cd22fa5c808b4cf9293873476e5877f86d8aa212a26606ac4d1392ca34fb83", "note": "ANT OVERNIGHT state landed on Base about a minute later; intervalHash 0xde1a71b9...6ba8 and sourceBlock 127073799 match the Robinhood read." },
-    "C4": { "status": "TESTED, NOT ON MAINNET", "note": "Older sourceBlock is rejected in the unit tests. LayerZero does not deliver an older message after a newer one, so it cannot be forced on mainnet." },
-    "C5": { "status": "PASS", "note": "After validUntil 1796115600 the receiver on Base reads stale true, session CLOSED, isOpen false (read at Base block 64640094)." },
-    "C6": { "status": "PENDING", "note": "Needs a test halt on Robinhood and a relay." },
-    "C7": { "status": "PENDING", "note": "Needs a consumer contract and one tx." }
+  "updated": "2026-12-01T12:05:00Z",
+  "sender": {
+    "chain": "Robinhood Chain 4663",
+    "address": "0xc65C1950058E38759C123321505E66f5E90ECB7f"
   },
-  "legacy": "deploy-v1-legacy.json: first deployment, receive gas 120k ran out of gas, not used."
+  "receiver": {
+    "chain": "Base 8453",
+    "address": "0x9dfCf843Cf890d2ad539A98bE4f4B7Ed150170E7"
+  },
+  "claims": {
+    "C1": {
+      "status": "PASS (match, not exact)",
+      "note": "Sourcify runtime and creation match on both chains, no proxy, no owner after the delegate was renounced. The build uses bytecode_hash none, so Sourcify can only report match, not exact.",
+      "sourcify": [
+        "https://sourcify.dev/server/v2/contract/4663/0xc65C1950058E38759C123321505E66f5E90ECB7f",
+        "https://sourcify.dev/server/v2/contract/8453/0x9dfCf843Cf890d2ad539A98bE4f4B7Ed150170E7"
+      ]
+    },
+    "C2": {
+      "status": "PASS",
+      "note": "LayerZero Labs and Paxos required on both sides, 15 confirmations, read back before the delegate was renounced; see deploy.json for the txs."
+    },
+    "C3": {
+      "status": "PASS",
+      "relayTx": "0xb7cd22fa5c808b4cf9293873476e5877f86d8aa212a26606ac4d1392ca34fb83",
+      "note": "ANT OVERNIGHT state landed on Base about a minute later; intervalHash 0xde1a71b9...6ba8 and sourceBlock 127073799 match the Robinhood read."
+    },
+    "C4": {
+      "status": "TESTED, NOT ON MAINNET",
+      "note": "Older sourceBlock is rejected in the unit tests. LayerZero does not deliver an older message after a newer one, so it cannot be forced on mainnet."
+    },
+    "C5": {
+      "status": "PASS",
+      "note": "After validUntil 1796115600 the receiver on Base reads stale true, session CLOSED, isOpen false (read at Base block 64640094)."
+    },
+    "C6": {
+      "status": "PASS",
+      "note": "A test halt on the ANT asset (reason RELAYTEST) was sent to the HaltRegistry, then relayed: Base read haltPhase 1 and isHalted true. After the resume the next relay read haltPhase 2 (resume auction, valid 5 minutes), and a relay after that read haltPhase 0. The workflow runs failed on the halt sender balance (it needs about 0.0002 ETH for the gas limit), so the signed calldata from each run log was broadcast as it was.",
+      "txs": {
+        "halt": "0x68012206bd25aeae4c56d4734dc3ac2ced20675facf21cc05d049b1abcf3bdb1",
+        "relayHalted": "0x834e8e01bd4fc89f0137a491e9a73fa1148fa7541faffd09aab723725a05d634",
+        "resume": "0x836109bc8e1ff82ac5ed4174cb4c86e95343ea6eda12d2f878ebcba0bae63da7",
+        "relayResumeAuction": "0x8654b3b339225e84495444196c75d6dbe54721c8a73f26e04c3a6574071bcbd6",
+        "relayNormal": "0xf62a2ad98b6a28c05375d26c0eeb738c344cb48b8941cfd3810a3b8a468f33ff"
+      }
+    },
+    "C7": {
+      "status": "PASS (test consumer written by the team, not an outside one)",
+      "note": "ClockGatedCounter on Base refused execute while the clock was in the resume auction (revert NotTradable(1,2,false)) and accepted it once a fresh relay read session 1, no halt.",
+      "tx": "0xe30cff96ad31dad76c22b400696ae6ce0e44c3592eb8b0825c67dae66b06d756"
+    }
+  },
+  "legacy": "deploy-v1-legacy.json: first deployment, receive gas 120k ran out of gas, not used.",
+  "consumer": {
+    "chain": "Base 8453",
+    "address": "0x69f1076b98ca787490a5d153387f83cf12125127",
+    "sourcify": "match"
+  }
 }
