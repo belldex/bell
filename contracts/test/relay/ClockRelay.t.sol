@@ -79,7 +79,7 @@ contract ClockRelayTest {
         cal = new MockCalendar();
         halts = new MockHalts();
         address rcvAddr = _predict(address(this), vm_nonce() + 1);
-        snd = new ClockRelaySender(address(rhEp), address(cal), address(halts), DST, bytes32(uint256(uint160(rcvAddr))), 120_000, address(this));
+        snd = new ClockRelaySender(address(rhEp), address(cal), address(halts), DST, bytes32(uint256(uint160(rcvAddr))), 300_000, address(this));
         rcv = new ClockRelayReceiver(address(dstEp), SRC, bytes32(uint256(uint160(address(snd)))), 900, address(this));
         require(address(rcv) == rcvAddr, "predict");
         cal.set(ASSET, 2, uint64(block.timestamp - 1000), uint64(block.timestamp + 6 hours));

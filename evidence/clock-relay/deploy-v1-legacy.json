@@ -1,0 +1,12 @@
+{
+  "senderNonce": 0,
+  "sender": "0x05C9cAB4aaC74Dcd194b3a5198546E725DCBB153",
+  "receiverNonce": 0,
+  "receiver": "0x05C9cAB4aaC74Dcd194b3a5198546E725DCBB153",
+  "receiverTx": "0xa1e93622809d33ce9422d2dcbc2e0d078b2ed68339aa71643cac7458da7e11f3",
+  "senderTx": "0x76032eb562e7d95ae3db743e00f16772b9637697bcdc43f1e8d4a3c5bfb7bbaa",
+  "sendConfigTx": "0x5f8792f224b721e2dc528acfd543f9d3c6488c81a097feb429155aae09262d22",
+  "receiveConfigTx": "0xd4eb5d2c338bc7ae931e2527ac1872e608b4464740c80ace3ee289184b14593e",
+  "senderRenounceTx": "0x57279bd8d5121f0cbcc9efa362f042cf704067d2255da167d780c31ecdd3f2c6",
+  "receiverRenounceTx": "0xe4c02b5d093091973f85445a9f362804884ca2db504f4a2c49ebce81c23d80b4"
+}

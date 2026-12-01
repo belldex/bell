@@ -24,8 +24,8 @@ const RH = { eid: 30416, chainId: 4663, rpc: env.RH_MAINNET_RPC_SECONDARY, endpo
   dvns: ['0xd01ae6905d48315f7be10c7330aecf8360ef5b12' /* LayerZero Labs */, '0x2832b240200c13d02250ec39bd0c20c199757891' /* Paxos */] };
 const DST = { base: { eid: 30184, chainId: 8453, rpc: 'https://base-rpc.publicnode.com', endpoint: '0x1a44076050125825900e736c501f859c50fE728c', receiveLib: '0xc70AB6f32772f59fBfc23889Caf4Ba3376C84bAf',
   dvns: ['0x9e059a54699a285714207b43b055483e78faac25' /* LayerZero Labs */, '0x4fb4d1a9d7197248bce8954dd9d3427b944fb97f' /* Paxos */] } }[arg('dst', 'base')];
-const maxAge = BigInt(arg('max-age', '900')); const conf = BigInt(arg('confirmations', '15')); const receiveGas = 120000n;
-const sortAsc = (a) => a.map(getAddress).sort((x, y) => (BigInt(x) < BigInt(y) ? -1 : 1));
+const maxAge = BigInt(arg('max-age', '900')); const conf = BigInt(arg('confirmations', '15')); const receiveGas = BigInt(arg('receive-gas', '300000')); // lzReceive measured at about 199k gas on Base, so 120k ran out of gas
+const sortAsc = (a) => a.map((x) => x.toLowerCase()).sort((x, y) => (BigInt(x) < BigInt(y) ? -1 : 1));
 
 const art = (n) => JSON.parse(readFileSync(`contracts/out/${n}.sol/${n}.json`, 'utf8'));
 const S = art('ClockRelaySender'); const R = art('ClockRelayReceiver');

@@ -57,7 +57,7 @@ contract ClockRelayForkTest {
     }
 
     function _deploy() internal returns (ClockRelaySender s) {
-        s = new ClockRelaySender(ENDPOINT, CALENDAR, HALTS, BASE_EID, bytes32(uint256(uint160(address(0xBA5E)))), 120_000, address(this));
+        s = new ClockRelaySender(ENDPOINT, CALENDAR, HALTS, BASE_EID, bytes32(uint256(uint160(address(0xBA5E)))), 300_000, address(this));
     }
 
     function testRealStateAndUnconfiguredSenderCannotQuote() public {

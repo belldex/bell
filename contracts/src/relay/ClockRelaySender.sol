@@ -56,8 +56,16 @@ contract ClockRelaySender {
             haltPhase: phase,
             validUntil: until,
             intervalHash: CalendarProof.hashLeaf(block.chainid, address(calendar), leaf),
-            sourceBlock: uint64(block.number)
+            sourceBlock: _sourceBlock()
         });
+    }
+
+    /// The block the state was read at. On Robinhood Chain (an Arbitrum Orbit chain) `block.number` is an L1 block number, so the real chain block comes
+    /// from the ArbSys precompile. Anywhere ArbSys does not answer, `block.number` is used.
+    function _sourceBlock() private view returns (uint64) {
+        (bool ok, bytes memory d) = address(100).staticcall(abi.encodeWithSelector(0xa3b1b31d)); // ArbSys.arbBlockNumber()
+        if (ok && d.length == 32) return uint64(abi.decode(d, (uint256)));
+        return uint64(block.number);
     }
 
     function _params(bytes32 assetId) private view returns (MessagingParams memory p, ClockState memory s) {
