@@ -4,7 +4,7 @@ import { BellWordmark, LogoMark } from '@/components/ui/Logo';
 
 const GROUPS = [
   { title: 'Explore', links: [['Pool directory', '/pools'], ['Pool classes', '/pools'], ['Create a pool', '/create']] },
-  { title: 'Protocol', links: [['Policy overview', '/protocol'], ['Market sessions', '/protocol#sessions'], ['Planned close', '/protocol#closure']] },
+  { title: 'Protocol', links: [['Policy overview', '/protocol'], ['Market sessions', '/protocol#sessions'], ['Planned close', '/protocol#closure'], ['Clock Relay', '/clock-relay']] },
   { title: 'Your account', links: [['Positions', '/positions'], ['Swap preview', '/swap'], ['Documentation', '/protocol']] },
   { title: 'BELL', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/cookies']] },
 ] as const;
