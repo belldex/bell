@@ -55,6 +55,15 @@ struct ClockState {
 }
 ```
 
+## Decisions taken (1 Dec 2026, delegated to the engineer: "whatever is best")
+
+- Independent DVN: **Paxos**, next to LayerZero Labs. Both are non-deprecated on Robinhood and Base.
+- First destination: **Base** (EID 30184). Zero follows when it has a public RPC.
+- A dedicated wallet, `0xB1D20ac3304499cE49c52A695c6051eDc6E3c102` (key in `.env` as `CLOCK_RELAY_PRIVATE_KEY`), deploys both contracts. It is separate from the governance wallet. It holds nothing yet. With a fresh wallet on both chains the sender and receiver land at the same address (nonce 0 on each), which makes the peer relationship easy to read.
+- Confirmations: 15 blocks on both sides. Config is set once, read back, and the delegate is renounced (`scripts/clock-relay/deploy.mjs`, dry run by default).
+
+Funding needed: about 0.0005 ETH on Robinhood (deploy at 0.02 gwei, one relay is about 285k gas, plus the LayerZero fee) and about 0.0005 ETH on Base (deploy and config at 0.006 gwei). The first `quote` on chain will give the exact LayerZero fee per relay.
+
 ## Needs a decision from the team
 
 - Independent DVN (recommended: Paxos).
