@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * One 1600 by 900 glass image for the Clock Relay X post. The background is generated here (colour mesh in BELL colours, a thin clock ring,
- * film grain); no stock or earlier image is used. Left card: Robinhood Chain, where the test halt of 1 Dec 2026 09:49:45 UTC was recorded. Right
- * card: Base, which read it. Between them the LayerZero thread and its two required verifiers. Logos are the official files in assets/brands (and
- * partners/robinhood.svg), unmodified except that the one-colour black marks are shown in white on the dark glass. Hashes come from
- * evidence/clock-relay/progress.json.
+ * One 1600 by 900 image for the Clock Relay X post. Two glass slabs in perspective: Robinhood Chain below, Base above, each carrying the same 24 hour
+ * dial. A beam climbs from the halt on the lower dial through two gates, LayerZero Labs and Paxos, to the upper dial where Base reads the halt. Callouts
+ * hang off the slabs with the real times and hashes. Background generated here in BELL colours (no stock or earlier image). Logos are the official
+ * files in assets/brands and partners/robinhood.svg; one-colour black marks are shown in white on dark glass. Data: evidence/clock-relay/progress.json.
  *   node scripts/og/clock-relay-hero.mjs
  */
 import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -20,80 +19,112 @@ const B = P + 'assets/brands/';
 const RH = P + 'landing/partners/robinhood.svg';
 const prog = JSON.parse(readFileSync(path.join(root, 'evidence/clock-relay/progress.json'), 'utf8'));
 const x = prog.claims.C6.txs;
-const sh = (h) => `${h.slice(0, 10)}…${h.slice(-4)}`;
+const sh = (h) => `${h.slice(0, 8)}…${h.slice(-4)}`;
 
-// thin 24 hour clock ring behind the middle of the picture
-const ring = (() => {
-  const cx = 800; const cy = 540; const R = 420; const out = [];
-  for (let i = 0; i < 96; i++) {
-    const a = (i / 96) * 2 * Math.PI; const major = i % 4 === 0; const r1 = R - (major ? 22 : 10);
-    out.push(`<line x1="${(cx + r1 * Math.sin(a)).toFixed(1)}" y1="${(cy - r1 * Math.cos(a)).toFixed(1)}" x2="${(cx + R * Math.sin(a)).toFixed(1)}" y2="${(cy - R * Math.cos(a)).toFixed(1)}" stroke="#fff" stroke-opacity="${major ? 0.34 : 0.14}" stroke-width="${major ? 2.4 : 1.2}"/>`);
-  }
-  return `<circle cx="${cx}" cy="${cy}" r="${R + 14}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/>${out.join('')}`;
-})();
+// 24 hour dial, New York time: each session is an arc whose thickness is its fee.
+const SESSIONS = [
+  { from: 20, to: 28, fee: 5000, fill: '#8a2d38' }, { from: 4, to: 9.5, fee: 3000, fill: '#d9505e' },
+  { from: 9.5, to: 16, fee: 500, fill: '#F6F3EC' }, { from: 16, to: 20, fee: 3000, fill: '#d9505e' },
+];
+const C = 220; const R0 = 112; const TH = (fee) => 10 + (fee / 10000) * 62;
+const ang = (h) => ((h % 24) / 24) * 2 * Math.PI;
+const pol = (r, h) => [C + r * Math.sin(ang(h)), C - r * Math.cos(ang(h))];
+const f = (n) => n.toFixed(1);
+const arc = (h1, h2, r1, r2) => { const [ax, ay] = pol(r2, h1); const [bx, by] = pol(r2, h2); const [cx, cy] = pol(r1, h2); const [dx, dy] = pol(r1, h1); const l = h2 - h1 > 12 ? 1 : 0; return `M${f(ax)} ${f(ay)}A${r2} ${r2} 0 ${l} 1 ${f(bx)} ${f(by)}L${f(cx)} ${f(cy)}A${r1} ${r1} 0 ${l} 0 ${f(dx)} ${f(dy)}Z`; };
+const HALT_H = 4 + 49 / 60;
+const dial = (state) => {
+  const g = [`<circle cx="${C}" cy="${C}" r="${R0 + TH(10000) / 2}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="${TH(10000)}" stroke-dasharray="2 5"/>`];
+  for (const s of SESSIONS) g.push(`<path d="${arc(s.from, s.to, R0, R0 + TH(s.fee))}" fill="${s.fill}" opacity="${state === 'base' ? 0.42 : 1}"/>`);
+  if (state === 'base') g.push(`<path d="${arc(4, 9.5, R0, R0 + TH(3000))}" fill="url(#hatch)"/>`);
+  for (const h of [0, 6, 12, 18]) { const [a, b] = pol(R0 - 6, h); const [c, d] = pol(R0 - 20, h); const [tx, ty] = pol(R0 - 36, h); g.push(`<line x1="${f(a)}" y1="${f(b)}" x2="${f(c)}" y2="${f(d)}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="${f(tx)}" y="${f(ty + 5)}" text-anchor="middle" fill="#fff" fill-opacity=".7" font-family="Geist Mono" font-size="15">${String(h).padStart(2, '0')}</text>`); }
+  const [mx, my] = pol(R0 + TH(3000) / 2, HALT_H);
+  if (state === 'rh') g.push(`<circle cx="${f(mx)}" cy="${f(my)}" r="46" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><circle cx="${f(mx)}" cy="${f(my)}" r="28" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><circle cx="${f(mx)}" cy="${f(my)}" r="12" fill="#fff"/>`);
+  else g.push(`<circle cx="${f(mx)}" cy="${f(my)}" r="17" fill="#1a0b0e" stroke="#fff" stroke-width="3"/><path d="M${f(mx - 6)} ${f(my - 6)}L${f(mx + 6)} ${f(my + 6)}M${f(mx + 6)} ${f(my - 6)}L${f(mx - 6)} ${f(my + 6)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`);
+  g.push(`<text x="${C}" y="${C + 14}" text-anchor="middle" fill="#fff" font-family="Instrument Sans" font-weight="700" font-size="${state === 'rh' ? 44 : 31}" letter-spacing="-1.5">${state === 'rh' ? 'HALT' : 'REFUSED'}</text>`);
+  return `<svg width="440" height="440" viewBox="0 0 440 440"><defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#1a0b0e" fill-opacity=".6"/><line x1="0" y1="0" x2="0" y2="9" stroke="#fff" stroke-width="3"/></pattern></defs>${g.join('')}</svg>`;
+};
+
+const claims = ['Verified source', 'Two independent DVNs', 'Clock lands on Base', 'Old state rejected (tests only)', 'Stale reads CLOSED', 'Halt and resume cross chains', 'A contract obeys the clock'];
+const list = claims.map((c, i) => `<div class="cl"><span class="${i === 3 ? 'ts' : 'ck'}">${i === 3 ? '·' : '✓'}</span>${c}</div>`).join('');
+
+const callout = (top, time, text, hash, ly, lx) => `<div class="a co" style="left:1330px;top:${top}px"><div class="mono ct">${time}</div><div class="cx">${text}</div><div class="mono ch">${sh(hash)}</div></div><svg class="a" style="left:0;top:0;pointer-events:none" width="1600" height="900"><line x1="1326" y1="${top + 36}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><circle cx="${lx}" cy="${ly}" r="4" fill="#fff"/></svg>`;
+
+const ring = (() => { const cx = 800; const cy = 450; const R = 560; const o = []; for (let i = 0; i < 96; i++) { const a = (i / 96) * 2 * Math.PI; const m = i % 4 === 0; const r1 = R - (m ? 24 : 11); o.push(`<line x1="${(cx + r1 * Math.sin(a)).toFixed(1)}" y1="${(cy - r1 * Math.cos(a)).toFixed(1)}" x2="${(cx + R * Math.sin(a)).toFixed(1)}" y2="${(cy - R * Math.cos(a)).toFixed(1)}" stroke="#fff" stroke-opacity="${m ? 0.26 : 0.1}" stroke-width="${m ? 2.4 : 1.2}"/>`); } return o.join(''); })();
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:"Instrument Sans";src:url("${A}instrument-sans-v4.woff2") format("woff2");font-weight:400 700}
 @font-face{font-family:"Geist Mono";src:url("${A}geist-mono-v4.woff2") format("woff2");font-weight:400 700}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1600px;height:900px;background:#0a0b0f;color:#F6F3EC;font-family:"Instrument Sans",system-ui,sans-serif;overflow:hidden;position:relative}
-.a{position:absolute}
+html,body{width:1600px;height:900px;background:#0c0a0b;color:#F6F3EC;font-family:"Instrument Sans",system-ui,sans-serif;overflow:hidden;position:relative}
+.a{position:absolute!important}
 .blob{border-radius:50%;filter:blur(110px)}
-.glass{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 48%,rgba(255,255,255,.12));border:1.5px solid rgba(255,255,255,.42);backdrop-filter:blur(34px) saturate(1.7);border-radius:38px;box-shadow:0 60px 110px rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(255,255,255,.1),inset 0 0 60px rgba(255,255,255,.05)}
-.glass::before{content:"";position:absolute;left:6%;right:6%;top:0;height:46%;border-radius:38px 38px 60% 60%/38px 38px 30px 30px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 50%,rgba(255,255,255,.12));border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(26px) saturate(1.6);box-shadow:0 40px 80px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(255,255,255,.1)}
 .mono{font-family:"Geist Mono",monospace}
-.k{font:600 14px/1 "Geist Mono",monospace;letter-spacing:.2em;color:rgba(255,255,255,.72)}
-.pill{display:inline-block;margin-top:18px;padding:9px 16px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.28);font:600 15px/1 "Geist Mono",monospace;letter-spacing:.08em;color:#fff}
-.logo{left:92px;top:54px;width:44px;height:55px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6)) brightness(1.2)}
-.tag{left:158px;top:58px;display:flex;align-items:center;gap:18px;font:600 19px/1 "Geist Mono",monospace;letter-spacing:.14em}
-.tag b{border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.1);backdrop-filter:blur(12px);color:#fff;padding:8px 16px;font-weight:600;border-radius:10px}.tag span{color:rgba(255,255,255,.78)}
-h1{left:92px;top:122px;font-size:104px;line-height:.96;letter-spacing:-.055em;font-weight:700;text-shadow:0 10px 50px rgba(0,0,0,.55)}
+.logo{left:92px;top:50px;width:44px;height:55px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6)) brightness(1.2)}
+.tag{left:158px;top:54px;display:flex;align-items:center;gap:16px;font:600 18px/1 "Geist Mono",monospace;letter-spacing:.14em}
+.tag b{border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.1);color:#fff;padding:8px 15px;font-weight:600;border-radius:10px}.tag span{color:rgba(255,255,255,.78)}
+h1{left:92px;top:116px;font-size:92px;line-height:.95;letter-spacing:-.055em;font-weight:700;text-shadow:0 10px 50px rgba(0,0,0,.55)}
 h1 em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#FFDADC 60%,#FFB8BD);-webkit-background-clip:text;color:transparent}
-.big{font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
-.sm{font-size:22px;line-height:1.35;color:rgba(255,255,255,.88);margin-top:10px}
-.url{right:92px;bottom:46px;font-size:32px;font-weight:700;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-.note{left:92px;bottom:52px;font:600 12.5px/1 "Geist Mono",monospace;letter-spacing:.08em;color:rgba(255,255,255,.6);text-transform:uppercase}
-.txs{left:92px;bottom:92px;font:500 14.5px/1 "Geist Mono",monospace;letter-spacing:.04em;color:rgba(255,255,255,.72);display:flex;gap:30px}
-.txs b{color:#fff;font-weight:700;margin-right:6px}
+.para{left:92px;top:326px;width:600px;font-size:21px;line-height:1.45;color:rgba(255,255,255,.92)}
+.six{left:92px;top:500px;font-size:150px;font-weight:700;letter-spacing:-.08em;line-height:1;background:linear-gradient(180deg,#fff,#FFB3B8);-webkit-background-clip:text;color:transparent}
+.sixc{left:96px;top:660px;font:600 12.5px/1.4 "Geist Mono",monospace;letter-spacing:.14em;color:rgba(255,255,255,.75)}
+.cls{left:330px;top:500px;width:380px}
+.cl{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:500;padding:5px 0;letter-spacing:-.01em}
+.ck{width:22px;height:22px;border-radius:50%;background:#fff;color:#2a0f14;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 14px rgba(255,255,255,.55)}
+.ts{width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.stage{left:0;top:0;width:1600px;height:900px;perspective:1900px}
+.slab{width:440px;height:440px;border-radius:40px;transform:rotateX(62deg) rotateZ(-34deg);transform-style:preserve-3d}
+.slab::after{content:"";position:absolute;inset:0;border-radius:40px;transform:translateZ(-26px);background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3)}
+.slab svg{position:absolute;left:0;top:0}
+.plate{border-radius:16px;display:flex;align-items:center;justify-content:center}
+.co{width:176px;padding:11px 14px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1.5px solid rgba(255,255,255,.4);backdrop-filter:blur(20px)}
+.ct{font-size:15px;font-weight:700;color:#fff}
+.cx{font-size:15px;line-height:1.2;margin-top:3px;font-weight:500}
+.ch{font-size:11px;margin-top:5px;color:rgba(255,255,255,.62)}
+.note{left:92px;bottom:34px;font:600 12px/1 "Geist Mono",monospace;letter-spacing:.08em;color:rgba(255,255,255,.6);text-transform:uppercase}
+.url{right:92px;bottom:26px;font-size:30px;font-weight:700;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 </style></head><body>
-<div class="a blob" style="left:-260px;top:140px;width:820px;height:820px;background:#E0414F;opacity:.75"></div>
+<div class="a blob" style="left:-260px;top:160px;width:820px;height:820px;background:#E0414F;opacity:.7"></div>
 <div class="a blob" style="left:-120px;top:-300px;width:640px;height:640px;background:#8C2535;opacity:.7"></div>
-<div class="a blob" style="right:-260px;top:80px;width:860px;height:860px;background:#E2606C;opacity:.78"></div>
+<div class="a blob" style="right:-260px;top:60px;width:860px;height:860px;background:#E2606C;opacity:.7"></div>
 <div class="a blob" style="right:140px;top:-340px;width:620px;height:620px;background:#B8323F;opacity:.55"></div>
-<div class="a blob" style="left:560px;top:520px;width:560px;height:520px;background:#FF8A70;opacity:.32"></div>
+<div class="a blob" style="left:700px;top:380px;width:520px;height:420px;background:#FF8A70;opacity:.32"></div>
 <svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0"/></filter></defs>${ring}<rect width="1600" height="900" filter="url(#grain)" opacity=".09"/></svg>
-<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(8,9,13,.0) 55%,rgba(8,9,13,.62))"></div>
+<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(12,10,11,0) 55%,rgba(12,10,11,.55))"></div>
 
 <img class="a logo" src="${A}bell-logo-transparent.png">
-<div class="a tag"><b>CLOCK RELAY</b><span>LIVE ON MAINNET · 1 DEC 2026</span></div>
+<div class="a tag"><b>CLOCK RELAY</b><span>LIVE ON MAINNET</span></div>
 <h1 class="a">One clock.<br><em>Two chains.</em></h1>
+<p class="a para">BELL's market clock for ANT and NVDA, sent from Robinhood Chain to Base over LayerZero. No owner, no proxy, two verifiers on every message. A halt on one chain made a contract on the other refuse to run.</p>
+<div class="a six">6/7</div><div class="a sixc">CLAIMS<br>PROVEN<br>ON MAINNET</div>
+<div class="a cls">${list}</div>
 
-<div class="a glass" style="left:92px;top:372px;width:450px;height:320px;padding:34px 38px;transform:perspective(1700px) rotateY(10deg)">
-  <div class="k">ROBINHOOD CHAIN</div>
-  <div style="height:54px;margin:20px 0 22px;display:flex;align-items:center"><img src="${RH}" style="height:34px;filter:invert(1)"></div>
-  <div class="big">Halt recorded</div>
-  <div class="sm">Test halt on ANT</div>
-  <span class="pill">09:49:45 UTC</span>
+<div class="a stage">
+  <div class="a slab glass" style="left:840px;top:108px">${dial('base')}</div>
+  <div class="a slab glass" style="left:840px;top:420px">${dial('rh')}</div>
 </div>
 
-<div class="a glass" style="left:1058px;top:372px;width:450px;height:320px;padding:34px 38px;transform:perspective(1700px) rotateY(-10deg)">
-  <div class="k">BASE</div>
-  <div style="height:54px;margin:20px 0 22px;display:flex;align-items:center"><img src="${B}base-lockup-white.svg" style="height:44px"></div>
-  <div class="big">Contract refuses</div>
-  <div class="sm">Clock reads halt phase 1</div>
-  <span class="pill">≈ 1 MIN LATER</span>
-</div>
+<svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" y1="596" x2="0" y2="300"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient><filter id="bg"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<line x1="1060" y1="596" x2="1060" y2="300" stroke="#fff" stroke-width="12" stroke-opacity=".28" filter="url(#bg)"/><line x1="1060" y1="596" x2="1060" y2="300" stroke="url(#beam)" stroke-width="3"/>
+<ellipse cx="1060" cy="410" rx="92" ry="28" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/><ellipse cx="1060" cy="478" rx="92" ry="28" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/>
+<circle cx="1060" cy="540" r="16" fill="#fff" filter="url(#bg)"/><circle cx="1060" cy="540" r="7" fill="#fff"/>
+<line x1="912" y1="377" x2="968" y2="405" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><line x1="912" y1="513" x2="968" y2="486" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></svg>
+<div class="a glass plate" style="left:752px;top:344px;width:160px;height:66px"><img src="${B}layerzero.png" style="width:122px;filter:invert(1)"></div>
+<div class="a glass plate" style="left:752px;top:480px;width:160px;height:66px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.74))"><img src="${B}paxos.png" style="width:122px"></div>
+<div class="a mono" style="left:752px;top:322px;font-size:12px;letter-spacing:.16em;color:#fff">GATE 1 · VERIFIES</div>
+<div class="a mono" style="left:752px;top:458px;font-size:12px;letter-spacing:.16em;color:#fff">GATE 2 · VERIFIES</div>
 
-<svg class="a" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900"><defs><linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient><filter id="g"><feGaussianBlur stdDeviation="8"/></filter></defs>
-<line x1="548" y1="532" x2="1052" y2="532" stroke="url(#t)" stroke-width="3"/><circle cx="590" cy="532" r="17" fill="#fff" filter="url(#g)"/><circle cx="590" cy="532" r="7" fill="#fff"/></svg>
+<div class="a glass plate" style="left:760px;top:70px;width:150px;height:60px"><img src="${B}base-lockup-white.svg" style="height:28px"></div>
+<div class="a glass plate" style="left:760px;top:760px;width:150px;height:60px"><img src="${RH}" style="height:24px;filter:invert(1)"></div>
 
-<div class="a" style="left:560px;top:424px;width:480px;text-align:center"><div class="k" style="color:#fff">LAYERZERO · BOTH MUST VERIFY</div></div>
-<div class="a glass" style="left:578px;top:462px;width:200px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:center"><img src="${B}layerzero.png" style="width:152px;filter:invert(1)"></div>
-<div class="a glass" style="left:822px;top:462px;width:200px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.7))"><img src="${B}paxos.png" style="width:152px"></div>
-<div class="a" style="left:548px;top:594px;width:504px;text-align:center;font-size:22px;line-height:1.45;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)">Sent 8 seconds after the halt.<br>Lands on Base about a minute later.</div>
+${callout(70, '09:49 UTC', 'Relayed 8 s later. Base reads phase 1', x.relayHalted, 210, 1240)}
+${callout(178, '09:51 UTC', 'Resume auction: contract refuses', x.relayResumeAuction, 250, 1210)}
+${callout(290, '12:02 UTC', 'Normal again. Test contract runs', prog.claims.C7.tx, 290, 1180)}
+${callout(480, '09:49:45 UTC', 'Test halt on ANT recorded', x.halt, 600, 1250)}
+${callout(584, '09:51 UTC', 'Halt resumed', x.resume, 650, 1210)}
+${callout(688, '14:31 UTC', 'Workflow relays NVDA itself', '0x49435e5afc10149ac57c296773f624c1581b8576b31667d683c57ced7eb33894', 700, 1150)}
 
-<div class="a txs"><span><b>halt</b>${sh(x.halt)}</span><span><b>relay</b>${sh(x.relayHalted)}</span><span><b>resume</b>${sh(x.resume)}</span><span><b>test contract runs</b>${sh(prog.claims.C7.tx)}</span></div>
-<p class="a note">Test halt on ANT · the test contract is ours · Sourcify match, not exact · not audited</p>
+<p class="a note">Sourcify match, not exact · test consumer written by the team · no heartbeat in an open session · no external audit</p>
 <p class="a url">bellstocks.tech/clock-relay</p>
 </body></html>`;
 
