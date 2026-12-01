@@ -1,0 +1,15 @@
+{
+  "updated": "2026-12-01T09:50:00Z",
+  "sender": { "chain": "Robinhood Chain 4663", "address": "0xc65C1950058E38759C123321505E66f5E90ECB7f" },
+  "receiver": { "chain": "Base 8453", "address": "0x9dfCf843Cf890d2ad539A98bE4f4B7Ed150170E7" },
+  "claims": {
+    "C1": { "status": "PASS (match, not exact)", "note": "Sourcify runtime and creation match on both chains, no proxy, no owner after the delegate was renounced. The build uses bytecode_hash none, so Sourcify can only report match, not exact.", "sourcify": ["https://sourcify.dev/server/v2/contract/4663/0xc65C1950058E38759C123321505E66f5E90ECB7f", "https://sourcify.dev/server/v2/contract/8453/0x9dfCf843Cf890d2ad539A98bE4f4B7Ed150170E7"] },
+    "C2": { "status": "PASS", "note": "LayerZero Labs and Paxos required on both sides, 15 confirmations, read back before the delegate was renounced; see deploy.json for the txs." },
+    "C3": { "status": "PASS", "relayTx": "0xb7cd22fa5c808b4cf9293873476e5877f86d8aa212a26606ac4d1392ca34fb83", "note": "ANT OVERNIGHT state landed on Base about a minute later; intervalHash 0xde1a71b9...6ba8 and sourceBlock 127073799 match the Robinhood read." },
+    "C4": { "status": "TESTED, NOT ON MAINNET", "note": "Older sourceBlock is rejected in the unit tests. LayerZero does not deliver an older message after a newer one, so it cannot be forced on mainnet." },
+    "C5": { "status": "PASS", "note": "After validUntil 1796115600 the receiver on Base reads stale true, session CLOSED, isOpen false (read at Base block 64640094)." },
+    "C6": { "status": "PENDING", "note": "Needs a test halt on Robinhood and a relay." },
+    "C7": { "status": "PENDING", "note": "Needs a consumer contract and one tx." }
+  },
+  "legacy": "deploy-v1-legacy.json: first deployment, receive gas 120k ran out of gas, not used."
+}
