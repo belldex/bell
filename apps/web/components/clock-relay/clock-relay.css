@@ -1,0 +1,10 @@
+.cr .cr-flow svg { width: 100%; height: auto; display: block; }
+.cr .cr-msg td:first-child { font-family: var(--font-mono, ui-monospace, monospace); white-space: nowrap; }
+.cr .cr-addr { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 20px; }
+.cr .cr-addr > div { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 16px 18px; background: rgba(255, 255, 255, 0.03); }
+.cr .cr-addr small { display: block; letter-spacing: 0.14em; opacity: 0.6; margin-bottom: 6px; }
+.cr .cr-addr b { display: block; margin-bottom: 4px; }
+.cr .cr-txs { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+.cr .cr-txs li { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); align-items: baseline; }
+.cr .cr-txs a { white-space: nowrap; }
+@media (max-width: 640px) { .cr .cr-txs li { grid-template-columns: 1fr; gap: 4px; } }
