@@ -9,6 +9,13 @@
       "coverageStart": 1795407371,
       "coverageEnd": 1798761600,
       "capabilityMask": 30
+    },
+    {
+      "root": "0xacc5e6c8ca1471d5415777f490bbdfddb1b7cf06fde6e6ec754398d48f1c61b9",
+      "year": 2027,
+      "coverageStart": 1798761600,
+      "coverageEnd": 1830297600,
+      "capabilityMask": 30
     }
   ]
 }
