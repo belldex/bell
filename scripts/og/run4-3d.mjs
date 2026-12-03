@@ -31,14 +31,15 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{width:1600px;height:900px;background:#0a0608;color:#fff;font-family:"Instrument Sans",system-ui,sans-serif;overflow:hidden;position:relative}
 .a{position:absolute!important}
 #c{left:0;top:0;width:1600px;height:900px}
+#c canvas{width:1600px!important;height:900px!important}
 .shade{left:0;top:0;width:1600px;height:360px;background:linear-gradient(180deg,rgba(8,4,6,.92),rgba(8,4,6,0))}
-.shade2{left:0;bottom:0;width:1600px;height:250px;background:linear-gradient(0deg,rgba(8,4,6,.95),rgba(8,4,6,0))}
+.shade2{left:0;bottom:0;width:1600px;height:200px;background:linear-gradient(0deg,rgba(8,4,6,.95),rgba(8,4,6,0))}
 .logo{left:52px;top:40px;width:40px;height:50px;object-fit:contain;filter:brightness(1.25)}
 .tag{left:108px;top:56px;font:600 15px/1 "Geist Mono",monospace;letter-spacing:.18em;color:rgba(255,255,255,.85)}
 .url{right:52px;top:54px;font:600 17px/1 "Geist Mono",monospace;letter-spacing:.04em;color:#fff}
 h1{left:0;width:1600px;top:112px;text-align:center;font-size:90px;line-height:.98;letter-spacing:-.055em;font-weight:700;text-shadow:0 8px 40px rgba(0,0,0,.8)}
 h1 em{display:block;line-height:1.08;padding-bottom:8px;font-style:normal;background:linear-gradient(180deg,#fff 20%,#FF8C9A);-webkit-background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 26px rgba(255,90,110,.45))}
-.card{width:470px;height:128px;top:688px;border-radius:24px;padding:16px 24px;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));border:1.5px solid rgba(255,255,255,.38);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.55)}
+.card{width:490px;height:160px;top:704px;border-radius:24px;padding:16px 24px;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));border:1.5px solid rgba(255,255,255,.38);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.55)}
 .card h4{display:flex;align-items:center;justify-content:space-between;height:24px;font:600 13px "Geist Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.85)}
 .card .v{display:flex;align-items:baseline;gap:14px}
 .card .v b{white-space:nowrap;font-size:56px;letter-spacing:-.055em;line-height:1.15}.card .v span{font-size:17px;color:rgba(255,255,255,.85);line-height:1.2}
@@ -56,10 +57,8 @@ h1 em{display:block;line-height:1.08;padding-bottom:8px;font-style:normal;backgr
 <div class="a shade"></div><div class="a shade2"></div>
 <img class="a logo" src="${A}bell-logo-transparent.png"><div class="a tag">V3 EVOLVE · RUN 4 · MAINNET</div><div class="a pair"><span style="display:flex"><span class="coin"><img src="${A}tokens/nvda.svg" style="width:24px"></span><span class="coin" style="margin-left:-8px"><img src="${A}tokens/usdg.png" style="width:34px"></span></span>NVDA / USDG<span style="opacity:.6">ON</span><img src="/apps/web/public/landing/partners/robinhood.svg" style="height:19px;filter:brightness(0) invert(1)"></div><div class="a url">bellstocks.tech/einstein/v3-evolve</div>
 <h1 class="a">${blocked.length} hit the glass.<em>None got through.</em></h1>
-<div class="a card" style="left:200px"><h4>BELL POOL · WITH OUR HOOK<img src="${A}bell-logo-transparent.png" style="height:28px;filter:brightness(1.3)"></h4><div class="v"><b>0.0 bps</b><span>against holding<br>${bell.swaps} swaps taken</span></div></div>
+<div class="a card" style="left:200px"><h4>BELL POOL · WITH OUR HOOK<img src="${A}bell-logo-transparent.png" style="height:28px;filter:brightness(1.3)"></h4><div class="v"><b>0.0 bps</b><span>against holding<br>${bell.swaps} swaps taken<br>${n('down')} refusals were our downtime</span></div></div>
 <div class="a card red" style="left:930px"><h4>PLAIN V4 POOL · NO HOOK<img src="/apps/web/public/landing/partners/uniswap.svg" style="height:25px;filter:brightness(0) invert(1)"></h4><div class="v"><b>${control.netBps.toFixed(1)} bps</b><span>against holding<br>${control.swaps} swaps went in</span></div></div>
-<div class="a key"><span><i style="background:#FF4D64;box-shadow:0 0 12px #FF4D64"></i>${n('cap')} trade cap</span><span><i style="background:#FFC15E;box-shadow:0 0 12px #FFC15E"></i>${n('auction')} auction</span><span><i style="border:2px dashed #fff"></i>${n('down')} our own downtime</span><span style="color:rgba(255,255,255,.75)">26 to 30 Nov</span></div>
-<p class="a note">Illustration of on-chain results · the gap is not BELL earning more · bot flow only, about 1.10 USDG per pool · E1 to E8 pass on an archive RPC, E9 partial · not audited</p>
 
 <script type="module">
 import * as THREE from 'three';
@@ -73,7 +72,7 @@ const W = 1600, H = 900;
 await document.fonts.load('700 100px "Instrument Sans"'); await document.fonts.load('600 20px "Geist Mono"');
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+renderer.setSize(W, H); renderer.setPixelRatio(2); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
 document.getElementById('c').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const bg = document.createElement('canvas'); bg.width = 1600; bg.height = 900; const g = bg.getContext('2d');
@@ -83,7 +82,7 @@ glow(520, 500, 620, 'rgba(176,44,62,.62)'); glow(1230, 560, 520, 'rgba(150,34,52
 const bgt = new THREE.CanvasTexture(bg); bgt.colorSpace = THREE.SRGBColorSpace; scene.background = bgt;
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.4;
 const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
-cam.position.set(0, 5.4, 19.5); cam.lookAt(0, 2.5, 0); cam.setViewOffset(W, H, 0, -22, W, H);
+cam.position.set(0, 5.4, 19.5); cam.lookAt(0, 2.5, 0); cam.setViewOffset(W, H, 0, -40, W, H);
 const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-3, 9, 7); scene.add(key);
 const pl = (c, i, x, y, z) => { const l = new THREE.PointLight(c, i, 30, 2); l.position.set(x, y, z); scene.add(l); };
 pl(0xff5068, 30, -3.4, 1.4, 1.2); pl(0xffb199, 30, -8, 5, 4); pl(0xff3a55, 22, 3.7, 0.9, 1);
@@ -163,7 +162,8 @@ for (let i = 0; i < D.taken; i++) {
 }
 for (let i = 0; i < 320; i++) sprite(new THREE.Vector3((rnd() - .5) * 20, rnd() * 7, (rnd() - .5) * 8 - 1), 0.025 + rnd() * 0.07, rnd() > .5 ? 0xffb3bc : 0xffffff, 0.15 + rnd() * 0.45);
 
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * 2, H * 2, { samples: 4, type: THREE.HalfFloatType }));
+composer.setPixelRatio(2); composer.setSize(W, H);
 composer.addPass(new RenderPass(scene, cam));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.36, 0.45, 0.72));
 composer.addPass(new OutputPass());
@@ -187,8 +187,8 @@ const port = server.address().port;
 const out = path.join(root, 'apps/web/public/og/einstein-v3-evolve-run4.png');
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => existsSync(p));
 if (!chrome) { console.error('no Chrome or Edge found'); process.exit(1); }
-const args = ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1600,900', '--virtual-time-budget=20000', `--screenshot=${out}`, `http://127.0.0.1:${port}/page.html`];
-await new Promise((resolve) => execFile(chrome, args, { timeout: 120000 }, (err, so, se) => { if (err) console.error('chrome error', String(se).slice(0, 300)); resolve(); }));
+const args = ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--hide-scrollbars', '--force-device-scale-factor=2', '--window-size=1600,900', '--virtual-time-budget=60000', `--screenshot=${out}`, `http://127.0.0.1:${port}/page.html`];
+await new Promise((resolve) => execFile(chrome, args, { timeout: 400000 }, (err, so, se) => { if (err) console.error('chrome error', String(se).slice(0, 300)); resolve(); }));
 server.close();
 if (!existsSync(out)) { console.error('render failed'); process.exit(1); }
 console.log(`wrote ${path.relative(root, out)} (${statSync(out).size} bytes)`);
