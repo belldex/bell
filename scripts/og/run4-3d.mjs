@@ -37,7 +37,7 @@ html,body{width:1600px;height:900px;background:#0a0608;color:#fff;font-family:"I
 .logo{left:52px;top:40px;width:40px;height:50px;object-fit:contain;filter:brightness(1.25)}
 .tag{left:108px;top:56px;font:600 15px/1 "Geist Mono",monospace;letter-spacing:.18em;color:rgba(255,255,255,.85)}
 .url{right:52px;top:54px;font:600 17px/1 "Geist Mono",monospace;letter-spacing:.04em;color:#fff}
-h1{left:0;width:1600px;top:112px;text-align:center;font-size:90px;line-height:.98;letter-spacing:-.055em;font-weight:700;text-shadow:0 8px 40px rgba(0,0,0,.8)}
+h1{left:0;width:1600px;top:116px;text-align:center;font-size:84px;line-height:.98;letter-spacing:-.055em;font-weight:700;text-shadow:0 8px 40px rgba(0,0,0,.8)}
 h1 em{display:block;line-height:1.08;padding-bottom:8px;font-style:normal;background:linear-gradient(180deg,#fff 20%,#FF8C9A);-webkit-background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 26px rgba(255,90,110,.45))}
 .card{width:490px;height:160px;top:704px;border-radius:24px;padding:16px 24px;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));border:1.5px solid rgba(255,255,255,.38);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.55)}
 .card h4{display:flex;align-items:center;justify-content:space-between;height:24px;font:600 13px "Geist Mono",monospace;letter-spacing:.16em;color:rgba(255,255,255,.85)}
@@ -46,6 +46,7 @@ h1 em{display:block;line-height:1.08;padding-bottom:8px;font-style:normal;backgr
 .pair{left:456px;top:44px;display:flex;align-items:center;height:48px;padding:0 20px 0 8px;gap:14px;border-radius:26px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.34);font:600 14px "Geist Mono",monospace;letter-spacing:.1em}
 .coin img{border-radius:50%}
 .coin{overflow:hidden;width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.card h4 u{text-decoration:none;margin-left:10px;padding:4px 10px;border-radius:8px;background:#fff;color:#2a0f14;box-shadow:0 0 18px rgba(255,255,255,.7)}
 .red .v b{color:#FF6174;text-shadow:0 0 28px rgba(255,70,95,.65)}
 .key{left:0;width:1600px;top:832px;display:flex;justify-content:center;gap:30px;font:600 13px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .key span{display:flex;align-items:center;gap:9px}.key i{width:12px;height:12px;border-radius:50%}
@@ -56,8 +57,8 @@ h1 em{display:block;line-height:1.08;padding-bottom:8px;font-style:normal;backgr
 <div id="c" class="a"></div>
 <div class="a shade"></div><div class="a shade2"></div>
 <img class="a logo" src="${A}bell-logo-transparent.png"><div class="a tag">V3 EVOLVE · RUN 4 · MAINNET</div><div class="a pair"><span style="display:flex"><span class="coin"><img src="${A}tokens/nvda.svg" style="width:24px"></span><span class="coin" style="margin-left:-8px"><img src="${A}tokens/usdg.png" style="width:34px"></span></span>NVDA / USDG<span style="opacity:.6">ON</span><img src="/apps/web/public/landing/partners/robinhood.svg" style="height:19px;filter:brightness(0) invert(1)"></div><div class="a url">bellstocks.tech/einstein/v3-evolve</div>
-<h1 class="a">${blocked.length} hit the glass.<em>None got through.</em></h1>
-<div class="a card" style="left:200px"><h4>BELL POOL · WITH OUR HOOK<img src="${A}bell-logo-transparent.png" style="height:28px;filter:brightness(1.3)"></h4><div class="v"><b>0.0 bps</b><span>against holding<br>${bell.swaps} swaps taken<br>${n('down')} refusals were our downtime</span></div></div>
+<h1 class="a">BELL ended ${verdict.gapBps.toFixed(1)} bps ahead.<em>It refused every bot trade.</em></h1>
+<div class="a card" style="left:200px"><h4><span>BELL POOL · WITH OUR HOOK <u>AHEAD</u></span><img src="${A}bell-logo-transparent.png" style="height:28px;filter:brightness(1.3)"></h4><div class="v"><b>0.0 bps</b><span>against holding<br>${bell.swaps} swaps taken<br>${n('down')} refusals were our downtime</span></div></div>
 <div class="a card red" style="left:930px"><h4>PLAIN V4 POOL · NO HOOK<img src="/apps/web/public/landing/partners/uniswap.svg" style="height:25px;filter:brightness(0) invert(1)"></h4><div class="v"><b>${control.netBps.toFixed(1)} bps</b><span>against holding<br>${control.swaps} swaps went in</span></div></div>
 
 <script type="module">
