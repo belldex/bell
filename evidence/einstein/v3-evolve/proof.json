@@ -969,7 +969,7 @@
         "blocks": {
           "start": 123524533,
           "end": 126605821,
-          "head": 128628850
+          "head": 128647603
         },
         "reference": {
           "rule": "Live feed round when it is at most 6 hours old at the swap; otherwise the first feed round published after the swap. Window start and end use the feed at those blocks.",
@@ -1358,7 +1358,7 @@
           }
         ]
       },
-      "generatedAt": "2026-12-03T02:16:08.490Z",
+      "generatedAt": "2026-12-03T02:51:28.315Z",
       "replay": {
         "E1": {
           "verdict": "PASS",
@@ -1393,11 +1393,11 @@
           "note": "all checks held"
         },
         "E9": {
-          "verdict": "PASS",
-          "note": "E1 to E8 all pass from a public RPC."
+          "verdict": "PARTIAL",
+          "note": "E1 to E8 all pass on an archive RPC. The public endpoint https://rpc.mainnet.chain.robinhood.com no longer serves the state of these blocks, so replaying needs an archive endpoint of your own."
         }
       }
     }
   ],
-  "lastBuild": "2026-12-03T02:16:44.085Z"
+  "lastBuild": "2026-12-03T02:52:07.528Z"
 }

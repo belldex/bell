@@ -129,3 +129,9 @@ test('a final run in which BELL took no swap says so instead of reading as a win
   assert.match(page, /because BELL traded nothing, not because it earned more/);
   assert.match(page, /downtime and not protection/);
 });
+
+test('run 4 does not claim a public replay the public endpoint cannot serve', () => {
+  const run = v3.runs.find((r) => r.id === 4);
+  assert.equal(run.replay.E9.verdict, 'PARTIAL');
+  assert.match(run.replay.E9.note, /needs an archive endpoint/);
+});

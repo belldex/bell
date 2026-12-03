@@ -27,7 +27,7 @@ Yang masih terbuka di Brief 1: hanya P1 (Sourcify exact), keputusan pemilik untu
 
 ## Brief 2: Einstein v3 Evolve (ekonomi LP, NVDA/USDG)
 
-Status: Run 4 di mainnet selesai dan difinalkan pada 3 Desember 2026. Replay dari RPC: E1 sampai E9 PASS.
+Status: Run 4 di mainnet selesai dan difinalkan pada 3 Desember 2026. Replay: E1 sampai E8 PASS, E9 PARTIAL karena RPC publik sudah tidak menyimpan state blok-blok itu, jadi perlu RPC arsip.
 
 | Run | Status |
 | --- | --- |

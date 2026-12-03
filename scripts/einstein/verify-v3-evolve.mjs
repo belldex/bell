@@ -80,7 +80,13 @@ export async function verifyRun(run, rpc, root = '.') {
     out.E8 = { verdict: res[0].verdict === 'PASS' ? 'PASS' : 'FAIL', note: res[0].note };
   }
   const all = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8'];
-  out.E9 = all.every((id) => out[id].verdict === 'PASS') ? { verdict: 'PASS', note: 'E1 to E8 all pass from a public RPC.' }
+  // "Anyone can replay it" passes only if the public endpoint can still serve the run's blocks; a keyed archive node is not "anyone".
+  let publicReads = false;
+  if (cfg.chain.publicRpc) {
+    try { const pub = await rpcFactory(cfg.chain.publicRpc); await feedAt(pub, cfg.chain.feed, run.result.blocks.start); publicReads = true; } catch { /* pruned or unreachable */ }
+  }
+  out.E9 = all.every((id) => out[id].verdict === 'PASS') ? (publicReads ? { verdict: 'PASS', note: 'E1 to E8 all pass, and the public RPC still serves the blocks of this run.' }
+    : { verdict: 'PARTIAL', note: `E1 to E8 all pass on an archive RPC. The public endpoint ${cfg.chain.publicRpc} no longer serves the state of these blocks, so replaying needs an archive endpoint of your own.` })
     : { verdict: all.some((id) => out[id].verdict === 'FAIL') ? 'FAIL' : 'PARTIAL', note: 'Not every one of E1 to E8 passes yet.' };
   return out;
 }

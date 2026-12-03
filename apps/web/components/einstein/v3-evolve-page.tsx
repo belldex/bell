@@ -227,8 +227,8 @@ export function V3EvolvePage() {
 
         <section id="check" className="ein-section" data-reveal>
           <h2>Check it yourself</h2>
-          <p className="ein-ledger__lede">Every number comes from Swap events. One script rebuilds the run from a public RPC and compares it with this page. Claims E1 to E9:</p>
-          <CopyCommand command={`git clone https://github.com/belldex/bell && cd bell\nnode scripts/einstein/verify-v3-evolve.mjs --rpc ${current.config?.chain?.publicRpc ?? "https://rpc.mainnet.chain.robinhood.com"} --run ${current.id}`} />
+          <p className="ein-ledger__lede">Every number comes from Swap events. One script rebuilds the run from {current.replay?.E9?.note?.includes("archive RPC") ? "an archive RPC (the public endpoint no longer keeps the state of these blocks)" : "a public RPC"} and compares it with this page. Claims E1 to E9:</p>
+          <CopyCommand command={`git clone https://github.com/belldex/bell && cd bell\nnode scripts/einstein/verify-v3-evolve.mjs --rpc ${current.replay?.E9?.note?.includes("archive RPC") ? "<your archive RPC URL>" : current.config?.chain?.publicRpc ?? "https://rpc.mainnet.chain.robinhood.com"} --run ${current.id}`} />
           <ol className="pp-ledger">
             {proof.claims.map((c) => {
               const v = (current.replay?.[c.id]?.verdict ?? "PENDING") as Verdict;
