@@ -12,8 +12,12 @@
   "coverageStart": 1798761600,
   "coverageEnd": 1830297600,
   "queuedAt": 1796180779,
-  "stage": "GOVERNANCE_QUEUED",
+  "stage": "QUEUED",
   "sourceMode": "HybridAuth-SafetyControllerV2",
   "assetLabel": "ANT",
-  "updatedAt": "2026-12-02T03:06:34.610Z"
+  "updatedAt": "2026-12-03T02:42:44.375Z",
+  "rootOperationId": "0x659837d67687437766f965a21bb648a2ec8f8511d5a1b9e71dea381f854ee203",
+  "rootQueuedTxHash": "0x4426619c4b2bb9b43004ea32bfb4490df661c82e9f2405dc5df614d15fc92f16",
+  "rootEta": 1796265764,
+  "rootExpiry": 1796870564
 }
