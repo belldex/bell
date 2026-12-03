@@ -1,8 +1,86 @@
 [
   {
+    "tx": "0xd7d68d96e94f9277fd95d970dc68f2ced34d5fd5ed65bae917023e665bb58709",
+    "error": "AuctionActive",
+    "selector": "0xb37f7006",
+    "at": "2026-11-27T01:10:07Z"
+  },
+  {
+    "tx": "0x9084058a6b1e903ef1490704cf9e74bd3498a77fd5f4c85c0ca41d24360c0943",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T01:15:06Z"
+  },
+  {
+    "tx": "0x140e8b11d7a8f3b2e285e3b3f485183aec1527686c1eaa2119854227efb97f2f",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T01:20:09Z"
+  },
+  {
+    "tx": "0xa29d36e2b2ca214241a78a0e64e010eac6521c1c6a1e1352f3048dcff870bf5c",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T01:25:06Z"
+  },
+  {
+    "tx": "0xc3f282f29dc69096c03bf00292896818813d17de4485a53b1fcbeb88184a32cc",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T01:30:06Z"
+  },
+  {
+    "tx": "0x1aa9e3751ddf2514151147b405eb664e142da8686b0e6c3982ceb81780ed2750",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T01:35:06Z"
+  },
+  {
+    "tx": "0xdb4716168c79e688bcf894481ad5be069c984beb66ebfea3f64ef6926ab50acb",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T01:40:07Z"
+  },
+  {
     "tx": "0x1a4f9e32961e62d2a49af872ca7c510f50c11f2c573b762e050c814878baa1f1",
     "error": "TradeCapExceeded",
     "selector": "0xecb1f63f",
     "at": "2026-11-27T02:10:06Z"
+  },
+  {
+    "tx": "0x6bee2bd86a5c3181e6af46fe01abc859f0532414f81de944644b3bbc62f450d2",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T02:15:06Z"
+  },
+  {
+    "tx": "0x1f4b160ddaf0d5aa2327d0b2fee0de1caa80acc2a23f96674bc7ec03e9bf8914",
+    "error": "TradeCapExceeded",
+    "selector": "0xecb1f63f",
+    "at": "2026-11-27T06:00:06Z"
+  },
+  {
+    "tx": "0xbdef0c15d8f7c7b13c016a7eb2418f0d90df59b68cb9b1158105186bc6528e3c",
+    "error": "PolicyBlocked, calendar missing",
+    "selector": "0x8b60127a",
+    "at": "2026-11-27T12:00:06Z"
+  },
+  {
+    "tx": "0xa000334baefa863b540ce175158a1d449bf20e8a456888bf8e83405b248910b6",
+    "error": "PolicyBlocked, calendar missing",
+    "selector": "0x8b60127a",
+    "at": "2026-11-27T18:00:08Z"
+  },
+  {
+    "tx": "0xb563974ef577cefa3ee1e528e667c589921848874952859c9015569cc1c08036",
+    "error": "PolicyBlocked, recovery pending",
+    "selector": "0x8b60127a",
+    "at": "2026-11-30T06:00:07Z"
+  },
+  {
+    "tx": "0xf13058aa247d2991fed3821d4269c530435c17e10dff982005e78b2d92ad620f",
+    "error": "PolicyBlocked, recovery pending",
+    "selector": "0x8b60127a",
+    "at": "2026-11-30T12:00:06Z"
   }
 ]

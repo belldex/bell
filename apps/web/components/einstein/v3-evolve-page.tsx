@@ -58,6 +58,10 @@ function verdictLine(run: Run) {
     const b = run.result.bell.swaps; const c = run.result.control.swaps;
     return <>Run in progress: {b} swap{b === 1 ? "" : "s"} on the BELL pool and {c} on the control pool so far. There is no verdict until the window closes on {day(run.window.endTs)} ET, because the two pools can only be compared once both have traded under the same rules.</>;
   }
+  if (run.result.bell.swaps === 0) {
+    // A pool that traded nothing is level with holding by construction, so the gap must never read as BELL earning more.
+    return <>{`Over ${run.label.toLowerCase()}, the`} BELL pool took <b>no swap at all</b> and the plain v4 LP ended <b>{Math.abs(run.result.control.netBps).toFixed(1)} bps of capital below holding</b>. The gap is {Math.abs(g).toFixed(1)} bps because BELL traded nothing, not because it earned more.</>;
+  }
   if (g === 0) return <>The BELL LP and the plain v4 LP are level.</>;
   return <>{`Over ${run.label.toLowerCase()}, the`} BELL LP ended <b>{Math.abs(g).toFixed(1)} bps of capital {g > 0 ? "ahead of" : "behind"}</b> a plain v4 LP.</>;
 }
@@ -151,6 +155,7 @@ export function V3EvolvePage() {
           {testnet && (current.outages?.length ?? 0) > 0 && <p className="ein-fine"><b>The bot was not running</b> {current.outages!.map((o) => `from ${day(o.fromTs)} to ${day(o.toTs)} ET`).join("; ")}. The price path is a function of the clock, so when it came back it jumped to where the path had gone, and the pools were arbitraged on that jump.</p>}
           {testnet && <p className="ein-fine"><b>Testnet run.</b> Test tokens, a fixture price feed that follows a published seeded path, and the Einstein stack redeployed on Robinhood testnet. It tests the machinery. It is not a mainnet result, and the mainnet Run 1 is still postponed until the pools are funded.</p>}
           {current.status === "live" && <p className="ein-fine"><b>Not a comparison yet.</b> The per-pool numbers below move with every trade. A pool that has been traded shows the cost of that trade, and a pool whose caps refused the bot shows nothing, so the two only line up once the window has closed.</p>}
+          {!testnet && current.status === "final" && r && r.bell.swaps === 0 && <p className="ein-fine"><b>Read this with the result.</b> Every swap the bot landed on the BELL pool reverted. Some were the pool&apos;s caps or auction doing their job, and some were <code>PolicyBlocked</code> because BELL&apos;s own calendar was missing or still recovering, which is downtime and not protection. All of the flow was the bot, at a very small size.</p>}
           {r && r.pendingReferences > 0 && <p className="ein-fine">{r.pendingReferences} swap(s) are left out of LVR until the feed publishes its next round.</p>}
         </section>
 
@@ -191,6 +196,7 @@ export function V3EvolvePage() {
         <section id="blocked" className="ein-section" data-reveal>
           <h2>Flow the BELL pool refused</h2>
           {testnet && blocked.length > 0 && <p className="ein-fine">On testnet these reverted with <code>PolicyBlocked</code>, starting when the OVERNIGHT session opened. Reading the hook&apos;s policy afterwards gives reason bits 352: calendar missing, calendar conflict and report invalid or stale. The first calendar interval ended at 01:00 UTC and no keeper ran on testnet to activate the next one, so the pool had no valid session. This was missing infrastructure, not a refusal of toxic flow, and the mainnet pool, which has a keeper, was swappable later in the same OVERNIGHT session.</p>}
+          {!testnet && blocked.length > 0 && <p className="ein-fine">{blocked.length} bot swaps reverted on the BELL pool: {Object.entries(blocked.reduce<Record<string, number>>((n, b) => ({ ...n, [b.error]: (n[b.error] ?? 0) + 1 }), {})).map(([error, count]) => `${count} ${error}`).join("; ")}. Calendar missing means no active session interval for NVDA at that moment.</p>}
           {blocked.length ? (
             <ul className="pp-links">{blocked.map((b) => <li key={b.tx}>{link(`tx/${b.tx}`, `${b.error} ${short(b.tx)}`)}</li>)}</ul>
           ) : <p className="ein-ledger__lede">No refused swap is on record yet. Each one will be listed here with its reverted transaction and error name.</p>}
@@ -252,7 +258,7 @@ export function V3EvolvePage() {
             {runs.map((run) => (
               <li key={run.id} data-status={run.status}>
                 <b>Run {run.id}</b><span>{run.label}{run.network === "testnet" ? " (testnet)" : ""}</span>
-                <span>{run.postponed && run.status === "scheduled" ? "postponed, not started" : run.status === "scheduled" ? "scheduled" : run.result ? (run.status === "live" ? "live, no verdict yet" : `${run.status}, gap ${bps(run.result.verdict.gapBps)}`) : run.status}</span>
+                <span>{run.postponed && run.status === "scheduled" ? "postponed, not started" : run.status === "scheduled" ? "scheduled" : run.result ? (run.status === "live" ? "live, no verdict yet" : `${run.status}, gap ${bps(run.result.verdict.gapBps)}${run.result.bell.swaps === 0 ? ", BELL took no swap" : ""}`) : run.status}</span>
               </li>
             ))}
           </ol>

@@ -118,3 +118,14 @@ test('raw pool state converts to a price and liquidity in human units', () => {
   assert.ok(Math.abs(h.price - 160) < 1e-6);
   assert.ok(h.liquidity > 0);
 });
+
+test('a final run in which BELL took no swap says so instead of reading as a win', () => {
+  const run = v3.runs.find((r) => r.id === 4);
+  assert.equal(run.status, 'final');
+  assert.equal(run.result.bell.swaps, 0);
+  assert.equal(run.config.blocked.length, 14);
+  assert.ok(run.config.blocked.some((b) => /calendar missing/.test(b.error)));
+  const page = readFileSync(new URL('../components/einstein/v3-evolve-page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /because BELL traded nothing, not because it earned more/);
+  assert.match(page, /downtime and not protection/);
+});

@@ -27,17 +27,16 @@ Yang masih terbuka di Brief 1: hanya P1 (Sourcify exact), keputusan pemilik untu
 
 ## Brief 2: Einstein v3 Evolve (ekonomi LP, NVDA/USDG)
 
-Status: belum jalan di mainnet. Metode sudah di-commit (`docs/einstein-v3-evolve-method.md`, `evidence/einstein/v3-evolve/method.json`).
+Status: Run 4 di mainnet selesai dan difinalkan pada 3 Desember 2026. Replay dari RPC: E1 sampai E9 PASS.
 
 | Run | Status |
 | --- | --- |
-| Run 1, 20 sampai 23 Nov | Tidak dimulai. Pool tidak didanai tepat waktu, tidak ada yang di-seed dan tidak ada yang diukur. Ditandai postponed. |
-| Run 2, Thanksgiving 25 sampai 30 Nov | Tidak dimulai (diputuskan 25 Nov): tidak ada modal yang didanai, jadi tidak ada yang di-seed dan diukur. Ditandai postponed di halaman. Jendela baru ditetapkan sebelum pool di-seed, dan metode di-commit dulu. |
-| Run 3, testnet 21 sampai 23 Nov | Selesai (final). Menguji mekanisme dengan token uji dan feed harga fixture, bukan ekonomi mainnet. |
+| Run 1, 20 sampai 23 Nov | Tidak dimulai. Pool tidak didanai tepat waktu. |
+| Run 2, Thanksgiving 25 sampai 30 Nov | Tidak dimulai. Tidak ada modal yang didanai. |
+| Run 3, testnet 21 sampai 23 Nov | Final. Menguji mekanisme, bukan ekonomi mainnet. |
+| Run 4, mainnet 26 sampai 30 Nov 10:00 ET | Final. Pool BELL: 0 swap. Pool kontrol tanpa hook: 13 swap bot, hasil LP -84,8 bps dibanding hold. Selisih 84,8 bps. |
 
-Kebutuhan modal dihitung (26 Nov, `scripts/einstein/v3-evolve/mainnet-capital.mjs`, hanya baca): sisi kontrol butuh sekitar 1,78 USD (0,889 USDG dan 0,00547 NVDA, likuiditas dan tick sama dengan pool BELL). Pool BELL baru membayar service fee factory 49 USDG, jadi dua pool sekitar 52,6 USD, belum termasuk inventori bot dan gas. Memakai pool NVDA yang sudah ada sebagai sisi BELL menghindari fee itu, tapi mengubah aturan seed di blok yang sama, jadi metodenya harus diubah dan di-commit sebelum run.
-
-Yang menahan: keputusan modal. Dua pool (BELL dan kontrol tanpa hook) harus di-seed dengan jumlah USD yang sama dan range yang sama. Tidak ada klaim dari Brief 2 yang bisa dibuat sebelum itu.
+Cara membaca Run 4: selisih itu muncul karena BELL tidak memperdagangkan apa pun, bukan karena BELL menghasilkan lebih. 14 swap bot yang masuk rantai di pool BELL semuanya revert: 9 TradeCapExceeded, 1 AuctionActive, 2 PolicyBlocked (kalender tidak aktif) dan 2 PolicyBlocked (masih pemulihan). Empat yang terakhir adalah gangguan operasional, bukan perlindungan. Semua aliran berasal dari bot dengan ukuran sangat kecil, jadi ini bukan hasil ekonomi untuk modal nyata. Log bot yang di-commit berhenti 27 Nov 01:04 UTC.
 
 ## Brief 3: ANT/USDG dan Einstein Hooks v3
 
@@ -77,7 +76,7 @@ Pencegahan: perpanjangan sekarang mengecek saldo pengirim sebelum memakai leaf (
 ## Risiko dan hal yang perlu keputusan
 
 1. Dompet gas tipis. Governance 0,000326 ETH (membayar perpanjangan delegate harga dan autorenew kalender, alert di bawah 0,0003), Worker sekitar 0,0005 ETH, prover 0,0002 ETH. Kalau governance habis, delegate harga bisa kedaluwarsa dan swap ditolak. Perlu ETH Robinhood Chain tambahan.
-2. Brief 2 butuh keputusan modal sebelum bisa jalan.
+2. Brief 2 (Run 4) sudah final. Run lanjutan dengan modal lebih besar adalah keputusan pemilik.
 3. V5 butuh tanggal earnings dan root kalender berikutnya.
 4. Sourcify exact (P1, A7, V7) butuh rebuild dan redeploy, keputusan pemilik.
 5. Kerentanan dependensi produksi diturunkan dari 22 ke 4 (25 Nov, lewat pnpm overrides dan Next 16.4.5; build dan CI hijau). Sisa 4: `zod` 3.x dan `uuid` lewat wagmi/rainbowkit, perlu lompatan versi mayor dan belum diuji. Hitungan GitHub (54) juga mencakup dependensi dev dan belum diperiksa satu per satu.

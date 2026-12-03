@@ -802,12 +802,12 @@
     {
       "id": 4,
       "label": "Thanksgiving weekend, 26 to 30 November",
-      "status": "live",
+      "status": "final",
       "window": {
         "startTs": 1795679482,
         "endTs": 1796050800
       },
-      "note": "Mainnet, real tokens, about 5 USDG in total. The BELL side is the existing NVDA/USDG pool; the control pool was seeded at the BELL pool's price with the same liquidity and ticks, and both are measured from that block. The bot trades only while the Chainlink NVDA round is at most 6 hours old. This shows the mechanism on mainnet at a small size. It is not an economics result for real capital.",
+      "note": "Mainnet, real tokens, about 5 USDG in total. The BELL side is the existing NVDA/USDG pool; the control pool was seeded at the BELL pool's price with the same liquidity and ticks, and both are measured from that block. The bot trades only while the Chainlink NVDA round is at most 6 hours old. This shows the mechanism on mainnet at a small size. It is not an economics result for real capital. The committed bot log ends on 27 Nov 01:04 UTC. Later ticks ran on a Cloudflare Worker whose logs were not kept, so the later record is the transactions the bot sent on chain, and refusals that were only simulated are not listed.",
       "postponed": false,
       "network": "mainnet",
       "outages": [],
@@ -880,18 +880,96 @@
         },
         "blocked": [
           {
+            "tx": "0xd7d68d96e94f9277fd95d970dc68f2ced34d5fd5ed65bae917023e665bb58709",
+            "error": "AuctionActive",
+            "selector": "0xb37f7006",
+            "at": "2026-11-27T01:10:07Z"
+          },
+          {
+            "tx": "0x9084058a6b1e903ef1490704cf9e74bd3498a77fd5f4c85c0ca41d24360c0943",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T01:15:06Z"
+          },
+          {
+            "tx": "0x140e8b11d7a8f3b2e285e3b3f485183aec1527686c1eaa2119854227efb97f2f",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T01:20:09Z"
+          },
+          {
+            "tx": "0xa29d36e2b2ca214241a78a0e64e010eac6521c1c6a1e1352f3048dcff870bf5c",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T01:25:06Z"
+          },
+          {
+            "tx": "0xc3f282f29dc69096c03bf00292896818813d17de4485a53b1fcbeb88184a32cc",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T01:30:06Z"
+          },
+          {
+            "tx": "0x1aa9e3751ddf2514151147b405eb664e142da8686b0e6c3982ceb81780ed2750",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T01:35:06Z"
+          },
+          {
+            "tx": "0xdb4716168c79e688bcf894481ad5be069c984beb66ebfea3f64ef6926ab50acb",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T01:40:07Z"
+          },
+          {
             "tx": "0x1a4f9e32961e62d2a49af872ca7c510f50c11f2c573b762e050c814878baa1f1",
             "error": "TradeCapExceeded",
             "selector": "0xecb1f63f",
             "at": "2026-11-27T02:10:06Z"
+          },
+          {
+            "tx": "0x6bee2bd86a5c3181e6af46fe01abc859f0532414f81de944644b3bbc62f450d2",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T02:15:06Z"
+          },
+          {
+            "tx": "0x1f4b160ddaf0d5aa2327d0b2fee0de1caa80acc2a23f96674bc7ec03e9bf8914",
+            "error": "TradeCapExceeded",
+            "selector": "0xecb1f63f",
+            "at": "2026-11-27T06:00:06Z"
+          },
+          {
+            "tx": "0xbdef0c15d8f7c7b13c016a7eb2418f0d90df59b68cb9b1158105186bc6528e3c",
+            "error": "PolicyBlocked, calendar missing",
+            "selector": "0x8b60127a",
+            "at": "2026-11-27T12:00:06Z"
+          },
+          {
+            "tx": "0xa000334baefa863b540ce175158a1d449bf20e8a456888bf8e83405b248910b6",
+            "error": "PolicyBlocked, calendar missing",
+            "selector": "0x8b60127a",
+            "at": "2026-11-27T18:00:08Z"
+          },
+          {
+            "tx": "0xb563974ef577cefa3ee1e528e667c589921848874952859c9015569cc1c08036",
+            "error": "PolicyBlocked, recovery pending",
+            "selector": "0x8b60127a",
+            "at": "2026-11-30T06:00:07Z"
+          },
+          {
+            "tx": "0xf13058aa247d2991fed3821d4269c530435c17e10dff982005e78b2d92ad620f",
+            "error": "PolicyBlocked, recovery pending",
+            "selector": "0x8b60127a",
+            "at": "2026-11-30T12:00:06Z"
           }
         ]
       },
       "result": {
         "blocks": {
           "start": 123524533,
-          "end": 123919474,
-          "head": 123919474
+          "end": 126605821,
+          "head": 128628850
         },
         "reference": {
           "rule": "Live feed round when it is at most 6 hours old at the swap; otherwise the first feed round published after the swap. Window start and end use the feed at those blocks.",
@@ -902,11 +980,11 @@
             "updatedAt": 1795652351
           },
           "end": {
-            "block": 123919474,
-            "roundId": "18446744073709554224",
-            "price": 152.94836759,
-            "updatedAt": 1795743290,
-            "fresh": false
+            "block": 126605821,
+            "roundId": "18446744073709554301",
+            "price": 148.66987855,
+            "updatedAt": 1796050370,
+            "fresh": true
           }
         },
         "pendingReferences": 0,
@@ -918,8 +996,8 @@
           "lvr": 0,
           "valueVsHold": 0,
           "netBps": -0.002675,
-          "positionValueEnd": 1.108578,
-          "holdValueEnd": 1.108578,
+          "positionValueEnd": 1.095003,
+          "holdValueEnd": 1.095003,
           "swaps": 0,
           "volume": 0,
           "organicSwaps": 0,
@@ -932,22 +1010,46 @@
           "role": "control",
           "poolId": "0x3bb34a44f1b2b5f32c034c38a53065a521a47b199700fa9bd19d60985ff24bf1",
           "startCapital": 1.104436,
-          "feesEarned": 0.00037,
-          "lvr": 0.007867,
-          "valueVsHold": -0.006212,
-          "netBps": -56.247155,
-          "positionValueEnd": 1.102366,
-          "holdValueEnd": 1.108578,
-          "swaps": 1,
-          "volume": 0.12967,
+          "feesEarned": 0.000857,
+          "lvr": 0.009555,
+          "valueVsHold": -0.009363,
+          "netBps": -84.775645,
+          "positionValueEnd": 1.08564,
+          "holdValueEnd": 1.095003,
+          "swaps": 13,
+          "volume": 0.296873,
           "organicSwaps": 0,
-          "botSwaps": 1,
+          "botSwaps": 13,
           "sessions": {
             "OVERNIGHT": {
+              "swaps": 5,
+              "volume": 0.172094,
+              "fees": 0.000494,
+              "lvr": 0.008203,
+              "organicSwaps": 0,
+              "botSwaps": 5
+            },
+            "PRE": {
+              "swaps": 4,
+              "volume": 0.055848,
+              "fees": 0.000167,
+              "lvr": 0.000539,
+              "organicSwaps": 0,
+              "botSwaps": 4
+            },
+            "REGULAR": {
+              "swaps": 3,
+              "volume": 0.054121,
+              "fees": 0.000161,
+              "lvr": 0.000664,
+              "organicSwaps": 0,
+              "botSwaps": 3
+            },
+            "POST": {
               "swaps": 1,
-              "volume": 0.12967,
-              "fees": 0.000367,
-              "lvr": 0.007867,
+              "volume": 0.01481,
+              "fees": 0.000044,
+              "lvr": 0.000149,
               "organicSwaps": 0,
               "botSwaps": 1
             }
@@ -956,6 +1058,54 @@
             {
               "ts": 1795741808,
               "net": -0.007501
+            },
+            {
+              "ts": 1795746606,
+              "net": -0.005625
+            },
+            {
+              "ts": 1795754406,
+              "net": -0.00451
+            },
+            {
+              "ts": 1795760106,
+              "net": -0.003494
+            },
+            {
+              "ts": 1795765506,
+              "net": -0.005001
+            },
+            {
+              "ts": 1795772406,
+              "net": -0.003386
+            },
+            {
+              "ts": 1795779906,
+              "net": -0.005219
+            },
+            {
+              "ts": 1795780207,
+              "net": -0.006902
+            },
+            {
+              "ts": 1795790106,
+              "net": -0.009795
+            },
+            {
+              "ts": 1795791006,
+              "net": -0.01264
+            },
+            {
+              "ts": 1795794006,
+              "net": -0.010101
+            },
+            {
+              "ts": 1795802707,
+              "net": -0.008086
+            },
+            {
+              "ts": 1796040606,
+              "net": -0.011002
             }
           ],
           "rows": [
@@ -973,11 +1123,191 @@
               "ref": 151.351256,
               "lvr": 0.007867,
               "fee": 0.000367
+            },
+            {
+              "tx": "0xa40b8cebaf003b77b6a1b3f6b7015f1fc5c0274c17f5a125a01eec708af10c0b",
+              "block": 123924715,
+              "ts": 1795746606,
+              "session": "OVERNIGHT",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "USDG",
+              "in": 0.010225,
+              "execPrice": 152.544284,
+              "ref": 153.736938,
+              "lvr": 0.00008,
+              "fee": 0.000031
+            },
+            {
+              "tx": "0x0f6cf9b464b416c8c70b780e83e54ed46eaced395808033c5d520d4a8c5f1e7b",
+              "block": 123993896,
+              "ts": 1795754406,
+              "session": "OVERNIGHT",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "USDG",
+              "in": 0.01092,
+              "execPrice": 154.065435,
+              "ref": 155.318407,
+              "lvr": 0.000089,
+              "fee": 0.000033
+            },
+            {
+              "tx": "0x2d8b203a4d915219f7de6d208de9aea1ab18bdca1404cda5332508295c983276",
+              "block": 124044099,
+              "ts": 1795760106,
+              "session": "OVERNIGHT",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "USDG",
+              "in": 0.011001,
+              "execPrice": 155.662735,
+              "ref": 156.919833,
+              "lvr": 0.000089,
+              "fee": 0.000033
+            },
+            {
+              "tx": "0xc0b5dae070f52d4f19be0a045c76859bf1e830e9794908595eb3061f403c90fc",
+              "block": 124093043,
+              "ts": 1795765506,
+              "session": "OVERNIGHT",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "NVDA",
+              "in": 0.000066,
+              "execPrice": 155.685276,
+              "ref": 154.487477,
+              "lvr": 0.000079,
+              "fee": 0.000031
+            },
+            {
+              "tx": "0xdbd11d33c89d299e98f4bb247a0bfd870c3382c5bd75e3e2e4f2685efb570288",
+              "block": 124155973,
+              "ts": 1795772406,
+              "session": "PRE",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "USDG",
+              "in": 0.010837,
+              "execPrice": 155.743979,
+              "ref": 156.996603,
+              "lvr": 0.000087,
+              "fee": 0.000033
+            },
+            {
+              "tx": "0x0e5428335f364aafefffbd62689d62271ff701beb1782af1b384a285ca8be5a8",
+              "block": 124224026,
+              "ts": 1795779906,
+              "session": "PRE",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "NVDA",
+              "in": 0.000088,
+              "execPrice": 155.51982,
+              "ref": 154.069336,
+              "lvr": 0.000128,
+              "fee": 0.000041
+            },
+            {
+              "tx": "0xed8fda39e2c521e9aa78b37f196df6f67efabc76ef1e37040fffe3b7c1e54e28",
+              "block": 124226975,
+              "ts": 1795780207,
+              "session": "PRE",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "NVDA",
+              "in": 0.000104,
+              "execPrice": 153.377211,
+              "ref": 151.782565,
+              "lvr": 0.000165,
+              "fee": 0.000047
+            },
+            {
+              "tx": "0x5f9afea5dcca39a5276468ed46bb8d149589169211f38f09db2b2f681aa9b734",
+              "block": 124320394,
+              "ts": 1795790106,
+              "session": "REGULAR",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "NVDA",
+              "in": 0.000156,
+              "execPrice": 150.551921,
+              "ref": 148.440726,
+              "lvr": 0.000328,
+              "fee": 0.000069
+            },
+            {
+              "tx": "0x60497d9a6bf18e87e855aa1ef235ff525091da25b32436bfde6e2edfa05e6c2a",
+              "block": 124329020,
+              "ts": 1795791006,
+              "session": "REGULAR",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "NVDA",
+              "in": 0.000135,
+              "execPrice": 147.462846,
+              "ref": 145.627797,
+              "lvr": 0.000248,
+              "fee": 0.000059
+            },
+            {
+              "tx": "0xa233c66f7bb94b8e112d28fa048b3b8c661ef1d7201cdb34de22cdf7dc80c685",
+              "block": 124358136,
+              "ts": 1795794006,
+              "session": "REGULAR",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "USDG",
+              "in": 0.010798,
+              "execPrice": 146.833278,
+              "ref": 148.03216,
+              "lvr": 0.000088,
+              "fee": 0.000032
+            },
+            {
+              "tx": "0xa75588d6d29ae1bc170ee4fdffe588bcf65d9db8a95b73268d971b839a12cd10",
+              "block": 124442349,
+              "ts": 1795802707,
+              "session": "POST",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "USDG",
+              "in": 0.01481,
+              "execPrice": 148.640169,
+              "ref": 150.138791,
+              "lvr": 0.000149,
+              "fee": 0.000044
+            },
+            {
+              "tx": "0x8f70511a9d403e8ed6d7f8a5ea479dd6eca7532baa7cd06f3650258ab2f29a80",
+              "block": 126507386,
+              "ts": 1796040606,
+              "session": "PRE",
+              "feePips": 3000,
+              "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+              "kind": "bot",
+              "inToken": "NVDA",
+              "in": 0.000104,
+              "execPrice": 148.579924,
+              "ref": 147.048898,
+              "lvr": 0.000159,
+              "fee": 0.000046
             }
           ]
         },
         "verdict": {
-          "gapBps": 56.24448,
+          "gapBps": 84.77297,
           "winner": "BELL"
         },
         "bands": [
@@ -1028,7 +1358,7 @@
           }
         ]
       },
-      "generatedAt": "2026-11-27T02:20:56.260Z",
+      "generatedAt": "2026-12-03T02:16:08.490Z",
       "replay": {
         "E1": {
           "verdict": "PASS",
@@ -1039,35 +1369,35 @@
           "note": "control pool hook is the zero address, BELL pool hook is 0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0"
         },
         "E3": {
-          "verdict": "PENDING",
-          "note": "The reference price is fixed when the run ends."
+          "verdict": "PASS",
+          "note": "feed round 18446744073709554301 at 148.66987855 read again at block 126605821, published 1796050370"
         },
         "E4": {
           "verdict": "PASS",
-          "note": "fees earned: BELL 0, control 0.00037 (matches the page)"
+          "note": "fees earned: BELL 0, control 0.000857 (matches the page)"
         },
         "E5": {
           "verdict": "PASS",
-          "note": "LVR: BELL 0, control 0.007867 (matches the page)"
+          "note": "LVR: BELL 0, control 0.009555 (matches the page)"
         },
         "E6": {
           "verdict": "PASS",
-          "note": "net LP result in bps: BELL -0.002675, control -56.247155 (matches the page)"
+          "note": "net LP result in bps: BELL -0.002675, control -84.775645 (matches the page)"
         },
         "E7": {
           "verdict": "PASS",
-          "note": "bot source matches 7ff924d86f5c…, 0 bot swaps on BELL (plus 1 it refused) and 1 on the control, none above 0.5 USDG"
+          "note": "bot source matches 7ff924d86f5c…, 0 bot swaps on BELL (plus 14 it refused) and 13 on the control, none above 0.5 USDG"
         },
         "E8": {
           "verdict": "PASS",
           "note": "all checks held"
         },
         "E9": {
-          "verdict": "PARTIAL",
-          "note": "Not every one of E1 to E8 passes yet."
+          "verdict": "PASS",
+          "note": "E1 to E8 all pass from a public RPC."
         }
       }
     }
   ],
-  "lastBuild": "2026-11-27T02:21:01.123Z"
+  "lastBuild": "2026-12-03T02:16:44.085Z"
 }
