@@ -26,7 +26,13 @@ test('proof.json covers P1 to P11 and N1 to N7 and its contracts are the deploym
 
 test('a claim with no on-chain evidence can never read PASS', () => {
   for (const claim of proof.claims) {
-    if (!claim.checks.length) {
+    if (claim.id === 'P11') {
+      // P11 is about the replay itself, so it has no check of its own: it may pass only on top of P2 to P9, with the clean-clone run named.
+      if (claim.result?.verdict === 'PASS') {
+        for (const c of proof.claims.filter((x) => /^P[2-9]$/.test(x.id))) assert.equal(c.result?.verdict, 'PASS', `P11 passes while ${c.id} does not`);
+        assert.match(claim.passNote, /clone.*commit [0-9a-f]{7}/);
+      }
+    } else if (!claim.checks.length) {
       assert.ok(claim.pending, `${claim.id} says why it is pending`);
       assert.notEqual(claim.result?.verdict, 'PASS', `${claim.id} must not pass without checks`);
     }

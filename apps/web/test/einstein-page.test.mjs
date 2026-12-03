@@ -76,8 +76,14 @@ test('the gate uses the contracts own checks and error names', () => {
   assert.match(gate, /liquidity exit|Withdraw liquidity/);
 });
 
-test('every claim on the page stays inside what is true', () => {
-  assert.match(page, /No pool uses this stack yet/);
+test('every claim on the page stays inside what is true', async () => {
+  // The pool count on the page must be the count in the proof file.
+  const proof = JSON.parse(await read('../../../evidence/einstein/proof.json'));
+  const verdicts = [...proof.claims, ...proof.negatives].map((c) => c.result?.verdict ?? (c.status === 'PROVEN' ? 'PASS' : c.status));
+  const passed = verdicts.filter((v) => v === 'PASS').length;
+  assert.equal(verdicts.filter((v) => v === 'PARTIAL').length, 1);
+  assert.ok(page.includes(`${passed} of ${verdicts.length} claims`), `the page states ${passed} of ${verdicts.length} claims`);
+  assert.match(page, /has not been independently audited/);
   assert.match(page, /not independently audited|No independent cryptographic review/);
   assert.match(page, /Zero seconds, set at deployment and impossible to change/);
   assert.match(page, /not an exact match/);
