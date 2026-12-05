@@ -12,13 +12,11 @@ const REPO = "https://github.com/belldex/bell/blob/main";
 
 const SECTIONS = [
   { id: "top", label: "Revenue", desc: "The total, and who paid it." },
-  { id: "flow", label: "Where it comes from", desc: "Two fees count. Nothing else does." },
+  { id: "flow", label: "Sources", desc: "Two fees count. Nothing else does." },
   { id: "transactions", label: "Transactions", desc: "Every counted fee, linked." },
-  { id: "left", label: "After it landed", desc: "What left the fee address." },
-  { id: "unclassified", label: "Unclassified", desc: "Shown, never counted." },
+  { id: "left", label: "Outflows", desc: "What left the fee address." },
   { id: "apart", label: "Not revenue", desc: "Slashes and burned BELL." },
-  { id: "addresses", label: "Addresses", desc: "Fee addresses, factories, team wallets." },
-  { id: "check", label: "Check it yourself", desc: "Rebuild every number." },
+  { id: "check", label: "Verify", desc: "Rebuild every number." },
 ] as const;
 
 type Counted = { source: string; tx: string; block: number; time: string; usdg: string; payer: string; payerTag: string; payerLabel: string | null };
@@ -207,13 +205,13 @@ export function RevenuePage() {
             <div className="up-sec__head"><h2>Check it yourself</h2></div>
             <p className="up-sec__lede">One script with no keys and no installed packages rebuilds this snapshot from the public RPC and compares it byte for byte. The public endpoint limits the request rate, so a run takes several minutes.</p>
             <CopyCommand command={"git clone https://github.com/belldex/bell && cd bell\nnode scripts/revenue/verify-revenue.mjs"} />
-            <p className="up-sec__lede">Snapshot: {snapshot}. The numbers are true as of that block only.</p>
-            <ul className="rv-limits">
-              <li>The team and tester tag comes from a list the team publishes. A wallet that is not on it is tagged outside.</li>
-              <li>A fee received is counted even if the money was later sent out again. The outgoing transfers are listed above.</li>
-              <li>No other token is converted and no dollar value is estimated.</li>
-              <li>BELL has not been independently audited.</li>
-            </ul>
+            <p className="rv-snap">Snapshot: {snapshot}. The numbers are true as of that block only.</p>
+            <div className="rv-notes">
+              <div><h3>Who counts as team</h3><p>The tag comes from a list the team publishes. A wallet that is not on it is tagged outside.</p></div>
+              <div><h3>Received, not kept</h3><p>A fee received is counted even if the money was later sent out again. The outgoing transfers are listed above.</p></div>
+              <div><h3>USDG only</h3><p>No other token is converted and no dollar value is estimated.</p></div>
+              <div><h3>Not audited</h3><p>BELL has not been independently audited.</p></div>
+            </div>
           </div>
         </section>
       </main>
