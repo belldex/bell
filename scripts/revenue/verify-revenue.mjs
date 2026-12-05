@@ -73,6 +73,15 @@ async function getLogs(filter, from, to) {
   return out.sort((x, y) => parseInt(x.blockNumber, 16) - parseInt(y.blockNumber, 16) || parseInt(x.logIndex, 16) - parseInt(y.logIndex, 16));
 }
 
+// The public endpoint allows a wide block range only for a query on one address; a list of addresses or no address is limited to a very narrow one.
+// So lists are read one address at a time and merged back into chain order.
+const chainOrder = (x, y) => parseInt(x.blockNumber, 16) - parseInt(y.blockNumber, 16) || parseInt(x.logIndex, 16) - parseInt(y.logIndex, 16);
+async function eachAddress(addresses, topics, from, to) {
+  const out = [];
+  for (const address of addresses) out.push(...await getLogs({ address, topics }, from, to));
+  return out.sort(chainOrder);
+}
+
 const times = new Map();
 async function timeOf(block) {
   if (!times.has(block)) times.set(block, parseInt((await rpc('eth_getBlockByNumber', [hex(block), false])).timestamp, 16));
@@ -108,12 +117,8 @@ async function build(endBlock) {
 
   step('fee events, pools, Upstairs and transfers');
   const listed = new Set(cfg.factories.map(low));
-  // Scanned without an address filter, so a factory missing from the list cannot go unnoticed.
-  const allFeeEvents = await getLogs({ topics: [TOPIC.serviceFee] }, from0, endBlock);
-  const missing = allFeeEvents.filter((l) => !listed.has(low(l.address)) && addressOf(`0x${l.data.slice(66, 130)}`) === service);
-  if (missing.length) throw new Error(`a factory missing from the list pays the service address: ${[...new Set(missing.map((l) => l.address))].join(', ')}`);
-  const feeEvents = allFeeEvents.filter((l) => listed.has(low(l.address)));
-  const created = await getLogs({ address: cfg.factories, topics: [TOPIC.poolCreated] }, from0, endBlock);
+  const feeEvents = await eachAddress(cfg.factories, [TOPIC.serviceFee], from0, endBlock);
+  const created = await eachAddress(cfg.factories, [TOPIC.poolCreated], from0, endBlock);
   const prints = await getLogs({ address: upstairs.contract, topics: [TOPIC.blockPrint] }, upstairs.deployBlock, endBlock);
   const intoService = await getLogs({ address: cfg.usdg, topics: [TOPIC.transfer, null, topicAddress(service)] }, from0, endBlock);
   const intoUpstairs = await getLogs({ address: cfg.usdg, topics: [TOPIC.transfer, null, topicAddress(upRecipient)] }, upstairs.deployBlock, endBlock);
@@ -140,6 +145,13 @@ async function build(endBlock) {
     counted.push({ source: 'upstairs-block-fee', tx: p.transactionHash, block, time: await timeOf(block), contract: low(upstairs.contract), to: upRecipient, raw: raw.toString(), usdg: units(raw, 6), ...payer(addressOf(p.topics[3])) });
   }
   counted.sort((a, b) => a.block - b.block || a.tx.localeCompare(b.tx));
+
+  // A factory missing from the list cannot go unnoticed: whatever it charged arrives at the service address, so every transfer left over there is opened.
+  for (const x of intoService.filter((y) => !used.has(key(y)))) {
+    const receipt = await rpc('eth_getTransactionReceipt', [x.transactionHash]);
+    const hidden = receipt.logs.find((l) => l.topics[0] === TOPIC.serviceFee && !listed.has(low(l.address)));
+    if (hidden) throw new Error(`a factory missing from the list pays the service address: ${hidden.address}`);
+  }
 
   const unclassified = [];
   for (const [address, rows] of [[service, intoService], [upRecipient, intoUpstairs]]) {
@@ -169,21 +181,20 @@ async function build(endBlock) {
 
   step('slashes and burns');
   const slashes = [];
-  for (const s of await getLogs({ address: cfg.specialistRegistries, topics: [TOPIC.slashed] }, cfg.specialistFromBlock, endBlock)) {
+  for (const s of await eachAddress(cfg.specialistRegistries, [TOPIC.slashed], cfg.specialistFromBlock, endBlock)) {
     const block = parseInt(s.blockNumber, 16);
     slashes.push({ registry: low(s.address), tx: s.transactionHash, block, time: await timeOf(block), usdgRaw: word(s.data, 2).toString(), usdgToRewardPool: units(word(s.data, 2), 6), bellBurned: units(word(s.data, 1), 18) });
   }
 
   const registries = new Set(cfg.specialistRegistries.map(low));
   const burns = [];
-  const sinks = ['0x0000000000000000000000000000000000000000', '0x000000000000000000000000000000000000dead'];
-  {
-    for (const t of await getLogs({ address: cfg.bell, topics: [TOPIC.transfer, null, sinks.map(topicAddress)] }, from0, endBlock)) {
-      const from = addressOf(t.topics[1]);
-      if (from === sinks[0]) continue;
-      const sink = addressOf(t.topics[2]);
-      const block = parseInt(t.blockNumber, 16);
-      burns.push({ from, fromLabel: team.get(from) ?? (registries.has(from) ? 'Specialist registry (slash)' : null), to: sink, tx: t.transactionHash, block, time: await timeOf(block), raw: BigInt(t.data).toString(), bell: units(BigInt(t.data), 18) });
+  const zero = '0x0000000000000000000000000000000000000000';
+  for (const sink of [zero, '0x000000000000000000000000000000000000dead']) {
+    for (const x of await getLogs({ address: cfg.bell, topics: [TOPIC.transfer, null, topicAddress(sink)] }, from0, endBlock)) {
+      const from = addressOf(x.topics[1]);
+      if (from === zero) continue;
+      const block = parseInt(x.blockNumber, 16);
+      burns.push({ from, fromLabel: team.get(from) ?? (registries.has(from) ? 'Specialist registry (slash)' : null), to: sink, tx: x.transactionHash, block, time: await timeOf(block), raw: BigInt(x.data).toString(), bell: units(BigInt(x.data), 18) });
     }
   }
   burns.sort((a, b) => a.block - b.block || a.tx.localeCompare(b.tx));
