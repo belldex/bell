@@ -19,6 +19,7 @@ const SECTIONS = [
   { id: "auction", label: "Auction", desc: "One clearing price at the open, matched peer to peer." },
   { id: "roadmap", label: "Deployment", desc: "Every contract, verified onchain." },
   { id: "facts", label: "Mainnet status", desc: "Mainnet deployment and pool directory." },
+  { id: "bell-token", label: "$BELL fees", desc: "Protocol fees received, and who paid them." },
 ] as const;
 
 type NavSection = { id: string; label: string; desc: string };

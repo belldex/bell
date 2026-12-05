@@ -146,6 +146,7 @@ export function FinalReveal({ appName }: { appName: string }) {
               <h2>App</h2>
               <ul>
                 <li><Link href="/pools">Pool directory</Link></li>
+                <li><Link href="/revenue">Protocol revenue</Link></li>
                 <li><Link href="/swap">Swap router</Link></li>
                 <li><Link href="/create">Create pool</Link></li>
                 <li><Link href="/positions">Manage positions</Link></li>

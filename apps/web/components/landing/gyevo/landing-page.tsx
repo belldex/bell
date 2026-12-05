@@ -9,6 +9,7 @@ import { IdeaScene } from "./idea-scene";
 import { SmoothScroll } from "./smooth-scroll";
 import { FeatureStory } from "./feature-story";
 import { AuctionSection } from "./auction-section";
+import { RevenueSection } from "./revenue-section";
 import { FactsSection, PathSection, ProductPathsSection, RoadmapSection, SessionSection } from "./sections";
 
 /* The landing page. Presentation only: wallet, chain, credential and proof logic
@@ -33,6 +34,7 @@ export function LandingPage() {
         <AuctionSection />
         <RoadmapSection />
         <FactsSection />
+        <RevenueSection />
       </main>
 
       <FinalReveal appName="BELL" />

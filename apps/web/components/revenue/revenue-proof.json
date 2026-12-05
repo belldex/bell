@@ -1,0 +1,571 @@
+{
+  "chainId": 4663,
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+  "endBlock": 130305300,
+  "endTime": "2026-12-05T02:07:05Z",
+  "feeAddresses": [
+    {
+      "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "role": "Pool service fee",
+      "scannedFromBlock": 100000000
+    },
+    {
+      "address": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "role": "Upstairs block fee. Immutable fee recipient, which is also the deployer wallet",
+      "scannedFromBlock": 123606577
+    }
+  ],
+  "factories": [
+    {
+      "address": "0x242fc7068cfa0616e95471bf7de82fbae84ff7fb",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0x2fcd196c50e348fbfe48a9d2a10776eee70d49a2",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0x5bf1aa3913c59215ea90a3fb9482bf6f32d8152b",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0xed367cd54af9eafa0e7512555f5f8bf77a0a2090",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0x675482e99a5f3c848c7d8e22c68c593bd70a6f02",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0x7bd927dbe86fe403463e543cad2804386b66e730",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0xdc830f83d4f7cd13e24a8f512c0fbf92ea5228a8",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0xcf3e5c2ae1915631055ca47aaf353f4d2743af50",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0xf6b38e322ce6d8f9f836921278e13ae55f525569",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0x86e770e2f2b7fb9511bc5901dcdec12e0b916a91",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    }
+  ],
+  "upstairs": {
+    "contract": "0x4896301b7c1977388b4d2bb518ff119c9c10e530",
+    "feeRecipient": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+    "blockPrints": 1,
+    "feeUsdgSum": "0.000518"
+  },
+  "teamWallets": [
+    {
+      "address": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "label": "Deployer"
+    },
+    {
+      "address": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "label": "LP test wallet"
+    },
+    {
+      "address": "0xe4d14b0494937221fa4f78a5e5a9bad6fa8753d3",
+      "label": "Second LP test wallet"
+    },
+    {
+      "address": "0x990678dab96d1814f1642455a2d8cc692048eff6",
+      "label": "Tester wallet"
+    },
+    {
+      "address": "0xbf7d95961719e9dd20079e1929218aff6d69376e",
+      "label": "Specialist test wallet"
+    },
+    {
+      "address": "0xef4ae5048cdf3c2251bd7250d73e1d5830e21f33",
+      "label": "Session swap wallet"
+    },
+    {
+      "address": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+      "label": "v3 Evolve bot"
+    }
+  ],
+  "totals": {
+    "poolServiceFees": {
+      "count": 8,
+      "usdg": "392.000000",
+      "outsideCount": 0,
+      "outsideUsdg": "0.000000"
+    },
+    "upstairsBlockFees": {
+      "count": 1,
+      "usdg": "0.000518",
+      "outsideCount": 0,
+      "outsideUsdg": "0.000000"
+    },
+    "revenueUsdg": "392.000518",
+    "outsidePaidUsdg": "0.000000",
+    "teamPaidUsdg": "392.000518",
+    "unclassifiedCount": 8,
+    "sentOutOfServiceAddressUsdg": "351.000000",
+    "sentOutToTeamWalletsUsdg": "253.000000",
+    "specialistRewardPoolUsdg": "0.050000",
+    "bellBurned": "10292922.310758309506902737"
+  },
+  "counted": [
+    {
+      "source": "pool-service-fee",
+      "tx": "0x7c651b1a052ad6b39a89157e5f9d9e097aaf8d4cd5386e84e25c9a1f5069c84b",
+      "block": 104263457,
+      "time": "2026-11-02T13:50:13Z",
+      "contract": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0x990678dab96d1814f1642455a2d8cc692048eff6",
+      "payerTag": "team",
+      "payerLabel": "Tester wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0x832da6d3ac7b6d79e00a79109232a843509d0dec75c255278492f03c2217f97b",
+      "block": 104357538,
+      "time": "2026-11-02T16:29:08Z",
+      "contract": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0x2ff6319a63d5ac41220f0b6ff6d8e59eaf517273d4ae5335ace0783aa87aef43",
+      "block": 105018758,
+      "time": "2026-11-03T11:21:44Z",
+      "contract": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0xa8a175949a515a0029cd22e33d58d4d7bc2bdf9e055d7c4b3a7d2991b2b0696b",
+      "block": 105021008,
+      "time": "2026-11-03T11:25:39Z",
+      "contract": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0x7dfa41188b7474942c73e83473c8428d870a1c8641a85e777f399a38610aa55f",
+      "block": 105022038,
+      "time": "2026-11-03T11:27:25Z",
+      "contract": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0xe705697f24b8efffac5d65168295aafe14093131a00f5d8a352d3ff8c0158cc7",
+      "block": 107565201,
+      "time": "2026-11-06T12:06:18Z",
+      "contract": "0xcf3e5c2ae1915631055ca47aaf353f4d2743af50",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0x440c71e431304e72967d55d5bfcd6b6988e4f31726fcc0abfb25409bce465b63",
+      "block": 114372026,
+      "time": "2026-11-14T18:49:06Z",
+      "contract": "0xf6b38e322ce6d8f9f836921278e13ae55f525569",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0x65dc33a5e9a590dfa253a8d613c0fc519c31fe7a91c312df698af640ce0c0d14",
+      "block": 121908958,
+      "time": "2026-11-24T02:55:55Z",
+      "contract": "0x86e770e2f2b7fb9511bc5901dcdec12e0b916a91",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    },
+    {
+      "source": "upstairs-block-fee",
+      "tx": "0x9df93040c44d468178776497633f7cf08fb5afba7a24b30c347446078708db79",
+      "block": 123887038,
+      "time": "2026-11-27T01:20:30Z",
+      "contract": "0x4896301b7c1977388b4d2bb518ff119c9c10e530",
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "raw": "518",
+      "usdg": "0.000518",
+      "payer": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "payerTag": "team",
+      "payerLabel": "LP test wallet"
+    }
+  ],
+  "unclassified": [
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "fromLabel": null,
+      "tx": "0x685f90aec2a2bf00e89af7511b029acab5e3ab2052fcb814fe0282dd5c7478dd",
+      "block": 123608205,
+      "time": "2026-11-26T12:29:13Z",
+      "raw": "3000000",
+      "usdg": "3.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x9dd870c897eed485dd030e5c2082437354d15fb0",
+      "fromLabel": null,
+      "tx": "0x8896a5aee07027d340d19da7761145638992cb9508b028628ce4f7c73f2b2e2c",
+      "block": 125827012,
+      "time": "2026-11-29T15:01:31Z",
+      "raw": "1750000",
+      "usdg": "1.750000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xabd42eb3a8c1ab9b0bb06f33a133b90bc71f2715",
+      "fromLabel": "v3 Evolve bot",
+      "tx": "0x648838eb8c1a1ec9666a4c3e2af96fbd22945f1f075550279d0fe77e5d15f515",
+      "block": 126620249,
+      "time": "2026-11-30T15:24:14Z",
+      "raw": "2999994",
+      "usdg": "2.999994"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "fromLabel": "LP test wallet",
+      "tx": "0x9fe238df18248921659a275da91d95a5d329c19cba5125ab4f91356e68128f03",
+      "block": 127034501,
+      "time": "2026-12-01T03:22:28Z",
+      "raw": "64221",
+      "usdg": "0.064221"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xef4ae5048cdf3c2251bd7250d73e1d5830e21f33",
+      "fromLabel": "Session swap wallet",
+      "tx": "0x93a0a5d9bad4d705dd87690af7b9d7de975174c84998d270f88e48801e1c4bdd",
+      "block": 127034564,
+      "time": "2026-12-01T03:22:35Z",
+      "raw": "130000",
+      "usdg": "0.130000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xbf7d95961719e9dd20079e1929218aff6d69376e",
+      "fromLabel": "Specialist test wallet",
+      "tx": "0xab1c979db59aaa7621629478bb2a18cf40299a5aa9520b6b7dc66fbb5a0ebc78",
+      "block": 127034595,
+      "time": "2026-12-01T03:22:39Z",
+      "raw": "167798",
+      "usdg": "0.167798"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x2832cab926ef3ae1093aa37943e7082c1635b3b6",
+      "fromLabel": null,
+      "tx": "0x2d415b9a9a3d75909451bf20ccbb9b16bd88456cf0a039aa19e6eb92531c9c15",
+      "block": 127034615,
+      "time": "2026-12-01T03:22:41Z",
+      "raw": "98000",
+      "usdg": "0.098000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xbf7d95961719e9dd20079e1929218aff6d69376e",
+      "fromLabel": "Specialist test wallet",
+      "tx": "0x9d7b20032565b9152e4caa9a9e73bdabc2dbe949e63f25e55c03f75335cee5a7",
+      "block": 127243626,
+      "time": "2026-12-01T09:41:47Z",
+      "raw": "5934252",
+      "usdg": "5.934252"
+    }
+  ],
+  "pools": [
+    {
+      "poolId": "0x40cbbda621e09d5eafc9cbbf020165fecb4f800b15248cfd5cf2e59d48a9ac54",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0x990678dab96d1814f1642455a2d8cc692048eff6",
+      "tx": "0x7c651b1a052ad6b39a89157e5f9d9e097aaf8d4cd5386e84e25c9a1f5069c84b",
+      "block": 104263457,
+      "time": "2026-11-02T13:50:13Z",
+      "inDirectory": false,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0xaa8fa89dcc79d21a48c04392aa6a0e37733cbc6ee15e4f56e6158c7440d43fb9",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0x832da6d3ac7b6d79e00a79109232a843509d0dec75c255278492f03c2217f97b",
+      "block": 104357538,
+      "time": "2026-11-02T16:29:08Z",
+      "inDirectory": false,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0x7e729e1e272c76f825260df1e594175222ac724c05ad5b84465f7b8044248dd4",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0x2ff6319a63d5ac41220f0b6ff6d8e59eaf517273d4ae5335ace0783aa87aef43",
+      "block": 105018758,
+      "time": "2026-11-03T11:21:44Z",
+      "inDirectory": false,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0x54f63cca77fb16f3cb9e5c42d82ac342e791aeb8a42cd3fa4e7080428b6a2ef9",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0xa8a175949a515a0029cd22e33d58d4d7bc2bdf9e055d7c4b3a7d2991b2b0696b",
+      "block": 105021008,
+      "time": "2026-11-03T11:25:39Z",
+      "inDirectory": false,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0xed6ac4429aa4fa2faea32569f1fde170d16b67a07080d9a6d419eed2a31d4b4c",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0x7dfa41188b7474942c73e83473c8428d870a1c8641a85e777f399a38610aa55f",
+      "block": 105022038,
+      "time": "2026-11-03T11:27:25Z",
+      "inDirectory": false,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0xae8849e2450f7bca031e8978764a9d33582be7e3558f11ba596d7ab481e3584e",
+      "factory": "0xcf3e5c2ae1915631055ca47aaf353f4d2743af50",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0xe705697f24b8efffac5d65168295aafe14093131a00f5d8a352d3ff8c0158cc7",
+      "block": 107565201,
+      "time": "2026-11-06T12:06:18Z",
+      "inDirectory": true,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef",
+      "factory": "0xf6b38e322ce6d8f9f836921278e13ae55f525569",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0x440c71e431304e72967d55d5bfcd6b6988e4f31726fcc0abfb25409bce465b63",
+      "block": 114372026,
+      "time": "2026-11-14T18:49:06Z",
+      "inDirectory": false,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
+      "factory": "0x86e770e2f2b7fb9511bc5901dcdec12e0b916a91",
+      "creator": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "tx": "0x65dc33a5e9a590dfa253a8d613c0fc519c31fe7a91c312df698af640ce0c0d14",
+      "block": 121908958,
+      "time": "2026-11-24T02:55:55Z",
+      "inDirectory": true,
+      "serviceFeePaid": true
+    }
+  ],
+  "sentOutOfServiceAddress": [
+    {
+      "to": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "toLabel": "LP test wallet",
+      "tx": "0xcedece3d641b6ac028828e1ebf496f8ed233c4598481767e2caf1c97cc8ef4b4",
+      "block": 104355446,
+      "time": "2026-11-02T16:25:36Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "toLabel": "LP test wallet",
+      "tx": "0x905643f333ed6fb990b7dee8ed0b6723c9fd85bdae60a5b5a3f37dd3dd97c409",
+      "block": 104405934,
+      "time": "2026-11-02T17:51:11Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "toLabel": "LP test wallet",
+      "tx": "0xf81fd851721c53bf121f2a3df4c495d5a27d0df8e29c72e8fdc29a3bd5385207",
+      "block": 105019913,
+      "time": "2026-11-03T11:23:42Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "toLabel": "LP test wallet",
+      "tx": "0x1bac957a4a76e1fdea1fd9f4abb895700b8e9420e1a6274f3da8b5e8c5875d58",
+      "block": 105021509,
+      "time": "2026-11-03T11:26:31Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0x9dd870c897eed485dd030e5c2082437354d15fb0",
+      "toLabel": null,
+      "tx": "0xcca1e555adeea2af508946537896c59e7019bc28f57435531621f1c768852c89",
+      "block": 105095378,
+      "time": "2026-11-03T13:32:22Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0x9dd870c897eed485dd030e5c2082437354d15fb0",
+      "toLabel": null,
+      "tx": "0x5f22ffa73d3bf4fb75026ac40680b39317ece816df2a9a310d9fe5ffcc701e53",
+      "block": 108189900,
+      "time": "2026-11-07T06:04:42Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "toLabel": "LP test wallet",
+      "tx": "0xfad2d464fdda9932e0d6a912266186c5a1c9cd58d8c3a074d5662303e1e6e925",
+      "block": 121885994,
+      "time": "2026-11-24T02:15:02Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "toLabel": "Deployer",
+      "tx": "0xb4a883e379fb0defe74bf50809060ae8570d18bc04c30b1464ea952ed8c44d5d",
+      "block": 123467451,
+      "time": "2026-11-26T05:18:44Z",
+      "raw": "5000000",
+      "usdg": "5.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "toLabel": "Deployer",
+      "tx": "0x685f90aec2a2bf00e89af7511b029acab5e3ab2052fcb814fe0282dd5c7478dd",
+      "block": 123608205,
+      "time": "2026-11-26T12:29:13Z",
+      "raw": "3000000",
+      "usdg": "3.000000"
+    }
+  ],
+  "specialistSlashes": [
+    {
+      "registry": "0xf9a97a28268d9f3f7b5dee86724eb106f74bd5b1",
+      "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75",
+      "block": 126308170,
+      "time": "2026-11-30T06:01:06Z",
+      "usdgRaw": "50000",
+      "usdgToRewardPool": "0.050000",
+      "bellBurned": "5.000000000000000000"
+    }
+  ],
+  "burns": [
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0x72b08574afe1045d5bd6f71e70b28d61f7886225d388ad524e4c2b2b0c365c30",
+      "block": 106210052,
+      "time": "2026-11-04T21:20:07Z",
+      "raw": "2903551150229055271198102",
+      "bell": "2903551.150229055271198102"
+    },
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0x1f6d7ef8bef7e1e2ecfd82cf351a37fe5664f53b54428d848dc4e77f31333d6d",
+      "block": 107471505,
+      "time": "2026-11-06T09:25:37Z",
+      "raw": "1107539998995065645691546",
+      "bell": "1107539.998995065645691546"
+    },
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0x65d8d241cab908d35413751622a7da5ad8a10929d9d1f7982c62ee6e5e70c6b9",
+      "block": 108508448,
+      "time": "2026-11-07T15:25:06Z",
+      "raw": "3694311287391202477372504",
+      "bell": "3694311.287391202477372504"
+    },
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0x32fbb34047ccecf9426f5502ec21d92d55b9b4cc4c535deb89ee371e913dcbf6",
+      "block": 110675730,
+      "time": "2026-11-10T06:25:14Z",
+      "raw": "2587514874142986112640585",
+      "bell": "2587514.874142986112640585"
+    },
+    {
+      "from": "0xf9a97a28268d9f3f7b5dee86724eb106f74bd5b1",
+      "fromLabel": "Specialist registry (slash)",
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75",
+      "block": 126308170,
+      "time": "2026-11-30T06:01:06Z",
+      "raw": "5000000000000000000",
+      "bell": "5.000000000000000000"
+    }
+  ],
+  "summary": [
+    "Snapshot: block 130305300, 2026-12-05 02:07:05 UTC",
+    "Pools created: 8 × 49 USDG = 392.00 USDG (outside-paid: 0.00)",
+    "Upstairs fees: 0.00 USDG from 1 block (outside-paid: 0.00)",
+    "Total protocol revenue: 392.00 USDG (outside-paid: 0.00)",
+    "Unclassified transfers: 8, not counted",
+    "Page: https://www.bellstocks.tech/revenue"
+  ]
+}
