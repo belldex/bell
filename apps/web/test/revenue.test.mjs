@@ -37,7 +37,7 @@ test('every pool in the directory has a matching service fee', () => {
   for (const p of proof.pools) assert.equal(p.serviceFeePaid, true, `${p.poolId} has no service fee`);
 });
 
-test('the summary message states the total together with the outside-paid total', () => {
+test('the summary message states total revenue without payer attribution', () => {
   const total = proof.summary.find((line) => line.startsWith('Total protocol revenue'));
   assert.match(total, /Total protocol revenue: \d+\.\d\d USDG$/);
 });
@@ -51,6 +51,7 @@ test('the page shows neutral fee totals without team or outside-payer claims', a
   assert.doesNotMatch(copy, /team|tester|outside-paid/i);
   assert.doesNotMatch(page, /\$\{?[0-9]|USD value|guarantee|fully audited/i);
   const home = await read('../components/landing/gyevo/revenue-section.tsx');
-  assert.match(home, /Paid by outside users/);
+  assert.match(home, /Fees received/);
+  assert.doesNotMatch(home, /team|tester|paid by outside/i);
   assert.match(home, /href="\/revenue"/);
 });

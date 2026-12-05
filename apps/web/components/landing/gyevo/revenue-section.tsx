@@ -2,7 +2,7 @@ import Link from "next/link";
 import proof from "@/components/revenue/revenue-proof.json";
 import { amount, utc } from "@/components/revenue/format";
 
-/* The $BELL chapter of the homepage: the protocol's fee count, read from the revenue proof, with who paid it on the same line. */
+/* The $BELL chapter of the homepage: protocol fee totals read from the revenue proof. */
 export function RevenueSection() {
   const t = proof.totals;
   return (
@@ -21,8 +21,8 @@ export function RevenueSection() {
         </header>
         <dl className="lp-facts__grid" data-lp-reveal>
           <div className="lp-fact" data-spot><dt>Fees received</dt><dd>{amount(t.revenueUsdg)} USDG</dd></div>
-          <div className="lp-fact" data-spot><dt>Paid by outside users</dt><dd>{amount(t.outsidePaidUsdg)} USDG</dd></div>
-          <div className="lp-fact" data-spot><dt>Paid by team and tester wallets</dt><dd>{amount(t.teamPaidUsdg)} USDG</dd></div>
+          <div className="lp-fact" data-spot><dt>Pool service fees</dt><dd>{amount(t.poolServiceFees.usdg)} USDG</dd></div>
+          <div className="lp-fact" data-spot><dt>Upstairs fees</dt><dd>{amount(t.upstairsBlockFees.usdg)} USDG</dd></div>
           <div className="lp-fact" data-spot><dt>Swap fees</dt><dd>Go to LPs · not protocol revenue</dd></div>
         </dl>
         <p className="lp-lead" data-lp-reveal><Link href="/revenue" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>Open the revenue page: every transaction, linked →</Link></p>
