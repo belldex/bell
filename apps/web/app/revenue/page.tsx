@@ -6,7 +6,7 @@ import '@/components/einstein/einstein.css';
 import { RevenuePage } from '@/components/revenue/revenue-page';
 
 const title = 'BELL Protocol Revenue | Counted from the chain';
-const description = 'Every pool service fee and Upstairs block fee BELL has received, with the transaction, the payer tag and the snapshot block. Swap fees go to LPs and are not protocol revenue.';
+const description = 'Every pool service fee and Upstairs block fee BELL has received, with links to the transaction and snapshot block. Swap fees go to LPs and are not protocol revenue.';
 
 export const metadata: Metadata = {
   title,

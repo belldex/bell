@@ -97,8 +97,7 @@ const sum = (rows, f = (r) => r.raw) => rows.reduce((n, r) => n + BigInt(f(r)), 
 async function build(endBlock) {
   const step = (name) => process.stderr.write(`reading ${name}\n`);
   if (parseInt(await rpc('eth_chainId', []), 16) !== cfg.chainId) throw new Error('wrong chain');
-  const team = new Map(cfg.teamWallets.map((w) => [low(w.address), w.label]));
-  const payer = (a) => ({ payer: low(a), payerTag: team.has(low(a)) ? 'team' : 'outside', payerLabel: team.get(low(a)) ?? null });
+  const payer = (a) => ({ payer: low(a) });
   const service = low(cfg.serviceRecipient);
   // No fee, pool or BELL transfer exists before this block: the first pool is at 104,263,457 and the first BELL transfer at 106,132,755.
   const from0 = cfg.scanFromBlock;
@@ -159,7 +158,7 @@ async function build(endBlock) {
       if (used.has(key(t))) continue;
       const block = parseInt(t.blockNumber, 16);
       const from = addressOf(t.topics[1]);
-      unclassified.push({ to: address, from, fromLabel: team.get(from) ?? null, tx: t.transactionHash, block, time: await timeOf(block), raw: BigInt(t.data).toString(), usdg: units(BigInt(t.data), 6) });
+      unclassified.push({ to: address, from, tx: t.transactionHash, block, time: await timeOf(block), raw: BigInt(t.data).toString(), usdg: units(BigInt(t.data), 6) });
     }
   }
 
@@ -176,7 +175,7 @@ async function build(endBlock) {
   for (const t of await getLogs({ address: cfg.usdg, topics: [TOPIC.transfer, topicAddress(service)] }, from0, endBlock)) {
     const to = addressOf(t.topics[2]);
     const block = parseInt(t.blockNumber, 16);
-    sentOut.push({ to, toLabel: team.get(to) ?? null, tx: t.transactionHash, block, time: await timeOf(block), raw: BigInt(t.data).toString(), usdg: units(BigInt(t.data), 6) });
+    sentOut.push({ to, tx: t.transactionHash, block, time: await timeOf(block), raw: BigInt(t.data).toString(), usdg: units(BigInt(t.data), 6) });
   }
 
   step('slashes and burns');
@@ -194,15 +193,14 @@ async function build(endBlock) {
       const from = addressOf(x.topics[1]);
       if (from === zero) continue;
       const block = parseInt(x.blockNumber, 16);
-      burns.push({ from, fromLabel: team.get(from) ?? (registries.has(from) ? 'Specialist registry (slash)' : null), to: sink, tx: x.transactionHash, block, time: await timeOf(block), raw: BigInt(x.data).toString(), bell: units(BigInt(x.data), 18) });
+      burns.push({ from, fromLabel: registries.has(from) ? 'Specialist registry (slash)' : null, to: sink, tx: x.transactionHash, block, time: await timeOf(block), raw: BigInt(x.data).toString(), bell: units(BigInt(x.data), 18) });
     }
   }
   burns.sort((a, b) => a.block - b.block || a.tx.localeCompare(b.tx));
 
   const bySource = (source) => {
     const rows = counted.filter((c) => c.source === source);
-    const outside = rows.filter((c) => c.payerTag === 'outside');
-    return { count: rows.length, usdg: units(sum(rows), 6), outsideCount: outside.length, outsideUsdg: units(sum(outside), 6) };
+    return { count: rows.length, usdg: units(sum(rows), 6) };
   };
   const pool = bySource('pool-service-fee');
   const block = bySource('upstairs-block-fee');
@@ -210,20 +208,17 @@ async function build(endBlock) {
     poolServiceFees: pool,
     upstairsBlockFees: block,
     revenueUsdg: units(sum(counted), 6),
-    outsidePaidUsdg: units(sum(counted.filter((c) => c.payerTag === 'outside')), 6),
-    teamPaidUsdg: units(sum(counted.filter((c) => c.payerTag === 'team')), 6),
     unclassifiedCount: unclassified.length,
     sentOutOfServiceAddressUsdg: units(sum(sentOut), 6),
-    sentOutToTeamWalletsUsdg: units(sum(sentOut.filter((o) => o.toLabel)), 6),
     specialistRewardPoolUsdg: units(sum(slashes, (s) => s.usdgRaw), 6),
     bellBurned: units(sum(burns), 18),
   };
   const endTime = await timeOf(endBlock);
   const summary = [
     `Snapshot: block ${endBlock}, ${endTime.slice(0, 10)} ${endTime.slice(11, 19)} UTC`,
-    `Pools created: ${pool.count} × 49 USDG = ${two(pool.usdg)} USDG (outside-paid: ${two(pool.outsideUsdg)})`,
-    `Upstairs fees: ${two(block.usdg)} USDG from ${block.count} block${block.count === 1 ? '' : 's'} (outside-paid: ${two(block.outsideUsdg)})`,
-    `Total protocol revenue: ${two(totals.revenueUsdg)} USDG (outside-paid: ${two(totals.outsidePaidUsdg)})`,
+    `Pools created: ${pool.count} × 49 USDG = ${two(pool.usdg)} USDG`,
+    `Upstairs fees: ${two(block.usdg)} USDG from ${block.count} block${block.count === 1 ? '' : 's'}`,
+    `Total protocol revenue: ${two(totals.revenueUsdg)} USDG`,
     `Unclassified transfers: ${unclassified.length}, not counted`,
     'Page: https://www.bellstocks.tech/revenue',
   ];
@@ -235,7 +230,6 @@ async function build(endBlock) {
     ],
     factories,
     upstairs: { contract: low(upstairs.contract), feeRecipient: upRecipient, blockPrints: prints.length, feeUsdgSum: units(prints.reduce((n, p) => n + word(p.data, 5), 0n), 6) },
-    teamWallets: cfg.teamWallets.map((w) => ({ address: low(w.address), label: w.label })),
     totals, counted, unclassified, pools, sentOutOfServiceAddress: sentOut, specialistSlashes: slashes, burns, summary,
   };
 }

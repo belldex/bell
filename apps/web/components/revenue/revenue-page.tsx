@@ -19,10 +19,10 @@ const SECTIONS = [
   { id: "check", label: "Verify", desc: "Rebuild every number." },
 ] as const;
 
-type Counted = { source: string; tx: string; block: number; time: string; usdg: string; payer: string; payerTag: string; payerLabel: string | null };
-type Transfer = { to?: string; toLabel?: string | null; from?: string; fromLabel?: string | null; tx: string; block: number; time: string; usdg: string };
+type Counted = { source: string; tx: string; block: number; time: string; usdg: string; payer: string };
+type Transfer = { to?: string; from?: string; tx: string; block: number; time: string; usdg: string };
 type Slash = { registry: string; tx: string; time: string; usdgToRewardPool: string; bellBurned: string };
-type Burn = { from: string; fromLabel: string | null; tx: string; time: string; bell: string };
+type Burn = { from: string; tx: string; time: string; bell: string };
 
 const counted = proof.counted as Counted[];
 const unclassified = proof.unclassified as Transfer[];
@@ -33,7 +33,7 @@ const t = proof.totals;
 const EXPLORER = proof.explorer;
 
 const A = ({ path, children }: { path: string; children: React.ReactNode }) => <a href={`${EXPLORER}/${path}`} target="_blank" rel="noreferrer">{children}</a>;
-const Who = ({ address, label }: { address: string; label?: string | null }) => <><A path={`address/${address}`}>{short(address, 8, 4)}</A>{label ? <small className="rv-who">{label}</small> : <small className="rv-who rv-who--none">not on the team list</small>}</>;
+const Who = ({ address }: { address: string }) => <A path={`address/${address}`}>{short(address, 8, 4)}</A>;
 const SOURCE: Record<string, string> = { "pool-service-fee": "Pool service fee", "upstairs-block-fee": "Upstairs block fee" };
 
 /** The two fees that count flow to the protocol; swap fees flow to LPs and never reach it. */
@@ -63,8 +63,6 @@ function Flow() {
 
 export function RevenuePage() {
   const snapshot = `block ${proof.endBlock.toLocaleString("en-US")}, ${utc(proof.endTime)} UTC`;
-  const noOutside = Number(t.outsidePaidUsdg) === 0;
-  const burnedBySlash = burns.filter((b) => b.fromLabel);
   return (
     <div className="lp lp--bell up rv" id="top" data-phase="dark">
       <a className="lp-skip" href="#main">Skip to content</a>
@@ -76,7 +74,7 @@ export function RevenuePage() {
             <div>
               <p className="up-tag"><b>Protocol revenue</b><span>Counted from the chain</span></p>
               <h1>Every fee, <em>on the record.</em></h1>
-              <p className="up-lede">Only money received by BELL&apos;s fee addresses counts: the pool service fee and the Upstairs block fee. Each one is listed with its transaction and tagged by who paid it.</p>
+              <p className="up-lede">Only fees recorded by BELL&apos;s pool factory and Upstairs contracts count as revenue. Each fee links to its transaction.</p>
               <p className="rv-line-lps">Swap fees go to LPs and are not protocol revenue.</p>
               <div className="up-actions">
                 <a className="up-btn up-btn--solid" href="#transactions">See all {counted.length} transactions</a>
@@ -91,11 +89,6 @@ export function RevenuePage() {
             <figure className="rv-board">
               <figcaption>TOTAL RECEIVED · {snapshot.toUpperCase()}</figcaption>
               <div className="rv-total"><b>{amount(t.revenueUsdg)}</b><span><img src="/assets/tokens/usdg.png" alt="" width={34} height={34} />USDG</span></div>
-              <div className="rv-split">
-                <div data-k="outside"><small>PAID BY OUTSIDE USERS</small><b>{amount(t.outsidePaidUsdg)}</b></div>
-                <div data-k="team"><small>PAID BY TEAM AND TESTER WALLETS</small><b>{amount(t.teamPaidUsdg)}</b></div>
-              </div>
-              {noOutside && <p className="rv-flag">No outside user has paid a fee yet. All of this is the team testing its own contracts on mainnet.</p>}
               <dl>
                 <div><dt>Pool service fees</dt><dd>{t.poolServiceFees.count} pools · {amount(t.poolServiceFees.usdg)}</dd></div>
                 <div><dt>Upstairs block fees</dt><dd>{t.upstairsBlockFees.count} block · {amount(t.upstairsBlockFees.usdg)}</dd></div>
@@ -109,7 +102,7 @@ export function RevenuePage() {
           <div className="up-wrap up-stats__grid">
             <div className="up-stat"><b>{t.poolServiceFees.count}</b><small>pools paid the 49 USDG fee</small></div>
             <div className="up-stat"><b>{t.upstairsBlockFees.count}</b><small>Upstairs block paid a fee</small></div>
-            <div className="up-stat"><b>{t.poolServiceFees.outsideCount + t.upstairsBlockFees.outsideCount}</b><small>fees paid by outside wallets</small></div>
+            <div className="up-stat"><b>{counted.length}</b><small>fee transactions recorded</small></div>
             <div className="up-stat"><b>{t.unclassifiedCount}</b><small>unclassified transfers, listed, not counted</small></div>
           </div>
         </section>
@@ -127,9 +120,9 @@ export function RevenuePage() {
             <div className="up-sec__head"><h2>Every counted transaction</h2></div>
             <p className="up-sec__lede">Amounts show two decimals, cut off and never rounded up. The file keeps full precision.</p>
             <div className="up-table"><table>
-              <thead><tr><th>TIME (UTC)</th><th>SOURCE</th><th>USDG</th><th>PAID BY</th><th>TAG</th><th>TRANSACTION</th></tr></thead>
+              <thead><tr><th>TIME (UTC)</th><th>SOURCE</th><th>USDG</th><th>PAID BY</th><th>TRANSACTION</th></tr></thead>
               <tbody>{counted.map((c) => (
-                <tr key={c.tx}><td>{utc(c.time)}</td><td>{SOURCE[c.source]}</td><td className="rv-num">{amount(c.usdg)}</td><td><Who address={c.payer} label={c.payerLabel} /></td><td><span className="rv-tag" data-tag={c.payerTag}>{c.payerTag === "team" ? "TEAM-PAID" : "OUTSIDE"}</span></td><td><A path={`tx/${c.tx}`}>{short(c.tx, 10, 8)}</A></td></tr>
+                <tr key={c.tx}><td>{utc(c.time)}</td><td>{SOURCE[c.source]}</td><td className="rv-num">{amount(c.usdg)}</td><td><Who address={c.payer} /></td><td><A path={`tx/${c.tx}`}>{short(c.tx, 10, 8)}</A></td></tr>
               ))}</tbody>
             </table></div>
           </div>
@@ -138,11 +131,11 @@ export function RevenuePage() {
         <section className="up-sec" id="left">
           <div className="up-wrap">
             <div className="up-sec__head"><h2>What left the fee address</h2></div>
-            <p className="up-sec__lede">Received is not the same as kept. {amount(t.sentOutOfServiceAddressUsdg)} USDG was later sent out of the service fee address, {amount(t.sentOutToTeamWalletsUsdg)} of it to wallets on the team list below. These transfers do not change the revenue count.</p>
+            <p className="up-sec__lede">Received is not the same as kept. {amount(t.sentOutOfServiceAddressUsdg)} USDG was later sent out of the service fee address. These transfers do not change the revenue count.</p>
             <div className="up-table"><table>
               <thead><tr><th>TIME (UTC)</th><th>USDG</th><th>SENT TO</th><th>TRANSACTION</th></tr></thead>
               <tbody>{sentOut.map((o) => (
-                <tr key={o.tx + o.usdg}><td>{utc(o.time)}</td><td className="rv-num">{amount(o.usdg)}</td><td><Who address={o.to!} label={o.toLabel} /></td><td><A path={`tx/${o.tx}`}>{short(o.tx, 10, 8)}</A></td></tr>
+                <tr key={o.tx + o.usdg}><td>{utc(o.time)}</td><td className="rv-num">{amount(o.usdg)}</td><td><Who address={o.to!} /></td><td><A path={`tx/${o.tx}`}>{short(o.tx, 10, 8)}</A></td></tr>
               ))}</tbody>
             </table></div>
           </div>
@@ -151,11 +144,11 @@ export function RevenuePage() {
         <section className="up-sec" id="unclassified">
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Unclassified, so not counted</h2></div>
-            <p className="up-sec__lede">USDG that reached a fee address without a fee event behind it. The Upstairs fee address is also the deployer wallet, so ordinary team transfers show up here.</p>
+            <p className="up-sec__lede">USDG that reached a fee address without a matching fee event is listed here and excluded from revenue.</p>
             <div className="up-table"><table>
               <thead><tr><th>TIME (UTC)</th><th>USDG</th><th>FROM</th><th>INTO</th><th>TRANSACTION</th></tr></thead>
               <tbody>{unclassified.map((u) => (
-                <tr key={u.tx + u.usdg}><td>{utc(u.time)}</td><td className="rv-num">{amount(u.usdg)}</td><td><Who address={u.from!} label={u.fromLabel} /></td><td><A path={`address/${u.to}`}>{short(u.to!, 8, 4)}</A></td><td><A path={`tx/${u.tx}`}>{short(u.tx, 10, 8)}</A></td></tr>
+                <tr key={u.tx + u.usdg}><td>{utc(u.time)}</td><td className="rv-num">{amount(u.usdg)}</td><td><Who address={u.from!} /></td><td><A path={`address/${u.to}`}>{short(u.to!, 8, 4)}</A></td><td><A path={`tx/${u.tx}`}>{short(u.tx, 10, 8)}</A></td></tr>
               ))}</tbody>
             </table></div>
           </div>
@@ -173,8 +166,7 @@ export function RevenuePage() {
               <article className="up-claim" data-v="PENDING">
                 <span className="up-claim__id">B</span><h3>$BELL burned</h3>
                 <p><b className="rv-big">{wholeBell(t.bellBurned)} BELL</b> sent to a burn address since mainnet. A burn is not income, and no value is put on it here.</p>
-                {burns.map((b) => <p key={b.tx + b.bell}>{utc(b.time)} · {wholeBell(b.bell)} BELL · from <A path={`address/${b.from}`}>{short(b.from, 8, 4)}</A>{b.fromLabel ? ` (${b.fromLabel})` : ""} · <A path={`tx/${b.tx}`}>tx</A></p>)}
-                {burns.length > burnedBySlash.length && <p>Senders without a label are not on the team list. This page makes no claim about who they are.</p>}
+                {burns.map((b) => <p key={b.tx + b.bell}>{utc(b.time)} · {wholeBell(b.bell)} BELL · from <A path={`address/${b.from}`}>{short(b.from, 8, 4)}</A> · <A path={`tx/${b.tx}`}>tx</A></p>)}
               </article>
             </div>
           </div>
@@ -192,10 +184,6 @@ export function RevenuePage() {
                 <h3>Pool factories ({proof.factories.length})</h3>
                 <ul>{proof.factories.map((f) => <li key={f.address}><A path={`address/${f.address}`}>{short(f.address, 10, 8)}</A><small>{proof.pools.filter((p) => p.factory === f.address).length} pools</small></li>)}</ul>
               </div>
-              <div>
-                <h3>Team and tester wallets ({proof.teamWallets.length})</h3>
-                <ul>{proof.teamWallets.map((w) => <li key={w.address}><A path={`address/${w.address}`}>{short(w.address, 10, 8)}</A><small>{w.label}</small></li>)}</ul>
-              </div>
             </div>
           </div>
         </section>
@@ -207,7 +195,6 @@ export function RevenuePage() {
             <CopyCommand command={"git clone https://github.com/belldex/bell && cd bell\nnode scripts/revenue/verify-revenue.mjs"} />
             <p className="rv-snap">Snapshot: {snapshot}. The numbers are true as of that block only.</p>
             <div className="rv-notes">
-              <div><h3>Who counts as team</h3><p>The tag comes from a list the team publishes. A wallet that is not on it is tagged outside.</p></div>
               <div><h3>Received, not kept</h3><p>A fee received is counted even if the money was later sent out again. The outgoing transfers are listed above.</p></div>
               <div><h3>USDG only</h3><p>No other token is converted and no dollar value is estimated.</p></div>
               <div><h3>Not audited</h3><p>BELL has not been independently audited.</p></div>

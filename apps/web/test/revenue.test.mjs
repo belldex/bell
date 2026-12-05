@@ -13,20 +13,19 @@ test('the page reads an exact copy of the revenue proof', () => {
   assert.equal(copy, source);
 });
 
-test('the totals are the sum of the listed transactions, and both payer tags add up to the total', () => {
+test('the total is the sum of listed fee transactions without publishing wallet classifications', () => {
   const t = proof.totals;
   assert.equal(t.revenueUsdg, units(sum(proof.counted)));
-  assert.equal(t.outsidePaidUsdg, units(sum(proof.counted.filter((c) => c.payerTag === 'outside'))));
-  assert.equal(t.teamPaidUsdg, units(sum(proof.counted.filter((c) => c.payerTag === 'team'))));
   assert.equal(t.upstairsBlockFees.usdg, proof.upstairs.feeUsdgSum, 'Upstairs total matches the BlockPrint fees');
   assert.equal(t.unclassifiedCount, proof.unclassified.length);
+  for (const c of proof.counted) assert.equal(Object.hasOwn(c, 'payerTag'), false);
+  assert.equal(Object.hasOwn(proof, 'teamWallets'), false);
 });
 
-test('only fee events are counted, each payer tagged from the published team list', () => {
-  const team = new Set(proof.teamWallets.map((w) => w.address));
+test('only fee events with matching transfers are counted', () => {
   for (const c of proof.counted) {
     assert.ok(['pool-service-fee', 'upstairs-block-fee'].includes(c.source));
-    assert.equal(c.payerTag, team.has(c.payer) ? 'team' : 'outside');
+    assert.match(c.payer, /^0x[0-9a-f]{40}$/i);
   }
   const counted = new Set(proof.counted.map((c) => c.tx));
   for (const u of proof.unclassified) assert.ok(!counted.has(u.tx) || u.raw !== proof.counted.find((c) => c.tx === u.tx).raw);
@@ -40,15 +39,16 @@ test('every pool in the directory has a matching service fee', () => {
 
 test('the summary message states the total together with the outside-paid total', () => {
   const total = proof.summary.find((line) => line.startsWith('Total protocol revenue'));
-  assert.match(total, /outside-paid: \d+\.\d\d\)$/);
+  assert.match(total, /Total protocol revenue: \d+\.\d\d USDG$/);
 });
 
-test('the page says who paid and that swap fees are not revenue, and puts no dollar value on anything', async () => {
+test('the page shows neutral fee totals without team or outside-payer claims', async () => {
   const page = await read('../components/revenue/revenue-page.tsx');
   assert.match(page, /Swap fees go to LPs and are not protocol revenue\./);
-  assert.match(page, /PAID BY OUTSIDE USERS/);
-  assert.match(page, /PAID BY TEAM AND TESTER WALLETS/);
+  assert.match(page, /Only fees recorded by BELL/);
+  assert.doesNotMatch(page, /team|tester|paid by outside|no outside user/i);
   assert.match(page, /A burn is not income/);
+  assert.doesNotMatch(copy, /team|tester|outside-paid/i);
   assert.doesNotMatch(page, /\$\{?[0-9]|USD value|guarantee|fully audited/i);
   const home = await read('../components/landing/gyevo/revenue-section.tsx');
   assert.match(home, /Paid by outside users/);
