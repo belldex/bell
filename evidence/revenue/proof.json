@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 130305300,
-  "endTime": "2026-12-05T02:07:05Z",
+  "endBlock": 131383996,
+  "endTime": "2026-12-06T10:37:04Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -439,6 +439,7 @@
   "burns": [
     {
       "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
       "to": "0x000000000000000000000000000000000000dead",
       "tx": "0x72b08574afe1045d5bd6f71e70b28d61f7886225d388ad524e4c2b2b0c365c30",
       "block": 106210052,
@@ -448,6 +449,7 @@
     },
     {
       "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
       "to": "0x000000000000000000000000000000000000dead",
       "tx": "0x1f6d7ef8bef7e1e2ecfd82cf351a37fe5664f53b54428d848dc4e77f31333d6d",
       "block": 107471505,
@@ -457,6 +459,7 @@
     },
     {
       "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
       "to": "0x000000000000000000000000000000000000dead",
       "tx": "0x65d8d241cab908d35413751622a7da5ad8a10929d9d1f7982c62ee6e5e70c6b9",
       "block": 108508448,
@@ -466,6 +469,7 @@
     },
     {
       "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
       "to": "0x000000000000000000000000000000000000dead",
       "tx": "0x32fbb34047ccecf9426f5502ec21d92d55b9b4cc4c535deb89ee371e913dcbf6",
       "block": 110675730,
@@ -475,6 +479,7 @@
     },
     {
       "from": "0xf9a97a28268d9f3f7b5dee86724eb106f74bd5b1",
+      "fromLabel": "Specialist registry (slash)",
       "to": "0x000000000000000000000000000000000000dead",
       "tx": "0xc484d97973efd597164b50a1d2ad14022df3deea4c1242af9cc9cf0caffd2d75",
       "block": 126308170,
@@ -484,7 +489,7 @@
     }
   ],
   "summary": [
-    "Snapshot: block 130305300, 2026-12-05 02:07:05 UTC",
+    "Snapshot: block 131383996, 2026-12-06 10:37:04 UTC",
     "Pools created: 8 × 49 USDG = 392.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
     "Total protocol revenue: 392.00 USDG",
