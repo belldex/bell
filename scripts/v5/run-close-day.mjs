@@ -7,6 +7,7 @@
  *
  * Options: --close-utc 2026-12-07T21:00:00Z (default: the next weekday 16:00 ET, valid while New York is on standard time, until 14 Mar 2027),
  *          --deployer-key RH_MAINNET_DEPLOYER_PRIVATE_KEY --buy-key SPECIALIST_2_PRIVATE_KEY --usdg 1 --burn-key LP_TEST_PRIVATE_KEY --burn-token 7 --no-burn
+ *          --vault-exit (position 7 is in the Einstein Vault: remove half of it through the vault with both keys instead of burning it: V5-9)
  *          --specialist (once the deployer is bonded and assigned on Specialist registry V2: it adds its buy beside its sell, and records D3 after settle: V5-7)
  *
  * What it does, with T the close: arm NVDA and ANT until it works; T-11 min the 15:49 probe (an order that must revert: V5-2); T-9:55 the backup orders
@@ -18,6 +19,8 @@
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
 import { createPublicClient, http, parseAbi, formatUnits, parseUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
@@ -38,7 +41,13 @@ const DEPLOYER = arg('deployer-key', 'RH_MAINNET_DEPLOYER_PRIVATE_KEY');
 const BUYER = arg('buy-key', 'SPECIALIST_2_PRIVATE_KEY');
 const BURNER = arg('burn-key', 'LP_TEST_PRIVATE_KEY');
 const BURN_TOKEN = arg('burn-token', '7');
-const burn = !flag('no-burn');
+const vaultExit = flag('vault-exit');
+const burn = !flag('no-burn') && !vaultExit;
+const vaultDir = env.VAULT_KEY_DIR || path.join(os.homedir(), '.bell-vault');
+if (vaultExit) {
+  if (!existsSync(path.join(vaultDir, 'team-key.json'))) throw new Error(`no team vault key in ${vaultDir}: run scripts/vault/run-claims.mjs first`);
+  env.VAULT_KEY_PASSWORD = readFileSync(path.join(vaultDir, 'team-key.password'), 'utf8').trim();
+}
 const usdg = Number(arg('usdg', '1'));
 const specialist = flag('specialist');
 const spFile = specialist ? readdirSync('evidence/v5').find((f) => /^specialist-v2-4663-.*\.json$/.test(f)) : null;
@@ -92,6 +101,7 @@ const steps = [
   ...[0, 1, 2, 3].flatMap((i) => ['NVDA', 'ANT'].map((s) => ({ at: T - 595_000 + i * 70_000 + (s === 'ANT' ? 2000 : 0), label: `sample ${s} #${i + 1}`, cmd: ops('sample', '--stock', s, '--key', DEPLOYER) }))),
   { at: T - 7 * 60_000, label: 'probe out of band (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'outOfBand', '--key', DEPLOYER) },
   ...(burn ? [{ at: T - 4 * 60_000, label: `take the liquidity out of position ${BURN_TOKEN} through the PositionManager`, cmd: ['scripts/ops/burn-position.mjs', '--token', BURN_TOKEN, '--key', BURNER], record: 'removeLiquidityTx' }] : []),
+  ...(vaultExit ? [{ at: T - 4 * 60_000, label: `remove half of position ${BURN_TOKEN} through the Einstein Vault`, cmd: ['scripts/vault/vault-ops.mjs', 'decrease', '--token', BURN_TOKEN, '--percent', '50', '--key', BURNER, '--to', addr(DEPLOYER), '--file', path.join(vaultDir, 'team-key.json')], record: 'removeLiquidityTx' }] : []),
   { at: T + 60_000, label: 'probe 16:01 ET (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'tooLate', '--key', DEPLOYER) },
   { at: T + 75_000, label: 'settle NVDA', cmd: ops('settle', '--stock', 'NVDA', '--key', DEPLOYER) },
   { at: T + 80_000, label: 'settle ANT', cmd: ops('settle', '--stock', 'ANT', '--key', DEPLOYER) },
