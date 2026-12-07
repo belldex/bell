@@ -7,11 +7,16 @@
  *   node scripts/v5/close-ops.mjs arm|sample|settle|refund --stock NVDA [--key LP_TEST_PRIVATE_KEY] [--broadcast]
  *   node scripts/v5/close-ops.mjs order --stock NVDA --side buy|sell --amount 1 --limit-usd 138.1 --key LP_TEST_PRIVATE_KEY [--broadcast]
  *   node scripts/v5/close-ops.mjs backup --stock NVDA --buy-key LP_TEST_PRIVATE_KEY --sell-key LP_TEST_PRIVATE_KEY_2 [--usdg 1] [--broadcast]
+ *   node scripts/v5/close-ops.mjs transfer --stock NVDA --token usdg|stock --amount 2 --to 0x... --key RH_MAINNET_DEPLOYER_PRIVATE_KEY [--broadcast]
+ *   node scripts/v5/close-ops.mjs claim --stock NVDA [--cycle 1] --key LP_TEST_PRIVATE_KEY [--broadcast]     # sends every order's fill and refund back to its owner
+ *   node scripts/v5/close-ops.mjs probe --stock NVDA --kind tooEarly|tooLate|outOfBand --key LP_TEST_PRIVATE_KEY --broadcast
  *
+ * `probe` sends an order that is expected to revert, with a fixed gas limit so the revert lands on chain, and records its hash in evidence/v5/inputs.json
+ * for claims V5-2 and V5-6. Send it at 15:49 ET (tooEarly), at 16:01 ET (tooLate), or inside the window with a limit far from the reference (outOfBand).
  * `backup` places one buy and one sell from two different team wallets, a tenth of a percent either side of the reference, so a day with no outside
  * orders still clears. Those orders are team orders and the proof says so. --amount is in USDG for a buy and in whole stock tokens for a sell.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, formatUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
@@ -32,11 +37,12 @@ const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
 const pc = createPublicClient({ transport: http(rpc) });
 const A = parseAbi([
   'function armNext() returns (bool)', 'function sample()', 'function settle()', 'function refund()', 'function submitOrder(bool,uint128,uint160) returns (uint32)',
+  'function claimUnfilled(uint64,uint32)', 'function cycleOrderCount(uint64) view returns (uint32)', 'function cycleOrderId(uint64,uint32) view returns (uint32)', 'function order(uint32) view returns (address,uint128,uint160,uint64,bool,bool,bool)',
   'function cycleId() view returns (uint64)', 'function closeTime() view returns (uint64)', 'function currentStage() view returns (uint8)',
   'function orderCount() view returns (uint32)', 'function indicativeClearing() view returns (uint160,uint128)', 'function sampleCount(uint64) view returns (uint256)',
   'function referenceNow() view returns (uint256,uint64,bool)', 'function cycleTradingDay(uint64) view returns (uint32)', 'function cycleReference18(uint64) view returns (uint256)',
 ]);
-const ERC = parseAbi(['function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)']);
+const ERC = parseAbi(['function transfer(address,uint256) returns (bool)', 'function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)']);
 const STAGE = ['IDLE', 'ARMED', 'OPEN', 'LOCKED', 'SETTLED', 'REFUNDED'];
 const Q96 = 2n ** 96n;
 const q = (functionName, args = []) => pc.readContract({ address: info.address, abi: A, functionName, args });
@@ -89,6 +95,46 @@ if (command === 'status') {
   console.log(`reference ${ref} USD: a buy of ${usdg} USDG and a sell of ${stockAmount} ${stock}, from two different team wallets`);
   await placeOrder(arg('buy-key'), 'buy', usdg, +(ref * 1.001).toFixed(4));
   await placeOrder(arg('sell-key'), 'sell', stockAmount, +(ref * 0.999).toFixed(4));
+} else if (command === 'claim') {
+  const who = account(arg('key', 'LP_TEST_PRIVATE_KEY'));
+  const cycle = BigInt(arg('cycle', String(await q('cycleId'))));
+  const count = await q('cycleOrderCount', [cycle]);
+  console.log(`cycle ${cycle} has ${count} orders; each claim sends the owner its fill and refund`);
+  for (let i = 0; i < count; i += 1) {
+    const id = await q('cycleOrderId', [cycle, i]);
+    const o = await q('order', [id]);
+    if (o[5] || o[6]) { console.log(`order ${id}: already cancelled or claimed`); continue; }
+    await send(`claimUnfilled order ${id}`, who, info.address, A, 'claimUnfilled', [cycle, id]);
+  }
+} else if (command === 'transfer') {
+  const who = account(arg('key'));
+  const useQuote = arg('token') === 'usdg';
+  const token = useQuote ? info.config.quoteToken : info.config.baseToken;
+  const amount = parseUnits(String(arg('amount')), useQuote ? decimals.quote : decimals.base);
+  console.log(`MOVES TOKENS: ${arg('amount')} ${useQuote ? 'USDG' : stock} from ${who.address} to ${arg('to')}${broadcast ? '' : ' (simulation only)'}`);
+  await send('transfer', who, token, ERC, 'transfer', [arg('to'), amount]);
+} else if (command === 'probe') {
+  const who = account(arg('key'));
+  const kind = arg('kind');
+  const field = { tooEarly: 'tooEarlyOrderTx', tooLate: 'tooLateOrderTx', outOfBand: 'outOfBandOrderTx' }[kind];
+  if (!field) throw new Error('--kind is tooEarly, tooLate or outOfBand');
+  const [refPrice] = await q('referenceNow');
+  const ref = Number(formatUnits(refPrice, 18)) || 100;
+  const usd = kind === 'outOfBand' ? +(ref * 1.1).toFixed(4) : +ref.toFixed(4); // ten percent above the reference is far outside the 150 bps band
+  const args = [true, parseUnits('1', decimals.quote), limitX96(usd)];
+  console.log(`EXPECTED TO REVERT (${kind}): a buy of 1 USDG at a limit of ${usd} USD. Nothing moves; only gas is spent.`);
+  try { await pc.simulateContract({ account: who, address: info.address, abi: A, functionName: 'submitOrder', args }); console.log('the simulation does NOT revert right now, so this probe would be a real order: not sent'); process.exit(1); }
+  catch (e) { console.log(`the simulation reverts now: ${String(e?.cause?.reason ?? e?.cause?.signature ?? e?.shortMessage ?? e).split(/\r?\n/)[0].slice(0, 120)}`); }
+  if (!broadcast) { console.log('dry run: nothing sent'); process.exit(0); }
+  const hash = await createWalletClient({ account: who, transport: http(rpc) }).writeContract({ address: info.address, abi: A, functionName: 'submitOrder', args, gas: 400_000n });
+  const r = await pc.waitForTransactionReceipt({ hash });
+  if (r.status !== 'reverted') throw new Error(`the probe did not revert: ${hash}`);
+  const file = 'evidence/v5/inputs.json';
+  const inputs = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  inputs[field] = hash;
+  mkdirSync('evidence/v5', { recursive: true });
+  writeFileSync(file, `${JSON.stringify(inputs, null, 2)}\n`);
+  console.log(`reverted on chain as expected: ${hash}, recorded as ${field}`);
 } else {
   throw new Error(`unknown command ${command}`);
 }
