@@ -1,0 +1,76 @@
+{
+  "chainId": 4663,
+  "deployedAt": "2026-12-07T03:08:48.894Z",
+  "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+  "closeRegistry": {
+    "address": "0x60550cab912ec7132cedab638d258f349f4aea58",
+    "hash": "0x2ab8e150b35a1e5f4cbce9570bff92c5aa99ed2eb2548c635589180cda3e5316",
+    "block": 131935298
+  },
+  "auctions": {
+    "NVDA": {
+      "address": "0xeeD1b85802a020037c0F96140a27C545F3e0ed3e",
+      "tx": "0xb99e2a130653cde01200dec761d97943ce6809e6a19966b3f6ecc1f8846705d2",
+      "block": 131935311,
+      "asset": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "assetId": "0x9d718288c84e1620400de986e2d65853512a357734ffcfb2565e15de427f8fe7",
+      "pool": "0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef",
+      "opening": "0xE24092Ed409DfE4edA17c80801f989f2c5D4Ac17",
+      "config": {
+        "calendarRegistry": "0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003",
+        "haltRegistry": "0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B",
+        "closeRegistry": "0x60550cab912Ec7132CeDab638d258F349f4AEa58",
+        "assetId": "0x9d718288c84e1620400de986e2d65853512a357734ffcfb2565e15de427f8fe7",
+        "quoteToken": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "baseToken": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+        "poolManager": "0x8b26fefa276860592d45114cb30b335dddd87b56",
+        "poolId": "0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef",
+        "quoteIsCurrency0": true,
+        "referenceKind": 1,
+        "referenceSource": "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15",
+        "referenceFeedDecimals": 8,
+        "maxReferenceAge": 3600,
+        "auctionLead": 600,
+        "settleTimeout": 900,
+        "maxOrders": 25,
+        "minOrderSizeQuote": "8891",
+        "minOrderSizeBase": "54651519999809"
+      }
+    },
+    "ANT": {
+      "address": "0x28e46AA4aF42ceAee09ED48Ddf86819Fa7A22cc9",
+      "tx": "0x8647f9efdfc61aaa069b2bf3833ac7509078f88dbdbe6a1f04864b24325f7fd2",
+      "block": 131935327,
+      "asset": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+      "assetId": "0x20c51040b2883238f3a070778b4fafe3f42bf072e07d762511ffe4380643ecea",
+      "pool": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
+      "opening": "0x7d34bc0B5bA6506d98C373681f4ef6F39A110A2a",
+      "config": {
+        "calendarRegistry": "0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003",
+        "haltRegistry": "0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B",
+        "closeRegistry": "0x60550cab912Ec7132CeDab638d258F349f4AEa58",
+        "assetId": "0x20c51040b2883238f3a070778b4fafe3f42bf072e07d762511ffe4380643ecea",
+        "quoteToken": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "baseToken": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+        "poolManager": "0x8b26fefa276860592d45114cb30b335dddd87b56",
+        "poolId": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
+        "quoteIsCurrency0": true,
+        "referenceKind": 2,
+        "referenceSource": "0xcc73fc8265630a7b7873028f77584037273d70c2",
+        "referenceFeedDecimals": 0,
+        "maxReferenceAge": 3600,
+        "auctionLead": 600,
+        "settleTimeout": 900,
+        "maxOrders": 25,
+        "minOrderSizeQuote": "48000",
+        "minOrderSizeBase": "558733534241173"
+      }
+    }
+  },
+  "bindings": {
+    "NVDA": "0xc7cd71f9785eaa38863c88e48725a1b830de06c782addb27b050843bb5772c49",
+    "ANT": "0x343c12a469199e9449b9ea4aa1bc3f02fc5a104634c599b07cb8dd1f998c2bc2",
+    "lock": "0x876bc103422622a7746556a0b4822b37a39a35f689976ec06758059edd1d3032"
+  },
+  "note": "No owner, no setter, no proxy. The registry binding is locked: no other asset or auction can ever be bound."
+}

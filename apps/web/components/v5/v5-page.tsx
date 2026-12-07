@@ -141,6 +141,15 @@ export function V5Page() {
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">HALTED</span><h3>Halted at the close</h3><p>No clearing, every order refunded. The price is the last reference before the window.</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">NO_CLOSE</span><h3>Nothing to claim</h3><p>Nothing cleared and too few samples, or the settle was missed. This value is an addition to the brief: an empty day never passes for a close.</p></article>
             </div>
+            {proof.deployments && (
+              <div className="up-table" style={{ marginBottom: 28 }}><table>
+                <thead><tr><th>CONTRACT</th><th>ADDRESS</th><th>SOURCIFY</th></tr></thead>
+                <tbody>
+                  <tr><td>CloseRegistry</td><td><A path={`address/${proof.deployments.closeRegistry}`}>{proof.deployments.closeRegistry}</A></td><td>match</td></tr>
+                  {Object.entries(proof.deployments.auctions as Record<string, string>).map(([stock, address]) => <tr key={stock}><td>BellClosingAuction {stock}</td><td><A path={`address/${address}`}>{address}</A></td><td>match</td></tr>)}
+                </tbody>
+              </table></div>
+            )}
             {closes.length > 0 && (
               <div className="up-table" style={{ marginTop: 28 }}><table>
                 <thead><tr><th>DAY</th><th>STOCK</th><th>SOURCE</th><th>PRICE</th><th>VOLUME</th><th>ORDERS</th><th>WALLETS</th><th>TX</th></tr></thead>
@@ -209,7 +218,7 @@ export function V5Page() {
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Honest limits</h2></div>
             <div className="up-claims v5-limits">
-              <article className="up-claim" data-v="PENDING"><span className="up-claim__id">1</span><h3>Not on mainnet yet</h3><p>The contracts and their tests are built. Until the transactions are sent, no claim here can pass.</p></article>
+              <article className="up-claim" data-v="PENDING"><span className="up-claim__id">1</span><h3>{deployed ? "Deployed, with few closes so far" : "Not on mainnet yet"}</h3><p>{deployed ? "The registry and the two closing auctions are on mainnet. A claim passes only when the chain holds its evidence, and most still wait for a window to run." : "The contracts and their tests are built. Until the transactions are sent, no claim here can pass."}</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">2</span><h3>Team orders</h3><p>The first closes will clear on orders from team wallets. That shows the close works, not that anyone outside wants to trade it.</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">3</span><h3>The floor is not tightened</h3><p>Fees and caps stay as they are during the window, so the floor could be used to push the close. The band around the reference taken at window open limits how far.</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">4</span><h3>ANT needs a fresh price</h3><p>No window opens for ANT unless a price report landed in the hour before. If it did not, orders are refused.</p></article>

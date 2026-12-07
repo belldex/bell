@@ -62,6 +62,7 @@ test('the v5 page says what is not live and puts no number on it that the proof 
   const page = await read('../components/v5/v5-page.tsx');
   assert.match(page, /BUILT AND TESTED, NOT DEPLOYED/);
   assert.match(page, /Not on mainnet yet/);
+  assert.match(page, /Deployed, with few closes so far/);
   assert.match(page, /Team orders/);
   assert.match(page, /Not audited/);
   assert.doesNotMatch(page, /guarantee|fully audited|risk-free/i);
