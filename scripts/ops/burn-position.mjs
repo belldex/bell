@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { createPublicClient, createWalletClient, http, parseAbi, encodeAbiParameters, parseAbiParameters, encodePacked } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
-const env = {}; for (const l of readFileSync('.env', 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) env[m[1]] = m[2].trim(); }
+const env = {}; try { for (const l of readFileSync('.env', 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) env[m[1]] = m[2].trim(); } } catch { /* the environment carries the values */ }
+for (const [k, v] of Object.entries(process.env)) if (v) env[k] = v;
 const POSM = '0x84da249aafa359886c6a2ae1ebdc78a6059b662d'; const tokenId = BigInt(arg('token'));
 const k = env[arg('key')]; const acct = privateKeyToAccount(k.startsWith('0x') ? k : `0x${k}`);
 const pc = createPublicClient({ transport: http(env.RH_MAINNET_RPC_SECONDARY) }); const wc = createWalletClient({ account: acct, transport: http(env.RH_MAINNET_RPC_SECONDARY) });
