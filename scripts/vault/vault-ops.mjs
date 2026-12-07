@@ -18,7 +18,7 @@
  * The key file is saved with the leaf counter advanced BEFORE a signature is sent. Keep it and its password out of the repository.
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { createPublicClient, createWalletClient, http, keccak256, stringToHex, encodeAbiParameters, getAddress, formatUnits } from 'viem';
+import { createPublicClient, createWalletClient, http, fallback, keccak256, stringToHex, encodeAbiParameters, getAddress, formatUnits } from 'viem';
 import { ADDR, VAULT_ABI, POSM_ABI, account, loadEnv, loadShrincs } from './common.mjs';
 import { createKeyFile, parseKeyFile, signDigest } from '../../apps/web/lib/vault/key-file.mjs';
 
@@ -43,9 +43,20 @@ if (command === 'keygen') {
 }
 
 const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
-const pc = createPublicClient({ transport: http(rpc) });
+const transport = fallback([...new Set([rpc, env.RH_MAINNET_RPC_PRIMARY].filter(Boolean))].map((url) => http(url)));
+const pc = createPublicClient({ transport });
 const who = account(env, arg('key', 'LP_TEST_PRIVATE_KEY'));
-const wc = createWalletClient({ account: who, transport: http(rpc) });
+const wc = createWalletClient({ account: who, transport });
+/** Send with the second RPC behind the first. The nonce is read once, so trying again can never send the same action twice. */
+async function submit(client, wallet, address, params) {
+  const nonce = await client.getTransactionCount({ address, blockTag: 'pending' });
+  let last;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try { return await wallet.writeContract({ ...params, nonce }); }
+    catch (e) { last = e; await new Promise((r) => setTimeout(r, 2500)); }
+  }
+  throw last;
+}
 const deploy = JSON.parse(readFileSync('evidence/vault/deploy.json', 'utf8'));
 const vault = deploy.contract;
 const token = BigInt(arg('token', '0'));
@@ -61,7 +72,7 @@ const record = (field, hash) => {
 const send = async (address, abi, functionName, args) => {
   const { request } = await pc.simulateContract({ account: who, address, abi, functionName, args });
   if (!broadcast) { console.log(`simulated ok: ${functionName} (nothing sent)`); return null; }
-  const hash = await wc.writeContract(request);
+  const hash = await submit(pc, wc, who.address, request);
   const r = await pc.waitForTransactionReceipt({ hash });
   if (r.status !== 'success') throw new Error(`${functionName} reverted ${hash}`);
   console.log(`${functionName}: ${hash} block ${r.blockNumber}`);
@@ -75,7 +86,7 @@ const probe = async (field, functionName, args) => {
   if (!why) throw new Error('the simulation does not revert, so this would be a real action: not sent');
   console.log(`expected to revert: ${why}`);
   if (!broadcast) return console.log('dry run: nothing sent');
-  const hash = await wc.writeContract({ address: vault, abi: VAULT_ABI, functionName, args, gas: 1_500_000n });
+  const hash = await submit(pc, wc, who.address, { address: vault, abi: VAULT_ABI, functionName, args, gas: 1_500_000n });
   const r = await pc.waitForTransactionReceipt({ hash });
   if (r.status !== 'reverted') throw new Error(`the probe did not revert: ${hash}`);
   record(field, hash);

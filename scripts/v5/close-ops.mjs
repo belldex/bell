@@ -17,7 +17,7 @@
  * orders still clears. Those orders are team orders and the proof says so. --amount is in USDG for a buy and in whole stock tokens for a sell.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, formatUnits } from 'viem';
+import { createPublicClient, createWalletClient, http, fallback, parseAbi, parseUnits, formatUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
 const fail = (e) => { console.error(String(e?.shortMessage ?? e?.message ?? e).split(/\r?\n/)[0].slice(0, 300)); process.exit(1); };
@@ -34,7 +34,8 @@ const stock = arg('stock', 'NVDA');
 const info = deploy.auctions[stock];
 if (!info) throw new Error(`unknown stock ${stock}`);
 const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
-const pc = createPublicClient({ transport: http(rpc) });
+const transport = fallback([...new Set([rpc, env.RH_MAINNET_RPC_PRIMARY].filter(Boolean))].map((url) => http(url)));
+const pc = createPublicClient({ transport });
 const A = parseAbi([
   'function armNext() returns (bool)', 'function sample()', 'function settle()', 'function refund()', 'function submitOrder(bool,uint128,uint160) returns (uint32)',
   'function claimUnfilled(uint64,uint32)', 'function cycleOrderCount(uint64) view returns (uint32)', 'function cycleOrderId(uint64,uint32) view returns (uint32)', 'function order(uint32) view returns (address,uint128,uint160,uint64,bool,bool,bool)',
@@ -51,10 +52,21 @@ const decimals = { quote: 6, base: 18 };
 /** A limit in USD per whole stock token, as quote raw per base raw scaled by 2^96. */
 const limitX96 = (usd) => (BigInt(Math.round(usd * 1e6)) * Q96 * 10n ** BigInt(decimals.quote)) / (10n ** BigInt(decimals.base) * 10n ** 6n);
 
+/** Send with the second RPC behind the first. The nonce is read once, so trying again can never send the same action twice. */
+async function submit(client, wallet, address, params) {
+  const nonce = await client.getTransactionCount({ address, blockTag: 'pending' });
+  let last;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try { return await wallet.writeContract({ ...params, nonce }); }
+    catch (e) { last = e; await new Promise((r) => setTimeout(r, 2500)); }
+  }
+  throw last;
+}
+
 async function send(label, who, to, abi, functionName, args) {
   const sim = await pc.simulateContract({ account: who, address: to, abi, functionName, args });
   if (!broadcast) { console.log(`simulated ok: ${label}`); return null; }
-  const hash = await createWalletClient({ account: who, transport: http(rpc) }).writeContract(sim.request);
+  const hash = await submit(pc, createWalletClient({ account: who, transport }), who.address, sim.request);
   const r = await pc.waitForTransactionReceipt({ hash });
   if (r.status !== 'success') throw new Error(`${label} reverted ${hash}`);
   console.log(`${label}: ${hash} block ${r.blockNumber}`);
@@ -126,7 +138,7 @@ if (command === 'status') {
   try { await pc.simulateContract({ account: who, address: info.address, abi: A, functionName: 'submitOrder', args }); console.log('the simulation does NOT revert right now, so this probe would be a real order: not sent'); process.exit(1); }
   catch (e) { console.log(`the simulation reverts now: ${String(e?.cause?.reason ?? e?.cause?.signature ?? e?.shortMessage ?? e).split(/\r?\n/)[0].slice(0, 120)}`); }
   if (!broadcast) { console.log('dry run: nothing sent'); process.exit(0); }
-  const hash = await createWalletClient({ account: who, transport: http(rpc) }).writeContract({ address: info.address, abi: A, functionName: 'submitOrder', args, gas: 400_000n });
+  const hash = await submit(pc, createWalletClient({ account: who, transport }), who.address, { address: info.address, abi: A, functionName: 'submitOrder', args, gas: 400_000n });
   const r = await pc.waitForTransactionReceipt({ hash });
   if (r.status !== 'reverted') throw new Error(`the probe did not revert: ${hash}`);
   const file = 'evidence/v5/inputs.json';

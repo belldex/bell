@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import { createPublicClient, createWalletClient, http, formatEther, parseEther, formatUnits } from 'viem';
+import { createPublicClient, createWalletClient, http, fallback, formatEther, parseEther, formatUnits } from 'viem';
 import { ADDR, VAULT_ABI, POSM_ABI, account, loadEnv } from './common.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -22,7 +22,12 @@ const broadcast = process.argv.includes('--broadcast');
 if (!broadcast && !process.argv.includes('--plan')) throw new Error('say --plan or --broadcast');
 const env = loadEnv();
 const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
-const pc = createPublicClient({ transport: http(rpc) });
+const transport = fallback([...new Set([rpc, env.RH_MAINNET_RPC_PRIMARY].filter(Boolean))].map((url) => http(url)));
+const pc = createPublicClient({ transport });
+// errors from the RPC library carry the endpoint address, which holds an API key: print the first lines only, without it
+const fail = (e) => { console.error(String(e?.details ?? e?.shortMessage ?? e?.message ?? e).split(/\r?\n/)[0].replace(/https?:\/\/\S+/g, '<url>')); process.exit(1); };
+process.on('uncaughtException', fail);
+process.on('unhandledRejection', fail);
 const KEY = arg('key', 'LP_TEST_PRIVATE_KEY');
 const owner = account(env, KEY);
 const deployer = account(env, 'RH_MAINNET_DEPLOYER_PRIVATE_KEY');
@@ -81,7 +86,13 @@ if (!existsSync(keyFile) && !run(['keygen', '--file', keyFile, '--leaves', '256'
 if (balance < GAS_WANTED) {
   const send = GAS_WANTED - balance;
   console.log(`MOVES ETH: ${formatEther(send)} from the deployer to ${owner.address}`);
-  const hash = await createWalletClient({ account: deployer, transport: http(rpc) }).sendTransaction({ to: owner.address, value: send, chain: null });
+  const wallet = createWalletClient({ account: deployer, transport });
+  const nonce = await pc.getTransactionCount({ address: deployer.address, blockTag: 'pending' });
+  let hash;
+  for (let attempt = 1; !hash; attempt += 1) {
+    try { hash = await wallet.sendTransaction({ to: owner.address, value: send, nonce, chain: null }); } // same nonce: it can only land once
+    catch (e) { if (attempt >= 4) throw e; console.log('the RPC refused it, trying again'); await new Promise((r) => setTimeout(r, 2500)); }
+  }
   await pc.waitForTransactionReceipt({ hash });
   console.log(`gas sent: ${hash}`);
 }
