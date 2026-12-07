@@ -58,36 +58,44 @@
       "note": "Sourcify reports a match, not exact: this build carries no metadata hash. No proxy slot, and the source has no owner and no pause."
     },
     "EV2": {
-      "verdict": "PENDING",
-      "note": "No key registered yet."
+      "verdict": "PASS",
+      "note": "1 key(s) registered; the recovery address differs from the owner.",
+      "tx": "0x897058af949ce49a2709930cb9d8a62081d65e6d2b86ce21809a668ca1f80c01"
     },
     "EV3": {
-      "verdict": "PENDING",
-      "note": "No position deposited yet."
+      "verdict": "PASS",
+      "note": "Position 7 was deposited. The PositionManager showed the vault as its owner.",
+      "tx": "0x1c716427c08786b13bbbdedac903ca091621c902586e6c7cab5e9564282bcce7"
     },
     "EV4": {
-      "verdict": "PENDING",
-      "note": "No wallet-only withdraw attempt recorded yet."
+      "verdict": "PASS",
+      "note": "A withdraw with only the wallet signature reverted.",
+      "tx": "0x16fefe3f623c6fa2b0f9546d32109a795dc4e82af4b03ad130ae7f00af6d29be"
     },
     "EV5": {
-      "verdict": "PENDING",
-      "note": "No action with both keys yet."
+      "verdict": "PASS",
+      "note": "3 action(s) with both signatures; each spent a leaf.",
+      "tx": "0x4a199a75ea4310f5ac4afd8d8797682abd604ec171804611b4d08fe8833b6e52"
     },
     "EV6": {
-      "verdict": "PENDING",
-      "note": "No reused-leaf attempt recorded yet."
+      "verdict": "PASS",
+      "note": "An action that reused a spent leaf reverted.",
+      "tx": "0x5e50923c8654b002ddb202050d2f302489d668f67e5cd7091b91b588c2f18e6c"
     },
     "EV7": {
-      "verdict": "PENDING",
-      "note": "No escape yet."
+      "verdict": "PARTIAL",
+      "note": "An escape has started; its 72 hours are not over.",
+      "tx": "0x6c9b92eeca93971efc91e2b1b7b74813a53dfd1d65486a0358c033a24ad3449e"
     },
     "EV8": {
-      "verdict": "PENDING",
-      "note": "No wallet-only cancel attempt recorded yet."
+      "verdict": "PASS",
+      "note": "A cancel with only the wallet signature reverted.",
+      "tx": "0x5f4d982ffebf86f0070e013ee2da0cd6accb57ca8bac313f9d58b1706603496a"
     },
     "EV9": {
-      "verdict": "PENDING",
-      "note": "No vault decrease recorded yet."
+      "verdict": "PASS",
+      "note": "The decrease made 20 calls and none went to the pool's hook.",
+      "tx": "0x4a199a75ea4310f5ac4afd8d8797682abd604ec171804611b4d08fe8833b6e52"
     }
   },
   "deployment": {
@@ -103,6 +111,6 @@
     "passed": 10,
     "of": 10
   },
-  "lastBlock": 132386042,
-  "lastBuild": "2026-12-07T16:17:13.281Z"
+  "lastBlock": 132399670,
+  "lastBuild": "2026-12-07T16:40:17.312Z"
 }
