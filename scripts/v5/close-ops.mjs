@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/**
+ * Day-to-day operation of Closing Bell. Reads evidence/v5/deploy.json. Every command that sends a transaction is a dry run (a simulation) unless
+ * --broadcast is given, and the commands that move tokens (order, backup) say so in their output first.
+ *
+ *   node scripts/v5/close-ops.mjs status [--stock NVDA]
+ *   node scripts/v5/close-ops.mjs arm|sample|settle|refund --stock NVDA [--key LP_TEST_PRIVATE_KEY] [--broadcast]
+ *   node scripts/v5/close-ops.mjs order --stock NVDA --side buy|sell --amount 1 --limit-usd 138.1 --key LP_TEST_PRIVATE_KEY [--broadcast]
+ *   node scripts/v5/close-ops.mjs backup --stock NVDA --buy-key LP_TEST_PRIVATE_KEY --sell-key LP_TEST_PRIVATE_KEY_2 [--usdg 1] [--broadcast]
+ *
+ * `backup` places one buy and one sell from two different team wallets, a tenth of a percent either side of the reference, so a day with no outside
+ * orders still clears. Those orders are team orders and the proof says so. --amount is in USDG for a buy and in whole stock tokens for a sell.
+ */
+import { readFileSync } from 'node:fs';
+import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, formatUnits } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const fail = (e) => { console.error(String(e?.shortMessage ?? e?.message ?? e).split(/\r?\n/)[0].slice(0, 300)); process.exit(1); };
+process.on('uncaughtException', fail);
+process.on('unhandledRejection', fail);
+const [command = 'status'] = process.argv.slice(2);
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
+const broadcast = process.argv.includes('--broadcast');
+const env = {};
+try { for (const l of readFileSync('.env', 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) env[m[1]] = m[2].trim().replace(/^['"]|['"]$/g, ''); } } catch { /* CI */ }
+for (const [k, v] of Object.entries(process.env)) if (v) env[k] = v;
+const deploy = JSON.parse(readFileSync('evidence/v5/deploy.json', 'utf8'));
+const stock = arg('stock', 'NVDA');
+const info = deploy.auctions[stock];
+if (!info) throw new Error(`unknown stock ${stock}`);
+const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
+const pc = createPublicClient({ transport: http(rpc) });
+const A = parseAbi([
+  'function armNext() returns (bool)', 'function sample()', 'function settle()', 'function refund()', 'function submitOrder(bool,uint128,uint160) returns (uint32)',
+  'function cycleId() view returns (uint64)', 'function closeTime() view returns (uint64)', 'function currentStage() view returns (uint8)',
+  'function orderCount() view returns (uint32)', 'function indicativeClearing() view returns (uint160,uint128)', 'function sampleCount(uint64) view returns (uint256)',
+  'function referenceNow() view returns (uint256,uint64,bool)', 'function cycleTradingDay(uint64) view returns (uint32)', 'function cycleReference18(uint64) view returns (uint256)',
+]);
+const ERC = parseAbi(['function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)']);
+const STAGE = ['IDLE', 'ARMED', 'OPEN', 'LOCKED', 'SETTLED', 'REFUNDED'];
+const Q96 = 2n ** 96n;
+const q = (functionName, args = []) => pc.readContract({ address: info.address, abi: A, functionName, args });
+const account = (name) => { const k = env[name]; if (!k) throw new Error(`${name} is not set`); return privateKeyToAccount(k.startsWith('0x') ? k : `0x${k}`); };
+const decimals = { quote: 6, base: 18 };
+/** A limit in USD per whole stock token, as quote raw per base raw scaled by 2^96. */
+const limitX96 = (usd) => (BigInt(Math.round(usd * 1e6)) * Q96 * 10n ** BigInt(decimals.quote)) / (10n ** BigInt(decimals.base) * 10n ** 6n);
+
+async function send(label, who, to, abi, functionName, args) {
+  const sim = await pc.simulateContract({ account: who, address: to, abi, functionName, args });
+  if (!broadcast) { console.log(`simulated ok: ${label}`); return null; }
+  const hash = await createWalletClient({ account: who, transport: http(rpc) }).writeContract(sim.request);
+  const r = await pc.waitForTransactionReceipt({ hash });
+  if (r.status !== 'success') throw new Error(`${label} reverted ${hash}`);
+  console.log(`${label}: ${hash} block ${r.blockNumber}`);
+  return hash;
+}
+
+async function placeOrder(keyName, side, amountText, usd) {
+  const who = account(keyName);
+  const buy = side === 'buy';
+  const token = buy ? deploy.auctions[stock].config.quoteToken : deploy.auctions[stock].config.baseToken;
+  const amount = parseUnits(String(amountText), buy ? decimals.quote : decimals.base);
+  console.log(`MOVES TOKENS: ${buy ? 'buy' : 'sell'} order of ${amountText} ${buy ? 'USDG' : stock} at a limit of ${usd} USD from ${who.address} into escrow${broadcast ? '' : ' (simulation only)'}`);
+  const allowance = await pc.readContract({ address: token, abi: ERC, functionName: 'allowance', args: [who.address, info.address] });
+  if (allowance < amount) await send('approve', who, token, ERC, 'approve', [info.address, amount]);
+  if (!broadcast && allowance < amount) { console.log('the order itself is simulated after the approval exists; run with --broadcast'); return; }
+  await send(`submitOrder ${side}`, who, info.address, A, 'submitOrder', [buy, amount, limitX96(usd)]);
+}
+
+if (command === 'status') {
+  const [cycle, stage, close, orders, ref] = await Promise.all([q('cycleId'), q('currentStage'), q('closeTime'), q('orderCount'), q('referenceNow')]);
+  const [px, matched] = await q('indicativeClearing');
+  console.log(JSON.stringify({
+    stock, auction: info.address, cycle: String(cycle), stage: STAGE[stage], closeTimeUtc: close ? new Date(Number(close) * 1000).toISOString() : null, orders,
+    reference: { price: formatUnits(ref[0], 18), publishedUtc: ref[1] ? new Date(Number(ref[1]) * 1000).toISOString() : null, freshEnoughToOpenAWindow: ref[2] },
+    indicativeClearing: { priceX96: String(px), matchedBase: String(matched) }, samples: cycle ? String(await q('sampleCount', [cycle])) : '0',
+  }, null, 2));
+} else if (command === 'arm' || command === 'sample' || command === 'settle' || command === 'refund') {
+  const who = account(arg('key', 'LP_TEST_PRIVATE_KEY'));
+  await send(command, who, info.address, A, { arm: 'armNext', sample: 'sample', settle: 'settle', refund: 'refund' }[command], []);
+} else if (command === 'order') {
+  await placeOrder(arg('key'), arg('side'), arg('amount'), Number(arg('limit-usd')));
+} else if (command === 'backup') {
+  const [refPrice, , fresh] = await q('referenceNow');
+  if (!fresh) throw new Error('the reference is stale, so no window can open and no order would be accepted');
+  const ref = Number(formatUnits(refPrice, 18));
+  const usdg = Number(arg('usdg', '1'));
+  const stockAmount = (usdg / ref).toFixed(6);
+  console.log(`reference ${ref} USD: a buy of ${usdg} USDG and a sell of ${stockAmount} ${stock}, from two different team wallets`);
+  await placeOrder(arg('buy-key'), 'buy', usdg, +(ref * 1.001).toFixed(4));
+  await placeOrder(arg('sell-key'), 'sell', stockAmount, +(ref * 0.999).toFixed(4));
+} else {
+  throw new Error(`unknown command ${command}`);
+}

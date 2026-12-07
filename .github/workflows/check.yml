@@ -28,6 +28,8 @@ jobs:
         with:
           version: stable
       - run: forge build --root contracts --skip test --skip script --threads 2
+      # The v5 contracts: the closing auction and its registry, Upstairs v1.1 and the Specialist registry with D3.
+      - run: forge test --root contracts --match-path "test/{BellClosingAuction,UpstairsSettlementV11,SpecialistRegistryV2}.t.sol"
       - run: pnpm run test:unit
       - run: pnpm run test:reference
       - run: pnpm run policy:check

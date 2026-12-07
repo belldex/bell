@@ -1,0 +1,97 @@
+{
+  "title": "BELL v5: Closing Bell and the full session",
+  "chain": {
+    "id": 4663,
+    "name": "Robinhood Chain",
+    "explorer": "https://robinhoodchain.blockscout.com"
+  },
+  "claims": [
+    {
+      "id": "V5-1",
+      "title": "Contracts can't be changed",
+      "passes": "Sourcify exact match for the CloseRegistry, the closing auctions and the new Specialist registry. No proxy, no owner."
+    },
+    {
+      "id": "V5-2",
+      "title": "The window follows the calendar",
+      "passes": "Orders accepted only between 15:50 and 16:00 ET. One reverted order placed at 15:49 and one at 16:01."
+    },
+    {
+      "id": "V5-3",
+      "title": "A real close cleared",
+      "passes": "A ClosePrint with source AUCTION, at least 2 orders from different wallets, recomputed by the script."
+    },
+    {
+      "id": "V5-4",
+      "title": "Empty books are flagged",
+      "passes": "A ClosePrint with source FALLBACK_TWAP on a day with no cross."
+    },
+    {
+      "id": "V5-5",
+      "title": "Halts are respected",
+      "passes": "A test halt at 16:00 gives source HALTED and every order refunded."
+    },
+    {
+      "id": "V5-6",
+      "title": "Out-of-band orders fail",
+      "passes": "A reverted order outside the 150 bps band."
+    },
+    {
+      "id": "V5-7",
+      "title": "Specialists answer for the close",
+      "passes": "D3 recorded for each cycle and scored in the epoch."
+    },
+    {
+      "id": "V5-8",
+      "title": "The close is used",
+      "passes": "Upstairs v1.1 reading the latest close as its reference while Chainlink is stale."
+    },
+    {
+      "id": "V5-9",
+      "title": "Exits stay open",
+      "passes": "A remove-liquidity tx during the closing window, with no hook call."
+    }
+  ],
+  "replay": {
+    "V5-1": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-2": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-3": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-4": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-5": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-6": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-7": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-8": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    },
+    "V5-9": {
+      "verdict": "PENDING",
+      "note": "Not deployed yet, so there is nothing to replay."
+    }
+  },
+  "closes": [],
+  "deployments": null,
+  "lastBlock": null,
+  "lastBuild": "2026-12-07T02:24:02.381Z"
+}
