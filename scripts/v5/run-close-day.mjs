@@ -63,11 +63,21 @@ const [buyerUsdg, sellerStock, sellerEth] = await Promise.all([
   pc.getBalance({ address: addr(DEPLOYER) }),
 ]);
 const problems = [];
-if (Number(formatUnits(buyerUsdg, 6)) < usdg) problems.push(`the buyer ${addr(BUYER)} holds ${formatUnits(buyerUsdg, 6)} USDG and needs ${usdg}`);
+const needFund = Number(formatUnits(buyerUsdg, 6)) < usdg;
+if (needFund && !flag('fund')) problems.push(`the buyer ${addr(BUYER)} holds ${formatUnits(buyerUsdg, 6)} USDG and needs ${usdg} (add --fund to send it from the deployer)`);
 if (Number(formatUnits(sellerStock, 18)) < stockNeeded) problems.push(`the seller ${addr(DEPLOYER)} holds ${formatUnits(sellerStock, 18)} NVDA and needs about ${stockNeeded.toFixed(6)}`);
 if (Number(sellerEth) / 1e18 < 0.0002) problems.push('the deployer holds under 0.0002 ETH for gas');
 console.log(`close ${new Date(T).toISOString()} = ${wib(T)} WIB · reference ${ref} USD · buyer ${addr(BUYER)} · seller ${addr(DEPLOYER)}`);
 if (problems.length) { console.error(`NOT READY:\n- ${problems.join('\n- ')}`); await quit(1); }
+if (needFund) {
+  const amount = String(usdg + 0.5);
+  console.log(`MOVES TOKENS: ${amount} USDG from the deployer to the buyer ${addr(BUYER)}${broadcast ? '' : ' (plan only, nothing sent)'}`);
+  if (broadcast) {
+    const r = spawnSync(process.execPath, ['scripts/v5/close-ops.mjs', 'transfer', '--stock', 'NVDA', '--token', 'usdg', '--amount', amount, '--to', addr(BUYER), '--key', DEPLOYER, '--broadcast'], { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 180_000 });
+    console.log(`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-3).join('\n'));
+    if (r.status !== 0) { console.error('the funding transfer failed: nothing else was sent'); await quit(1); }
+  }
+}
 
 const ops = (...a) => ['scripts/v5/close-ops.mjs', ...a];
 const withB = (a) => (broadcast ? [...a, '--broadcast'] : a);

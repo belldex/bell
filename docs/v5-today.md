@@ -43,7 +43,7 @@ node scripts/v5/run-close-day.mjs --plan
 3. Start the night and leave the terminal open and the computer awake until about 04:05 WIB. It arms both auctions when the market opens at 21:30 WIB, then does every step at its second:
 
 ```
-node scripts/v5/run-close-day.mjs --broadcast
+node scripts/v5/run-close-day.mjs --broadcast --fund
 ```
 
 It sends: arm, three probes that must revert, the buy and the sell from two wallets, a pool sample a minute on NVDA and ANT, the liquidity exit of position 7 through the PositionManager, settle, claim. At the end it rebuilds `evidence/v5/proof.json`. A step that fails is logged and the rest still run. Afterwards, commit `evidence/v5` and `apps/web/components/v5/v5-proof.json`.
