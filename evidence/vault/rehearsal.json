@@ -1,0 +1,59 @@
+{
+  "title": "Einstein Vault rehearsal on a fork of Robinhood Chain mainnet",
+  "note": "A fork rehearsal, not mainnet evidence. The verifier, PositionManager, pool and signatures are real; no transaction exists on mainnet.",
+  "forkBlock": 132383218,
+  "tokenId": 7,
+  "ranAt": "2026-12-07T16:12:59.899Z",
+  "results": [
+    {
+      "id": "verifier",
+      "ok": true,
+      "detail": "the adapter calls the live SHRINCS verifier 0x0491db4e64856e94E1aD3c33f49C351530B83107"
+    },
+    {
+      "id": "deploy",
+      "ok": true,
+      "detail": "vault at 0x2fb4bec86abeb9724c036c544313f58a535f1af4 on the fork, 3344571 gas"
+    },
+    {
+      "id": "EV2",
+      "ok": true,
+      "detail": "key registered, recovery differs from the owner, 95391 gas"
+    },
+    {
+      "id": "EV3",
+      "ok": true,
+      "detail": "position 7 (1.165918 USDG) is held by the vault, 120501 gas"
+    },
+    {
+      "id": "EV4",
+      "ok": true,
+      "detail": "the wallet alone cannot withdraw: InvalidPQSignature"
+    },
+    {
+      "id": "EV5",
+      "ok": true,
+      "detail": "both keys removed half the liquidity with leaf 1, 463374 gas"
+    },
+    {
+      "id": "EV9",
+      "ok": true,
+      "detail": "no call to the pool's hook 0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0 among 20 calls"
+    },
+    {
+      "id": "EV6",
+      "ok": true,
+      "detail": "leaf 2 is refused the second time: LeafSpent"
+    },
+    {
+      "id": "EV8",
+      "ok": true,
+      "detail": "the wallet alone cannot cancel the escape: InvalidPQSignature"
+    },
+    {
+      "id": "EV7",
+      "ok": true,
+      "detail": "escape refused before 72 hours (TooEarly), then the NFT went to the recovery address"
+    }
+  ]
+}

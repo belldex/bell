@@ -1,0 +1,17 @@
+{
+  "chainId": 4663,
+  "contract": "0x7e323b70ecc27085679c64123a09004971028b22",
+  "deployTx": "0x7cecc29a9e90d5b9ef7a8441eb3d225139db441ba8f5f96fde31dc4ac6ab7c52",
+  "block": 132383729,
+  "deployedAt": "2026-12-07T16:13:17.314Z",
+  "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+  "constructor": {
+    "positionManager": "0x84da249aafa359886c6a2ae1ebdc78a6059b662d",
+    "poolManager": "0x8b26fefa276860592d45114cb30b335dddd87b56",
+    "verifier": "0x0A02a186b905C9905DbA5Bba53882199821F794e",
+    "shrincsVerifier": "0x0491db4e64856e94E1aD3c33f49C351530B83107",
+    "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "depositCap": "5000000000"
+  },
+  "note": "No owner, no pause, no proxy. Not independently audited. The deposit cap is fixed."
+}

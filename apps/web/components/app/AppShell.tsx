@@ -24,6 +24,7 @@ const NAV_GROUPS = [
   { label: 'Liquidity', items: [
     { href: '/create', label: 'Create pool', detail: 'Preview pool settings', icon: Plus },
     { href: '/positions', label: 'Positions', detail: 'Manage wallet positions', icon: BriefcaseBusiness },
+    { href: '/vault', label: 'Vault', detail: 'Post-quantum positions', icon: ShieldCheck },
   ] },
   { label: 'Reference', items: [
     { href: '/protocol', label: 'Protocol', detail: 'Rules and contracts', icon: ShieldCheck },
@@ -37,13 +38,14 @@ const PAGE_NAMES: Record<string, string> = {
   '/swap': 'Swap',
   '/create': 'Create',
   '/positions': 'Positions',
+  '/vault': 'Vault',
   '/protocol': 'Protocol',
   '/privacy': 'Privacy',
   '/terms': 'Terms',
   '/cookies': 'Cookies',
 };
 
-const ROUTE_ORDER = ['/pools', '/auction', '/pool', '/swap', '/create', '/positions', '/protocol', '/privacy', '/terms', '/cookies'];
+const ROUTE_ORDER = ['/pools', '/auction', '/pool', '/swap', '/create', '/positions', '/vault', '/protocol', '/privacy', '/terms', '/cookies'];
 const routeRank = (value: string) => {
   const normalized = value.length > 1 && value.endsWith('/') ? value.slice(0, -1) : value;
   const index = ROUTE_ORDER.indexOf(normalized);

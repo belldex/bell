@@ -1,0 +1,108 @@
+{
+  "title": "BELL v5.2: Einstein Vault, post-quantum LP positions",
+  "chain": {
+    "id": 4663,
+    "name": "Robinhood Chain",
+    "explorer": "https://robinhoodchain.blockscout.com"
+  },
+  "claims": [
+    {
+      "id": "EV1",
+      "title": "The vault can't be changed",
+      "passes": "Sourcify exact match, no proxy, no owner, no pause."
+    },
+    {
+      "id": "EV2",
+      "title": "A key is registered",
+      "passes": "A KeyRegistered transaction, with a recovery address that differs from the owner."
+    },
+    {
+      "id": "EV3",
+      "title": "A position is vaulted",
+      "passes": "A Deposited transaction, and the NFT owner on the PositionManager became the vault."
+    },
+    {
+      "id": "EV4",
+      "title": "ECDSA alone can't move it",
+      "passes": "A reverted withdraw that carried only the wallet signature."
+    },
+    {
+      "id": "EV5",
+      "title": "Both keys move it",
+      "passes": "A withdraw or decrease with both signatures, spending one leaf."
+    },
+    {
+      "id": "EV6",
+      "title": "A spent leaf is refused",
+      "passes": "A reverted action that reused a leaf."
+    },
+    {
+      "id": "EV7",
+      "title": "Escape works, only to recovery",
+      "passes": "EscapeStarted, then EscapeFinalized at least 72 hours later, with the NFT at the recovery address."
+    },
+    {
+      "id": "EV8",
+      "title": "ECDSA alone can't block an escape",
+      "passes": "A reverted cancel that carried only the wallet signature."
+    },
+    {
+      "id": "EV9",
+      "title": "Exits never touch the hook",
+      "passes": "A vault decrease with no call to the pool's hook."
+    }
+  ],
+  "replay": {
+    "EV1": {
+      "verdict": "PARTIAL",
+      "note": "Sourcify reports a match, not exact: this build carries no metadata hash. No proxy slot, and the source has no owner and no pause."
+    },
+    "EV2": {
+      "verdict": "PENDING",
+      "note": "No key registered yet."
+    },
+    "EV3": {
+      "verdict": "PENDING",
+      "note": "No position deposited yet."
+    },
+    "EV4": {
+      "verdict": "PENDING",
+      "note": "No wallet-only withdraw attempt recorded yet."
+    },
+    "EV5": {
+      "verdict": "PENDING",
+      "note": "No action with both keys yet."
+    },
+    "EV6": {
+      "verdict": "PENDING",
+      "note": "No reused-leaf attempt recorded yet."
+    },
+    "EV7": {
+      "verdict": "PENDING",
+      "note": "No escape yet."
+    },
+    "EV8": {
+      "verdict": "PENDING",
+      "note": "No wallet-only cancel attempt recorded yet."
+    },
+    "EV9": {
+      "verdict": "PENDING",
+      "note": "No vault decrease recorded yet."
+    }
+  },
+  "deployment": {
+    "vault": "0x7e323b70ecc27085679c64123a09004971028b22",
+    "block": 132383729,
+    "deployTx": "0x7cecc29a9e90d5b9ef7a8441eb3d225139db441ba8f5f96fde31dc4ac6ab7c52",
+    "verifier": "0x0A02a186b905C9905DbA5Bba53882199821F794e",
+    "shrincsVerifier": "0x0491db4e64856e94E1aD3c33f49C351530B83107",
+    "depositCapUsdg": 5000
+  },
+  "rehearsal": {
+    "forkBlock": 132383218,
+    "passed": 10,
+    "of": 10
+  },
+  "lastBlock": 132386042,
+  "lastBuild": "2026-12-07T16:17:13.281Z"
+}

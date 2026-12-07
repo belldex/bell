@@ -148,6 +148,7 @@ export function FinalReveal({ appName }: { appName: string }) {
                 <li><Link href="/pools">Pool directory</Link></li>
                 <li><Link href="/revenue">Protocol revenue</Link></li>
                 <li><Link href="/v5">v5: Closing Bell</Link></li>
+                <li><Link href="/vault">v5.2: Einstein Vault</Link></li>
                 <li><Link href="/swap">Swap router</Link></li>
                 <li><Link href="/create">Create pool</Link></li>
                 <li><Link href="/positions">Manage positions</Link></li>
