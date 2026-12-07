@@ -7,6 +7,7 @@
  *
  * Options: --close-utc 2026-12-07T21:00:00Z (default: the next weekday 16:00 ET, valid while New York is on standard time, until 14 Mar 2027),
  *          --deployer-key RH_MAINNET_DEPLOYER_PRIVATE_KEY --buy-key SPECIALIST_2_PRIVATE_KEY --usdg 1 --burn-key LP_TEST_PRIVATE_KEY --burn-token 7 --no-burn
+ *          --specialist (once the deployer is bonded and assigned on Specialist registry V2: it adds its buy beside its sell, and records D3 after settle: V5-7)
  *
  * What it does, with T the close: arm NVDA and ANT until it works; T-11 min the 15:49 probe (an order that must revert: V5-2); T-9:55 the backup orders
  * from two wallets and the first pool samples; a sample a minute on both stocks; T-7 min the out-of-band probe (V5-6); T-4 min the liquidity exit
@@ -15,7 +16,7 @@
  *
  * The orders are team orders, and the buy and the sell come from two different wallets. Moving tokens is what --broadcast does: read the plan first.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createPublicClient, http, parseAbi, formatUnits, parseUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -39,6 +40,10 @@ const BURNER = arg('burn-key', 'LP_TEST_PRIVATE_KEY');
 const BURN_TOKEN = arg('burn-token', '7');
 const burn = !flag('no-burn');
 const usdg = Number(arg('usdg', '1'));
+const specialist = flag('specialist');
+const spFile = specialist ? readdirSync('evidence/v5').find((f) => /^specialist-v2-4663-.*\.json$/.test(f)) : null;
+if (specialist && !spFile) throw new Error('Specialist registry V2 is not deployed: no evidence/v5/specialist-v2-4663-*.json');
+const SP = spFile ? JSON.parse(readFileSync(`evidence/v5/${spFile}`, 'utf8')) : null;
 const quit = async (code) => { await new Promise((r) => setTimeout(r, 150)); process.exit(code); }; // lets the open connections close first, which avoids a Windows shutdown assertion
 const wib = (ms) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', hour12: false });
 const addr = (name) => { const k = env[name]; if (!k) throw new Error(`${name} is not set`); return privateKeyToAccount(k.startsWith('0x') ? k : `0x${k}`).address; };
@@ -90,6 +95,10 @@ const steps = [
   { at: T + 60_000, label: 'probe 16:01 ET (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'tooLate', '--key', DEPLOYER) },
   { at: T + 75_000, label: 'settle NVDA', cmd: ops('settle', '--stock', 'NVDA', '--key', DEPLOYER) },
   { at: T + 80_000, label: 'settle ANT', cmd: ops('settle', '--stock', 'ANT', '--key', DEPLOYER) },
+  ...(specialist ? [
+    { at: T - 560_000, label: 'the Specialist adds its buy (it already sells in the backup pair)', cmd: ops('order', '--stock', 'NVDA', '--side', 'buy', '--amount', '0.05', '--limit-usd', 'REF', '--key', DEPLOYER) },
+    { at: T + 100_000, label: 'record the close duty D3', cmd: ['scripts/v5/record-close.mjs', '--registry', SP.contract, '--key', DEPLOYER] },
+  ] : []),
   { at: T + 135_000, label: 'claim NVDA', cmd: ops('claim', '--stock', 'NVDA', '--key', DEPLOYER) },
   { at: T + 140_000, label: 'claim ANT', cmd: ops('claim', '--stock', 'ANT', '--key', DEPLOYER) },
 ].sort((a, b) => a.at - b.at);
@@ -134,7 +143,14 @@ for (const stock of ['NVDA', 'ANT']) {
     await sleepUntil(Date.now() + 60_000);
   }
 }
-for (const s of steps) { await sleepUntil(s.at); run(s.label, s.cmd, s.record); }
+for (const s of steps) {
+  await sleepUntil(s.at);
+  if (s.cmd.includes('REF')) { // a limit at the reference as it stands now
+    const now = await pc.readContract({ address: deploy.auctions.NVDA.address, abi: parseAbi(['function referenceNow() view returns (uint256,uint64,bool)']), functionName: 'referenceNow' }).catch(() => null);
+    s.cmd = s.cmd.map((x) => (x === 'REF' ? Number(formatUnits(now?.[0] ?? 0n, 18)).toFixed(4) : x));
+  }
+  run(s.label, s.cmd, s.record);
+}
 await sleepUntil(T + 200_000);
 console.log('\nrebuilding the proof');
 const v = spawnSync(process.execPath, ['scripts/v5/verify-v5.mjs', '--rpc', rpc, '--write'], { encoding: 'utf8', env: { ...process.env, ...env } });

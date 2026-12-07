@@ -147,6 +147,8 @@ export function V5Page() {
                 <tbody>
                   <tr><td>CloseRegistry</td><td><A path={`address/${proof.deployments.closeRegistry}`}>{proof.deployments.closeRegistry}</A></td><td>match</td></tr>
                   {Object.entries(proof.deployments.auctions as Record<string, string>).map(([stock, address]) => <tr key={stock}><td>BellClosingAuction {stock}</td><td><A path={`address/${address}`}>{address}</A></td><td>match</td></tr>)}
+                  {proof.deployments.specialistV2 && <tr><td>SpecialistRegistryV2 (test instance, one day epochs)</td><td><A path={`address/${proof.deployments.specialistV2}`}>{proof.deployments.specialistV2}</A></td><td>match</td></tr>}
+                  {proof.deployments.upstairsV11 && <tr><td>UpstairsSettlementV11</td><td><A path={`address/${proof.deployments.upstairsV11}`}>{proof.deployments.upstairsV11}</A></td><td>match</td></tr>}
                 </tbody>
               </table></div>
             )}
@@ -165,8 +167,8 @@ export function V5Page() {
             <div className="up-table"><table>
               <thead><tr><th>PART</th><th>CHANGE IN V5</th><th>STATE</th></tr></thead>
               <tbody>
-                <tr><td>Specialist</td><td className="v5-wrap">New duty D3: a buy and a sell in every closing cycle, within 150 bps of the clearing price. Pass line 4 of 5. A new registry version; the existing test registries stay as they are.</td><td>Built, 52 tests</td></tr>
-                <tr><td>Upstairs</td><td className="v5-wrap">Version 1.1 uses the latest AUCTION close as its reference outside REGULAR when Chainlink has no fresh answer, so ANT can trade after hours. Blocks still cannot fill while CLOSED. Version 1 stays live.</td><td>Built, 46 tests</td></tr>
+                <tr><td>Specialist</td><td className="v5-wrap">New duty D3: a buy and a sell in every closing cycle, within 150 bps of the clearing price. Pass line 4 of 5. A new registry version; the existing test registries stay as they are.</td><td>{proof.deployments?.specialistV2 ? "Deployed (test instance), 52 tests" : "Built, 52 tests"}</td></tr>
+                <tr><td>Upstairs</td><td className="v5-wrap">Version 1.1 uses the latest AUCTION close as its reference outside REGULAR when Chainlink has no fresh answer, so ANT can trade after hours. Blocks still cannot fill while CLOSED. Version 1 stays live.</td><td>{proof.deployments?.upstairsV11 ? "Deployed, 46 tests" : "Built, 46 tests"}</td></tr>
                 <tr><td>Opening Bell</td><td className="v5-wrap">Not linked to the close. The live opening auction has no price band at all and cannot be changed, so a linked open needs a new contract.</td><td>Not in v5</td></tr>
                 <tr><td>The floor</td><td className="v5-wrap">Not tightened. See the decisions.</td><td>Not in v5</td></tr>
                 <tr><td>Clock Relay</td><td className="v5-wrap">The close can ride in a later message version.</td><td>Later</td></tr>
@@ -218,7 +220,7 @@ export function V5Page() {
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Honest limits</h2></div>
             <div className="up-claims v5-limits">
-              <article className="up-claim" data-v="PENDING"><span className="up-claim__id">1</span><h3>{deployed ? "Deployed, with few closes so far" : "Not on mainnet yet"}</h3><p>{deployed ? "The registry and the two closing auctions are on mainnet. A claim passes only when the chain holds its evidence, and most still wait for a window to run." : "The contracts and their tests are built. Until the transactions are sent, no claim here can pass."}</p></article>
+              <article className="up-claim" data-v="PENDING"><span className="up-claim__id">1</span><h3>{deployed ? "Deployed, with few closes so far" : "Not on mainnet yet"}</h3><p>{deployed ? "The registry, the two closing auctions, Specialist registry V2 and Upstairs v1.1 are on mainnet. A claim passes only when the chain holds its evidence, and most still wait for a window to run." : "The contracts and their tests are built. Until the transactions are sent, no claim here can pass."}</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">2</span><h3>Team orders</h3><p>The first closes will clear on orders from team wallets. That shows the close works, not that anyone outside wants to trade it.</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">3</span><h3>The floor is not tightened</h3><p>Fees and caps stay as they are during the window, so the floor could be used to push the close. The band around the reference taken at window open limits how far.</p></article>
               <article className="up-claim" data-v="PENDING"><span className="up-claim__id">4</span><h3>ANT needs a fresh price</h3><p>No window opens for ANT unless a price report landed in the hour before. If it did not, orders are refused.</p></article>

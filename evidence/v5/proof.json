@@ -55,7 +55,7 @@
   "replay": {
     "V5-1": {
       "verdict": "PARTIAL",
-      "note": "Sourcify reports a match, exact on 0 of 3. The build carries no metadata hash, so exact needs a rebuild and a redeploy. No proxy slots set."
+      "note": "Sourcify reports a match, exact on 0 of 5. The build carries no metadata hash, so exact needs a rebuild and a redeploy. No proxy slots set."
     },
     "V5-2": {
       "verdict": "PENDING",
@@ -79,11 +79,11 @@
     },
     "V5-7": {
       "verdict": "PENDING",
-      "note": "Specialist registry V2 is not deployed yet."
+      "note": "The Specialist registry V2 is deployed but has recorded no closing cycle yet."
     },
     "V5-8": {
       "verdict": "PENDING",
-      "note": "Upstairs v1.1 is not deployed yet."
+      "note": "Upstairs v1.1 is deployed; no fill has used the close as its reference yet."
     },
     "V5-9": {
       "verdict": "PENDING",
@@ -97,9 +97,9 @@
       "NVDA": "0xeeD1b85802a020037c0F96140a27C545F3e0ed3e",
       "ANT": "0x28e46AA4aF42ceAee09ED48Ddf86819Fa7A22cc9"
     },
-    "specialistV2": null,
-    "upstairsV11": null
+    "specialistV2": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
+    "upstairsV11": "0x248e8efeb271627ea704e0468d17a6c9e9d53a23"
   },
-  "lastBlock": 131936111,
-  "lastBuild": "2026-12-07T03:10:14.610Z"
+  "lastBlock": 132346867,
+  "lastBuild": "2026-12-07T15:11:24.977Z"
 }
