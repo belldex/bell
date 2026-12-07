@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * Runs one whole Closing Bell day, from arming to the proof, at the right second for each step. Start it before the window and leave it running.
+ *
+ *   node scripts/v5/run-close-day.mjs --plan                      # check the balances and print the schedule, send nothing, wait for nothing
+ *   node scripts/v5/run-close-day.mjs --broadcast                 # run it for real: it waits, and sends the transactions as each time comes
+ *
+ * Options: --close-utc 2026-12-07T21:00:00Z (default: the next weekday 16:00 ET, valid while New York is on standard time, until 14 Mar 2027),
+ *          --deployer-key RH_MAINNET_DEPLOYER_PRIVATE_KEY --buy-key SPECIALIST_2_PRIVATE_KEY --usdg 1 --burn-key LP_TEST_PRIVATE_KEY --burn-token 7 --no-burn
+ *
+ * What it does, with T the close: arm NVDA and ANT until it works; T-11 min the 15:49 probe (an order that must revert: V5-2); T-9:55 the backup orders
+ * from two wallets and the first pool samples; a sample a minute on both stocks; T-7 min the out-of-band probe (V5-6); T-4 min the liquidity exit
+ * through the PositionManager (V5-9); T+1 min the 16:01 probe; T+75 s settle both; T+135 s claim, so every order gets its fill and refund; then it
+ * rebuilds the proof. A step that fails is logged and the rest still run. The terminal has to stay open and the computer awake until it ends.
+ *
+ * The orders are team orders, and the buy and the sell come from two different wallets. Moving tokens is what --broadcast does: read the plan first.
+ */
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createPublicClient, http, parseAbi, formatUnits, parseUnits } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const fail = (e) => { console.error(String(e?.shortMessage ?? e?.message ?? e).split(/\r?\n/)[0].slice(0, 300)); process.exit(1); };
+process.on('uncaughtException', fail);
+process.on('unhandledRejection', fail);
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
+const flag = (n) => process.argv.includes(`--${n}`);
+const broadcast = flag('broadcast');
+if (!broadcast && !flag('plan')) throw new Error('say --plan or --broadcast');
+const env = {};
+try { for (const l of readFileSync('.env', 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) env[m[1]] = m[2].trim().replace(/^['"]|['"]$/g, ''); } } catch { /* CI */ }
+for (const [k, v] of Object.entries(process.env)) if (v) env[k] = v;
+const deploy = JSON.parse(readFileSync('evidence/v5/deploy.json', 'utf8'));
+const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
+const pc = createPublicClient({ transport: http(rpc) });
+const DEPLOYER = arg('deployer-key', 'RH_MAINNET_DEPLOYER_PRIVATE_KEY');
+const BUYER = arg('buy-key', 'SPECIALIST_2_PRIVATE_KEY');
+const BURNER = arg('burn-key', 'LP_TEST_PRIVATE_KEY');
+const BURN_TOKEN = arg('burn-token', '7');
+const burn = !flag('no-burn');
+const usdg = Number(arg('usdg', '1'));
+const quit = async (code) => { await new Promise((r) => setTimeout(r, 150)); process.exit(code); }; // lets the open connections close first, which avoids a Windows shutdown assertion
+const wib = (ms) => new Date(ms).toLocaleString('en-GB', { timeZone: 'Asia/Jakarta', hour12: false });
+const addr = (name) => { const k = env[name]; if (!k) throw new Error(`${name} is not set`); return privateKeyToAccount(k.startsWith('0x') ? k : `0x${k}`).address; };
+
+// the close
+const nextClose = () => {
+  const d = new Date(); d.setUTCHours(21, 0, 0, 0);
+  while (d.getTime() < Date.now() + 15 * 60_000 || [0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  return d.getTime();
+};
+const T = arg('close-utc') ? new Date(arg('close-utc')).getTime() : nextClose();
+if (Number.isNaN(T)) throw new Error('--close-utc is not a date');
+
+// preflight: the wallets must hold what the orders need, or the night would fail quietly at 03:50
+const ERC = parseAbi(['function balanceOf(address) view returns (uint256)']);
+const NV = deploy.auctions.NVDA.config;
+const ref = Number(formatUnits((await pc.readContract({ address: deploy.auctions.NVDA.address, abi: parseAbi(['function referenceNow() view returns (uint256,uint64,bool)']), functionName: 'referenceNow' }))[0], 18));
+const stockNeeded = (usdg / ref) * 1.01;
+const [buyerUsdg, sellerStock, sellerEth] = await Promise.all([
+  pc.readContract({ address: NV.quoteToken, abi: ERC, functionName: 'balanceOf', args: [addr(BUYER)] }),
+  pc.readContract({ address: NV.baseToken, abi: ERC, functionName: 'balanceOf', args: [addr(DEPLOYER)] }),
+  pc.getBalance({ address: addr(DEPLOYER) }),
+]);
+const problems = [];
+if (Number(formatUnits(buyerUsdg, 6)) < usdg) problems.push(`the buyer ${addr(BUYER)} holds ${formatUnits(buyerUsdg, 6)} USDG and needs ${usdg}`);
+if (Number(formatUnits(sellerStock, 18)) < stockNeeded) problems.push(`the seller ${addr(DEPLOYER)} holds ${formatUnits(sellerStock, 18)} NVDA and needs about ${stockNeeded.toFixed(6)}`);
+if (Number(sellerEth) / 1e18 < 0.0002) problems.push('the deployer holds under 0.0002 ETH for gas');
+console.log(`close ${new Date(T).toISOString()} = ${wib(T)} WIB · reference ${ref} USD · buyer ${addr(BUYER)} · seller ${addr(DEPLOYER)}`);
+if (problems.length) { console.error(`NOT READY:\n- ${problems.join('\n- ')}`); await quit(1); }
+
+const ops = (...a) => ['scripts/v5/close-ops.mjs', ...a];
+const withB = (a) => (broadcast ? [...a, '--broadcast'] : a);
+const steps = [
+  { at: T - 11 * 60_000, label: 'probe 15:49 ET (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'tooEarly', '--key', DEPLOYER) },
+  { at: T - 595_000, label: 'backup orders: a buy and a sell from two wallets', cmd: ops('backup', '--stock', 'NVDA', '--buy-key', BUYER, '--sell-key', DEPLOYER, '--usdg', String(usdg)) },
+  ...[0, 1, 2, 3].flatMap((i) => ['NVDA', 'ANT'].map((s) => ({ at: T - 595_000 + i * 70_000 + (s === 'ANT' ? 2000 : 0), label: `sample ${s} #${i + 1}`, cmd: ops('sample', '--stock', s, '--key', DEPLOYER) }))),
+  { at: T - 7 * 60_000, label: 'probe out of band (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'outOfBand', '--key', DEPLOYER) },
+  ...(burn ? [{ at: T - 4 * 60_000, label: `take the liquidity out of position ${BURN_TOKEN} through the PositionManager`, cmd: ['scripts/ops/burn-position.mjs', '--token', BURN_TOKEN, '--key', BURNER], record: 'removeLiquidityTx' }] : []),
+  { at: T + 60_000, label: 'probe 16:01 ET (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'tooLate', '--key', DEPLOYER) },
+  { at: T + 75_000, label: 'settle NVDA', cmd: ops('settle', '--stock', 'NVDA', '--key', DEPLOYER) },
+  { at: T + 80_000, label: 'settle ANT', cmd: ops('settle', '--stock', 'ANT', '--key', DEPLOYER) },
+  { at: T + 135_000, label: 'claim NVDA', cmd: ops('claim', '--stock', 'NVDA', '--key', DEPLOYER) },
+  { at: T + 140_000, label: 'claim ANT', cmd: ops('claim', '--stock', 'ANT', '--key', DEPLOYER) },
+].sort((a, b) => a.at - b.at);
+
+if (!broadcast) {
+  console.log('\nPLAN (nothing is sent):');
+  console.log(`  ${wib(T - 6.5 * 3600_000 + 30_000)} WIB  arm NVDA and ANT (retried every minute until it works)`);
+  for (const s of steps) console.log(`  ${wib(s.at)} WIB  ${s.label}`);
+  console.log(`  ${wib(T + 200_000)} WIB  rebuild the proof (scripts/v5/verify-v5.mjs)`);
+  await quit(0);
+}
+
+const sleepUntil = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms - Date.now())));
+const failures = [];
+const run = (label, cmd, record) => {
+  console.log(`\n[${wib(Date.now())} WIB] ${label}`);
+  const args = cmd[0].includes('close-ops') && !['claim'].includes(cmd[1]) ? withB(cmd) : cmd[0].includes('burn-position') ? [...cmd, '--broadcast'] : withB(cmd);
+  const r = spawnSync(process.execPath, args, { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 180_000 });
+  const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
+  console.log(out.split('\n').slice(-6).join('\n'));
+  if (r.status !== 0) failures.push(label);
+  if (record && r.status === 0) {
+    const tx = out.match(/0x[0-9a-fA-F]{64}/g)?.at(-1);
+    if (tx) {
+      const file = 'evidence/v5/inputs.json'; const inputs = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+      inputs[record] = tx; mkdirSync('evidence/v5', { recursive: true }); writeFileSync(file, `${JSON.stringify(inputs, null, 2)}\n`);
+      console.log(`recorded ${record} = ${tx}`);
+    }
+  }
+};
+
+// armNext only works while the REGULAR session runs (it opens 6.5 hours before the close), and every attempt costs gas: so wait for the open first
+await sleepUntil(T - 6.5 * 3600_000 + 30_000);
+// arm both, until each is armed for this close
+for (const stock of ['NVDA', 'ANT']) {
+  for (;;) {
+    const s = spawnSync(process.execPath, ops('status', '--stock', stock), { encoding: 'utf8', env: { ...process.env, ...env } });
+    let st; try { st = JSON.parse(s.stdout); } catch { st = null; }
+    if (st && Date.parse(st.closeTimeUtc) === T && st.stage !== 'IDLE') { console.log(`${stock} is armed for ${st.closeTimeUtc}`); break; }
+    if (Date.now() > T - 11 * 60_000) { failures.push(`arm ${stock}`); console.log(`${stock} could not be armed in time`); break; }
+    run(`arm ${stock}`, ops('arm', '--stock', stock, '--key', DEPLOYER));
+    await sleepUntil(Date.now() + 60_000);
+  }
+}
+for (const s of steps) { await sleepUntil(s.at); run(s.label, s.cmd, s.record); }
+await sleepUntil(T + 200_000);
+console.log('\nrebuilding the proof');
+const v = spawnSync(process.execPath, ['scripts/v5/verify-v5.mjs', '--rpc', rpc, '--write'], { encoding: 'utf8', env: { ...process.env, ...env } });
+console.log(`${v.stdout ?? ''}${v.stderr ?? ''}`.trim().split('\n').slice(-14).join('\n'));
+console.log(failures.length ? `\nDONE with ${failures.length} failed steps: ${failures.join('; ')}` : '\nDONE, every step ran. Commit evidence/v5 and apps/web/components/v5/v5-proof.json.');
+await quit(failures.length ? 1 : 0);
