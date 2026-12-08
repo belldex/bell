@@ -17,7 +17,7 @@
  *
  * The orders are team orders, and the buy and the sell come from two different wallets. Moving tokens is what --broadcast does: read the plan first.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -97,16 +97,16 @@ const ops = (...a) => ['scripts/v5/close-ops.mjs', ...a];
 const withB = (a) => (broadcast ? [...a, '--broadcast'] : a);
 const steps = [
   { at: T - 11 * 60_000, label: 'probe 15:49 ET (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'tooEarly', '--key', DEPLOYER) },
-  { at: T - 595_000, label: 'backup orders: a buy and a sell from two wallets', cmd: ops('backup', '--stock', 'NVDA', '--buy-key', BUYER, '--sell-key', DEPLOYER, '--usdg', String(usdg)) },
+  { at: T - 595_000, until: T - 45_000, label: 'backup orders: a buy and a sell from two wallets', cmd: ops('backup', '--stock', 'NVDA', '--buy-key', BUYER, '--sell-key', DEPLOYER, '--usdg', String(usdg)) },
   ...[0, 1, 2, 3].flatMap((i) => ['NVDA', 'ANT'].map((s) => ({ at: T - 595_000 + i * 70_000 + (s === 'ANT' ? 2000 : 0), label: `sample ${s} #${i + 1}`, cmd: ops('sample', '--stock', s, '--key', DEPLOYER) }))),
   { at: T - 7 * 60_000, label: 'probe out of band (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'outOfBand', '--key', DEPLOYER) },
   ...(burn ? [{ at: T - 4 * 60_000, label: `take the liquidity out of position ${BURN_TOKEN} through the PositionManager`, cmd: ['scripts/ops/burn-position.mjs', '--token', BURN_TOKEN, '--key', BURNER], record: 'removeLiquidityTx' }] : []),
   ...(vaultExit ? [{ at: T - 4 * 60_000, label: `remove half of position ${BURN_TOKEN} through the Einstein Vault`, cmd: ['scripts/vault/vault-ops.mjs', 'decrease', '--token', BURN_TOKEN, '--percent', '50', '--key', BURNER, '--to', addr(DEPLOYER), '--file', path.join(vaultDir, 'team-key.json')], record: 'removeLiquidityTx' }] : []),
   { at: T + 60_000, label: 'probe 16:01 ET (must revert)', cmd: ops('probe', '--stock', 'NVDA', '--kind', 'tooLate', '--key', DEPLOYER) },
-  { at: T + 75_000, label: 'settle NVDA', cmd: ops('settle', '--stock', 'NVDA', '--key', DEPLOYER) },
-  { at: T + 80_000, label: 'settle ANT', cmd: ops('settle', '--stock', 'ANT', '--key', DEPLOYER) },
+  { at: T + 75_000, until: T + 800_000, label: 'settle NVDA', cmd: ops('settle', '--stock', 'NVDA', '--key', DEPLOYER) },
+  { at: T + 80_000, until: T + 800_000, label: 'settle ANT', cmd: ops('settle', '--stock', 'ANT', '--key', DEPLOYER) },
   ...(specialist ? [
-    { at: T - 560_000, label: 'the Specialist adds its buy (it already sells in the backup pair)', cmd: ops('order', '--stock', 'NVDA', '--side', 'buy', '--amount', '0.05', '--limit-usd', 'REF', '--key', DEPLOYER) },
+    { at: T - 560_000, until: T - 45_000, label: 'the Specialist adds its buy (it already sells in the backup pair)', cmd: ops('order', '--stock', 'NVDA', '--side', 'buy', '--amount', '0.05', '--limit-usd', 'REF', '--key', DEPLOYER) },
     { at: T + 100_000, label: 'record the close duty D3', cmd: ['scripts/v5/record-close.mjs', '--registry', SP.contract, '--key', DEPLOYER] },
   ] : []),
   { at: T + 135_000, label: 'claim NVDA', cmd: ops('claim', '--stock', 'NVDA', '--key', DEPLOYER) },
@@ -121,6 +121,14 @@ if (!broadcast) {
   await quit(0);
 }
 
+// everything printed from here on is kept in a file too, without the RPC address
+mkdirSync('evidence/v5/logs', { recursive: true });
+const logFile = `evidence/v5/logs/close-${new Date(T).toISOString().slice(0, 10)}.log`;
+for (const name of ['log', 'error']) {
+  const print = console[name].bind(console);
+  console[name] = (...a) => { const line = a.join(' ').replace(/https?:\/\/(rpc|robinhood[.-])\S+/g, '<rpc>'); print(line); appendFileSync(logFile, `${line}\n`); };
+}
+
 const sleepUntil = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms - Date.now())));
 const failures = [];
 const run = (label, cmd, record) => {
@@ -129,7 +137,6 @@ const run = (label, cmd, record) => {
   const r = spawnSync(process.execPath, args, { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 180_000 });
   const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
   console.log(out.split('\n').slice(-6).join('\n'));
-  if (r.status !== 0) failures.push(label);
   if (record && r.status === 0) {
     const tx = out.match(/0x[0-9a-fA-F]{64}/g)?.at(-1);
     if (tx) {
@@ -138,10 +145,24 @@ const run = (label, cmd, record) => {
       console.log(`recorded ${record} = ${tx}`);
     }
   }
+  return r.status === 0;
+};
+
+/** A step that matters is tried again until it works or its time is over. Orders are not placed twice: close-ops checks what is already in the book. */
+const attempt = async (s) => {
+  for (let i = 1; ; i += 1) {
+    if (run(s.label, s.cmd, s.record)) return;
+    if (!s.until || i >= 5 || Date.now() > s.until) break;
+    console.log('that failed; trying again');
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  failures.push(s.label);
 };
 
 // armNext only works while the REGULAR session runs (it opens 6.5 hours before the close), and every attempt costs gas: so wait for the open first
 await sleepUntil(T - 6.5 * 3600_000 + 30_000);
+// the auctions read the onchain calendar, and nothing else keeps it filled while the keeper has no gas
+run('make sure the calendar has today\'s session', ['scripts/v5/activate-calendar.mjs']);
 // arm both, until each is armed for this close
 for (const stock of ['NVDA', 'ANT']) {
   for (;;) {
@@ -159,7 +180,7 @@ for (const s of steps) {
     const now = await pc.readContract({ address: deploy.auctions.NVDA.address, abi: parseAbi(['function referenceNow() view returns (uint256,uint64,bool)']), functionName: 'referenceNow' }).catch(() => null);
     s.cmd = s.cmd.map((x) => (x === 'REF' ? Number(formatUnits(now?.[0] ?? 0n, 18)).toFixed(4) : x));
   }
-  run(s.label, s.cmd, s.record);
+  await attempt(s);
 }
 await sleepUntil(T + 200_000);
 console.log('\nrebuilding the proof');

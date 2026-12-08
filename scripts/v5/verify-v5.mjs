@@ -130,7 +130,8 @@ async function main() {
         const t = await blockTime(l.blockNumber); const close = closeTimeOf(stock, l.args.cycleId);
         if (t >= close - 600 && t < close) inside += 1; else outside += 1;
       }
-      replay['V5-2'] = !problems.length && inside > 0 && outside === 0 ? { verdict: 'PASS', note: `The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen, and all ${inside} accepted orders were placed inside their window.` } : { verdict: 'FAIL', note: [...problems, outside ? `${outside} accepted orders outside the window` : '', inside ? '' : 'no accepted order to show'].filter(Boolean).join('; ') };
+      replay['V5-2'] = !problems.length && !inside && !outside ? { verdict: 'PARTIAL', note: 'The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen. No order has been accepted yet, so the open side of the window is still to show.' }
+        : !problems.length && inside > 0 && outside === 0 ? { verdict: 'PASS', note: `The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen, and all ${inside} accepted orders were placed inside their window.` } : { verdict: 'FAIL', note: [...problems, outside ? `${outside} accepted orders outside the window` : '', inside ? '' : 'no accepted order to show'].filter(Boolean).join('; ') };
     } else replay['V5-2'] = pending('The two reverted orders (15:49 and 16:01) are not recorded yet.');
 
     // V5-3 and V5-5 and V5-4

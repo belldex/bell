@@ -52,19 +52,31 @@ const decimals = { quote: 6, base: 18 };
 /** A limit in USD per whole stock token, as quote raw per base raw scaled by 2^96. */
 const limitX96 = (usd) => (BigInt(Math.round(usd * 1e6)) * Q96 * 10n ** BigInt(decimals.quote)) / (10n ** BigInt(decimals.base) * 10n ** 6n);
 
-/** Send with the second RPC behind the first. The nonce is read once, so trying again can never send the same action twice. */
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Send with the second RPC behind the first. The nonce is kept between attempts, so a retry cannot send the same action twice; it is read again only
+ *  when the node says it is wrong, which is what a node lagging behind the last transaction looks like. */
 async function submit(client, wallet, address, params) {
-  const nonce = await client.getTransactionCount({ address, blockTag: 'pending' });
+  let nonce = await client.getTransactionCount({ address, blockTag: 'pending' });
   let last;
   for (let attempt = 0; attempt < 4; attempt += 1) {
     try { return await wallet.writeContract({ ...params, nonce }); }
-    catch (e) { last = e; await new Promise((r) => setTimeout(r, 2500)); }
+    catch (e) {
+      last = e;
+      await pause(2500);
+      if (/nonce/i.test(String(e?.details ?? e?.shortMessage ?? e?.message ?? ''))) nonce = await client.getTransactionCount({ address, blockTag: 'pending' });
+    }
   }
   throw last;
 }
 
 async function send(label, who, to, abi, functionName, args) {
-  const sim = await pc.simulateContract({ account: who, address: to, abi, functionName, args });
+  // a node can lag behind the transaction just mined (an approval, say): simulate again before giving up
+  let sim;
+  for (let attempt = 1; !sim; attempt += 1) {
+    try { sim = await pc.simulateContract({ account: who, address: to, abi, functionName, args }); }
+    catch (e) { if (!broadcast || attempt >= 5) throw e; await pause(2500); }
+  }
   if (!broadcast) { console.log(`simulated ok: ${label}`); return null; }
   const hash = await submit(pc, createWalletClient({ account: who, transport }), who.address, sim.request);
   const r = await pc.waitForTransactionReceipt({ hash });
@@ -79,8 +91,18 @@ async function placeOrder(keyName, side, amountText, usd) {
   const token = buy ? deploy.auctions[stock].config.quoteToken : deploy.auctions[stock].config.baseToken;
   const amount = parseUnits(String(amountText), buy ? decimals.quote : decimals.base);
   console.log(`MOVES TOKENS: ${buy ? 'buy' : 'sell'} order of ${amountText} ${buy ? 'USDG' : stock} at a limit of ${usd} USD from ${who.address} into escrow${broadcast ? '' : ' (simulation only)'}`);
-  const allowance = await pc.readContract({ address: token, abi: ERC, functionName: 'allowance', args: [who.address, info.address] });
-  if (allowance < amount) await send('approve', who, token, ERC, 'approve', [info.address, amount]);
+  // running this again never places a second order of the same side from the same wallet
+  const cycle = await q('cycleId');
+  for (let i = 0; i < await q('cycleOrderCount', [cycle]); i += 1) {
+    const o = await q('order', [await q('cycleOrderId', [cycle, i])]);
+    if (o[0] === who.address && o[4] === buy && !o[5]) return console.log(`already placed: a ${side} order from ${who.address} is in cycle ${cycle}`);
+  }
+  const allowanceNow = () => pc.readContract({ address: token, abi: ERC, functionName: 'allowance', args: [who.address, info.address] });
+  const allowance = await allowanceNow();
+  if (allowance < amount) {
+    await send('approve', who, token, ERC, 'approve', [info.address, amount]);
+    for (let i = 0; broadcast && i < 15 && (await allowanceNow()) < amount; i += 1) await pause(1000);
+  }
   if (!broadcast && allowance < amount) { console.log('the order itself is simulated after the approval exists; run with --broadcast'); return; }
   await send(`submitOrder ${side}`, who, info.address, A, 'submitOrder', [buy, amount, limitX96(usd)]);
 }
@@ -95,6 +117,15 @@ if (command === 'status') {
   }, null, 2));
 } else if (command === 'arm' || command === 'sample' || command === 'settle' || command === 'refund') {
   const who = account(arg('key', 'LP_TEST_PRIVATE_KEY'));
+  if (command === 'sample' && broadcast) { // the contract takes one sample a minute: a late earlier step must not turn this one into a failure
+    const cycle = await q('cycleId');
+    const taken = await q('sampleCount', [cycle]);
+    if (taken > 0n) {
+      const [at] = await pc.readContract({ address: info.address, abi: parseAbi(['function sampleAt(uint64,uint256) view returns (uint64,uint160)']), functionName: 'sampleAt', args: [cycle, taken - 1n] });
+      const wait = Math.min(70, Number(at) + 62 - Number((await pc.getBlock()).timestamp)); // the chain's clock, not this computer's
+      if (wait > 0) await pause(wait * 1000);
+    }
+  }
   await send(command, who, info.address, A, { arm: 'armNext', sample: 'sample', settle: 'settle', refund: 'refund' }[command], []);
 } else if (command === 'order') {
   await placeOrder(arg('key'), arg('side'), arg('amount'), Number(arg('limit-usd')));

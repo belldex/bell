@@ -58,24 +58,24 @@
       "note": "Sourcify reports a match, exact on 0 of 5. The build carries no metadata hash, so exact needs a rebuild and a redeploy. No proxy slots set."
     },
     "V5-2": {
-      "verdict": "PENDING",
-      "note": "The two reverted orders (15:49 and 16:01) are not recorded yet."
+      "verdict": "PARTIAL",
+      "note": "The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen. No order has been accepted yet, so the open side of the window is still to show."
     },
     "V5-3": {
       "verdict": "PENDING",
       "note": "No AUCTION close with at least two orders from different wallets yet."
     },
     "V5-4": {
-      "verdict": "PENDING",
-      "note": "No empty or non-crossing day recorded yet."
+      "verdict": "PASS",
+      "note": "ANT 20261207 recorded FALLBACK_TWAP at 87.273588233976500823, with no auction close that day."
     },
     "V5-5": {
       "verdict": "PENDING",
       "note": "No halted close recorded yet."
     },
     "V5-6": {
-      "verdict": "PENDING",
-      "note": "No out-of-band reverted order recorded yet."
+      "verdict": "PASS",
+      "note": "An order outside the 150 bps band reverted with OutOfBand."
     },
     "V5-7": {
       "verdict": "PENDING",
@@ -90,7 +90,32 @@
       "note": "No remove-liquidity transaction inside a closing window recorded yet."
     }
   },
-  "closes": [],
+  "closes": [
+    {
+      "stock": "NVDA",
+      "tradingDay": 20261207,
+      "source": "NO_CLOSE",
+      "price": "0",
+      "matchedVolume": "0",
+      "referencePrice": "0",
+      "orders": 0,
+      "owners": 0,
+      "block": 132550268,
+      "tx": "0x8773331c9a2368ee19104a55816e08c992691548f1044f42ca41a74d1970a752"
+    },
+    {
+      "stock": "ANT",
+      "tradingDay": 20261207,
+      "source": "FALLBACK_TWAP",
+      "price": "87.273588233976500823",
+      "matchedVolume": "0",
+      "referencePrice": "0",
+      "orders": 0,
+      "owners": 0,
+      "block": 132550323,
+      "tx": "0x6a14e4eefcec669ce6b8e29df65319b4dbfb2137e312f6f77cede9d2c35ec6b9"
+    }
+  ],
   "deployments": {
     "closeRegistry": "0x60550cab912ec7132cedab638d258f349f4aea58",
     "auctions": {
@@ -100,6 +125,6 @@
     "specialistV2": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
     "upstairsV11": "0x248e8efeb271627ea704e0468d17a6c9e9d53a23"
   },
-  "lastBlock": 132346867,
-  "lastBuild": "2026-12-07T15:11:24.977Z"
+  "lastBlock": 132693546,
+  "lastBuild": "2026-12-08T01:14:14.404Z"
 }
