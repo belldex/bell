@@ -55,7 +55,7 @@ test('the mainnet contract list is exactly the deployment manifest', () => {
 test('the leaf field states the real signing budget', async () => {
   assert.match(data, /LEAF_BUDGET = 4096/);
   for (const asset of ['AAPL', 'NVDA', 'TSLA']) {
-    const state = JSON.parse(await read(`../../../evidence/deploy/pq-hooks-mainnet-calendar-state-${asset}.json`));
+    const state = JSON.parse(await read(`../../../evidence/deploy/pq-hooks-mainnet-calendar-state-${asset}${asset === 'NVDA' ? '-2026' : ''}.json`));
     assert.ok(data.includes(state.governanceQueuedTxHash), `${asset} leaf transaction`);
   }
   assert.match(data, /NEXT_LEAF = SPENT_LEAVES\.length \+ 1/);

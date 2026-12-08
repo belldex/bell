@@ -66,7 +66,7 @@ test('the PQ keeper Worker points at the deployed PQ stack and not at the produc
   assert.notEqual(cfg.name, prod.name);
   const roots = JSON.parse(cfg.vars.BELL_CALENDAR_ROOTS);
   for (const a of ['AAPL', 'NVDA', 'TSLA']) {
-    const state = JSON.parse(await read(`../../../evidence/deploy/pq-hooks-mainnet-calendar-state-${a}.json`));
+    const state = JSON.parse(await read(`../../../evidence/deploy/pq-hooks-mainnet-calendar-state-${a}${a === 'NVDA' ? '-2026' : ''}.json`));
     assert.equal(roots[a].root, state.root);
   }
 });
