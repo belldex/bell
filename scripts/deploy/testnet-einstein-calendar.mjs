@@ -81,6 +81,9 @@ const testnetAdapters = IS_MAINNET ? null : JSON.parse(readFileSync('evidence/de
 const assetQueue = IS_MAINNET ? { chainId: 4663, stocks: {} } : { chainId: 46630, stocks: { NVDA: { symbol: 'NVDA', token: testnetAdapters.assets.NVDA.stockToken, descriptorId: deploymentManifest.assetDescriptors.NVDA.descriptorId, isStock: true, capabilityMask: 30 } } };
 const ANT_STATE = process.env.ANT_STATE || (IS_MAINNET ? 'evidence/deploy/mainnet-4663-ant.json' : 'evidence/deploy/testnet-46630-ant.json'); // ANT_STATE=evidence/deploy/testnet-46630-ant-delegated.json selects the delegated-source rehearsal
 if (existsSync(ANT_STATE)) { const ant = JSON.parse(readFileSync(ANT_STATE, 'utf8')); if (ant.admittedDescriptorId) assetQueue.stocks.ANT = { symbol: 'ANT', token: ant.token, descriptorId: ant.admittedDescriptorId, isStock: true, capabilityMask: 30 }; }
+// NVDA is admitted on the mainnet stack too; without it the yearly renewal stops with "no admitted stock asset". Added after ANT, so a run with no
+// --asset still picks ANT first.
+if (IS_MAINNET) assetQueue.stocks.NVDA = { symbol: 'NVDA', token: deploymentManifest.assetDescriptors.NVDA.token, descriptorId: deploymentManifest.assetDescriptors.NVDA.descriptorId, isStock: true, capabilityMask: 30 };
 // Multi-asset: resolve the target asset via --asset=<descriptorId|SYMBOL> falling back to the
 // first stock in the queue evidence. Each asset owns its own calendar root/state file.
 const ASSET_ARG = process.argv.find((a) => a.startsWith('--asset='))?.slice('--asset='.length) ?? null;
