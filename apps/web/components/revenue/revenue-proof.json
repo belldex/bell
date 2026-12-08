@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 132228338,
-  "endTime": "2026-12-07T11:49:20Z",
+  "endBlock": 133100126,
+  "endTime": "2026-12-08T13:27:28Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -89,10 +89,10 @@
       "usdg": "0.000518"
     },
     "revenueUsdg": "392.000518",
-    "unclassifiedCount": 8,
+    "unclassifiedCount": 9,
     "sentOutOfServiceAddressUsdg": "351.000000",
     "specialistRewardPoolUsdg": "0.050000",
-    "bellBurned": "11292922.310758309506902737"
+    "bellBurned": "12292922.310758309506902737"
   },
   "counted": [
     {
@@ -267,6 +267,15 @@
       "time": "2026-12-01T09:41:47Z",
       "raw": "5934252",
       "usdg": "5.934252"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x8b26fefa276860592d45114cb30b335dddd87b56",
+      "tx": "0x4a199a75ea4310f5ac4afd8d8797682abd604ec171804611b4d08fe8833b6e52",
+      "block": 132399256,
+      "time": "2026-12-07T16:39:29Z",
+      "raw": "155915",
+      "usdg": "0.155915"
     }
   ],
   "pools": [
@@ -496,14 +505,24 @@
       "time": "2026-12-06T18:41:43Z",
       "raw": "1000000000000000000000000",
       "bell": "1000000.000000000000000000"
+    },
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0x7bb0e78df39343d8651183f546e5d1fc61356f6687c40911548449822a49709b",
+      "block": 132293930,
+      "time": "2026-12-07T13:41:24Z",
+      "raw": "1000000000000000000000000",
+      "bell": "1000000.000000000000000000"
     }
   ],
   "summary": [
-    "Snapshot: block 132228338, 2026-12-07 11:49:20 UTC",
+    "Snapshot: block 133100126, 2026-12-08 13:27:28 UTC",
     "Pools created: 8 × 49 USDG = 392.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
     "Total protocol revenue: 392.00 USDG",
-    "Unclassified transfers: 8, not counted",
+    "Unclassified transfers: 9, not counted",
     "Page: https://www.bellstocks.tech/revenue"
   ]
 }
