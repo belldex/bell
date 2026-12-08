@@ -11,6 +11,7 @@ const EXPLORER = proof.chain.explorer;
 const SECTIONS = [
   { id: "top", label: "v5", desc: "Closing Bell and the full session." },
   { id: "day", label: "The day", desc: "One trading day, open to close." },
+  { id: "session", label: "A session", desc: "NVDA, link by link." },
   { id: "spec", label: "Closing Bell", desc: "The auction and its rules." },
   { id: "close", label: "The close", desc: "What gets written onchain." },
   { id: "wiring", label: "The parts", desc: "What reads or writes the close." },
@@ -65,6 +66,38 @@ function TradingDay() {
   );
 }
 
+type Step = { date?: string; tx?: string } | null;
+
+/** One NVDA session as the brief asks for it. The parts happened on different days, and each row says which. */
+function SessionTimeline() {
+  const s = (proof as { session?: null | { opening: Step & { price: string }; floorFeesBps: Record<string, number>; upstairs: Step & { price: string; shares: string }; specialist: Step; close: Step & { price: string; source: string } } }).session;
+  if (!s) return null;
+  const usd = (v: string) => `${Number(v).toFixed(2)} USDG`;
+  const on = (d?: string) => (d ? (/^d{8}$/.test(d) ? day(Number(d)) : d.slice(0, 10)) : "not yet");
+  const rows = [
+    { name: "Opening Bell", what: s.opening ? `Cleared at ${usd(s.opening.price)}` : "No cleared open yet", step: s.opening },
+    { name: "The floor", what: Object.entries(s.floorFeesBps).map(([k, v]) => `${k} ${v} bps`).join(" · "), step: null },
+    { name: "Upstairs", what: s.upstairs ? `Block of ${Number(s.upstairs.shares)} NVDA at ${usd(s.upstairs.price)}` : "No print yet", step: s.upstairs },
+    { name: "Specialist", what: s.specialist ? "Assigned on registry V2, scored on the close" : "Not assigned yet", step: s.specialist },
+    { name: "Closing Bell", what: !s.close ? "No close yet" : s.close.source === "NO_CLOSE" ? "No close: the book was empty, and that is what was recorded" : `${s.close.source} at ${usd(s.close.price)}`, step: s.close },
+  ];
+  return (
+    <section className="up-sec" id="session">
+      <div className="up-wrap">
+        <div className="up-sec__head"><h2>A session, link by link: NVDA</h2></div>
+        <p className="up-sec__lede">Each part with its latest transaction on mainnet. They did not all happen on one day yet, so every row carries its own date.</p>
+        <div className="up-table"><table>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.name}><td>{r.name}</td><td className="v5-wrap">{r.what}</td><td>{r.step === null && r.name === "The floor" ? "policy" : on(r.step?.date)}</td><td>{r.step?.tx ? <A path={`tx/${r.step.tx}`}>transaction</A> : ""}</td></tr>
+              ))}
+            </tbody>
+        </table></div>
+      </div>
+    </section>
+  );
+}
+
 export function V5Page() {
   return (
     <div className="lp lp--bell up v5" id="top" data-phase="dark">
@@ -111,6 +144,8 @@ export function V5Page() {
             <figure className="up-chart" style={{ margin: 0 }}><TradingDay /><figcaption>ONE WEEKDAY, EASTERN TIME. THE FLOOR STAYS OPEN DURING THE CLOSING WINDOW, AS ON NASDAQ.</figcaption></figure>
           </div>
         </section>
+
+        <SessionTimeline />
 
         <section className="up-sec" id="spec">
           <div className="up-wrap">

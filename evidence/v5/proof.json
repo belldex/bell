@@ -116,6 +116,39 @@
       "tx": "0x6a14e4eefcec669ce6b8e29df65319b4dbfb2137e312f6f77cede9d2c35ec6b9"
     }
   ],
+  "session": {
+    "stock": "NVDA",
+    "opening": {
+      "date": "2026-11-27T01:13:41.000Z",
+      "price": "154.707500000000005752",
+      "matched": "0.00012",
+      "tx": "0x4c2ea13527b64dd7d7f1e12fd6ce9c9aad47e1f1b40a70469e2fa97f9cb49f90"
+    },
+    "floorFeesBps": {
+      "REGULAR": 5,
+      "PRE and POST": 30,
+      "OVERNIGHT": 50,
+      "CLOSED": 100
+    },
+    "upstairs": {
+      "date": "2026-11-27T01:20:30.000Z",
+      "price": "152.136686",
+      "shares": "0.0068",
+      "tx": "0x9df93040c44d468178776497633f7cf08fb5afba7a24b30c347446078708db79"
+    },
+    "specialist": {
+      "date": "2026-12-07T15:31:57.000Z",
+      "registry": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
+      "tx": "0x3d249db5ad3faa826935f2c927399031fb57a7e97d1736eea7e09512220d9f73",
+      "verdict": "PENDING"
+    },
+    "close": {
+      "date": "20261207",
+      "source": "NO_CLOSE",
+      "price": "0",
+      "tx": "0x8773331c9a2368ee19104a55816e08c992691548f1044f42ca41a74d1970a752"
+    }
+  },
   "deployments": {
     "closeRegistry": "0x60550cab912ec7132cedab638d258f349f4aea58",
     "auctions": {
@@ -125,6 +158,6 @@
     "specialistV2": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
     "upstairsV11": "0x248e8efeb271627ea704e0468d17a6c9e9d53a23"
   },
-  "lastBlock": 132693546,
-  "lastBuild": "2026-12-08T01:14:14.404Z"
+  "lastBlock": 132700886,
+  "lastBuild": "2026-12-08T01:27:30.096Z"
 }

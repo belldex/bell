@@ -66,6 +66,7 @@ async function main() {
   const replay = Object.fromEntries(CLAIMS.map((c) => [c.id, pending('Not deployed yet, so there is nothing to replay.')]));
   const closes = [];
   let lastBlock = null;
+  let session = null;
 
   if (deploy) {
     const rpcUrl = arg('rpc') ?? process.env.RPC_URL;
@@ -185,10 +186,37 @@ async function main() {
     } else replay['V5-9'] = pending('No remove-liquidity transaction inside a closing window recorded yet.');
   }
 
+  // One stock's session, link by link: the open, the blocks beside the floor, the Specialist and the close. Read from the chain, NVDA.
+  if (deploy) {
+    const pc = createPublicClient({ transport: http(arg('rpc') ?? process.env.RPC_URL) });
+    const stock = deploy.auctions.NVDA;
+    const pq = readJson('evidence/deploy/pq-hooks-mainnet.json');
+    const when = async (n) => new Date(Number((await pc.getBlock({ blockNumber: n })).timestamp) * 1000).toISOString();
+    const scan = async (address, event, from) => {
+      const out = [];
+      for (let a = BigInt(from); a <= BigInt(lastBlock); a += 4_000_000n) out.push(...await pc.getLogs({ address, event: parseAbiItem(event), fromBlock: a, toBlock: a + 3_999_999n > BigInt(lastBlock) ? BigInt(lastBlock) : a + 3_999_999n }));
+      return out;
+    };
+    const opening = await pc.readContract({ address: pq.contracts.auctionRegistry, abi: parseAbi(['function auctionFor(bytes32) view returns (address)']), functionName: 'auctionFor', args: [stock.config.poolId] });
+    const opens = (await scan(opening, 'event CycleSettled(uint64 indexed cycleId, uint160 clearingPriceX96, uint128 matchedBase, uint32 filledOrders)', 113918086)).filter((l) => l.args.matchedBase > 0n);
+    const open = opens.at(-1);
+    const print = readJson('evidence/upstairs/proof.json')?.prints?.at(-1) ?? null;
+    const assigned = specialist ? (await scan(specialist.contract, 'event SpecialistAssigned(bytes32 indexed stock, address indexed specialist, uint64 startEpoch, uint32 leafIndex)', specialist.block)).at(-1) : null;
+    const close = closes.filter((c) => c.stock === 'NVDA').at(-1) ?? null;
+    session = {
+      stock: 'NVDA',
+      opening: open ? { date: await when(open.blockNumber), price: formatUnits((BigInt(open.args.clearingPriceX96) * 10n ** 30n) / Q96, 18), matched: formatUnits(open.args.matchedBase, 18), tx: open.transactionHash } : null,
+      floorFeesBps: { REGULAR: 5, 'PRE and POST': 30, OVERNIGHT: 50, CLOSED: 100 },
+      upstairs: print ? { date: new Date(print.ts * 1000).toISOString(), price: formatUnits(BigInt(print.price), 18), shares: formatUnits(BigInt(print.stockAmount), 18), tx: print.tx } : null,
+      specialist: assigned ? { date: await when(assigned.blockNumber), registry: specialist.contract, tx: assigned.transactionHash, verdict: replay['V5-7'].verdict } : null,
+      close: close ? { date: String(close.tradingDay), source: close.source, price: close.price, tx: close.tx } : null,
+    };
+  }
+
   const proof = {
     title: 'BELL v5: Closing Bell and the full session',
     chain: { id: 4663, name: 'Robinhood Chain', explorer: 'https://robinhoodchain.blockscout.com' },
-    claims: CLAIMS, replay, closes,
+    claims: CLAIMS, replay, closes, session,
     deployments: deploy ? { closeRegistry: deploy.closeRegistry.address, auctions: Object.fromEntries(Object.entries(deploy.auctions).map(([k, a]) => [k, a.address])), specialistV2: specialist?.contract ?? null, upstairsV11: upstairs?.contract ?? null } : null,
     lastBlock, lastBuild: new Date().toISOString(),
   };
