@@ -7,6 +7,7 @@ import { makeClients, useWallet } from '@/lib/wallet';
 import { MAINNET } from '@/lib/mainnet-live';
 import { DEPLOY_BLOCK, VAULT, downloadKeyFile, newKey, readKey, signWithKey, vaultAbi, type KeyFile } from '@/lib/vault/browser';
 import proof from './vault-proof.json';
+import { NewPosition } from './new-position';
 import './vault.css';
 
 const posmAbi = parseAbi([
@@ -148,6 +149,8 @@ export function VaultPanel() {
       {!wallet.account && <Button onClick={() => wallet.connect()}>Connect wallet</Button>}
       {wallet.account && wallet.chainId !== MAINNET.chainId && <p className="vlt-msg">Switch your wallet to Robinhood Chain (4663).</p>}
 
+      <NewPosition onMinted={setTokenId} />
+
       <div className="vlt-grid">
         <Step n="1" title="Your post-quantum key" done={Boolean(file)}>
           <label>Backup password (12 characters or more)<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
@@ -171,7 +174,7 @@ export function VaultPanel() {
         </Step>
 
         <Step n="3" title="Deposit a position" done={held.length > 0}>
-          <label>Position NFT number<input inputMode="numeric" value={tokenId} onChange={(e) => setTokenId(e.target.value.replace(/\D/g, ''))} placeholder="see the Positions page" /></label>
+          <label>Position NFT number<input inputMode="numeric" value={tokenId} onChange={(e) => setTokenId(e.target.value.replace(/\D/g, ''))} placeholder="from step 0 or the Positions page" /></label>
           <Button disabled={busy || !ready || !chain || !tokenId} onClick={() => run('Depositing', async () => {
             const { publicClient, walletClient } = makeClients(wallet.provider!);
             const id = BigInt(tokenId);
