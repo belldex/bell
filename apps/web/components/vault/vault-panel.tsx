@@ -146,8 +146,8 @@ export function VaultPanel() {
       </aside>
 
       {!VAULT && <p className="vlt-msg">The vault is not deployed.</p>}
-      {!wallet.account && <Button onClick={() => wallet.connect()}>Connect wallet</Button>}
-      {wallet.account && wallet.chainId !== MAINNET.chainId && <p className="vlt-msg">Switch your wallet to Robinhood Chain (4663).</p>}
+      {!wallet.account && <p className="border border-line bg-surface p-5 text-sm text-muted">Connect your wallet to use the vault.</p>}
+      {wallet.account && wallet.chainId !== MAINNET.chainId && <p className="border border-warn/30 bg-warn/5 p-5 text-sm text-warn">Switch your wallet to BELL Mainnet (4663).</p>}
 
       <NewPosition onMinted={setTokenId} />
 
