@@ -133,16 +133,11 @@ export function VaultPanel() {
   const passed = Object.values(proof.replay).filter((r) => (r as { verdict: string }).verdict === 'PASS').length;
 
   return (
-    <div className="vlt">
-      <header className="vlt-hero">
-        <p>BELL v5.2 · EINSTEIN VAULT</p>
-        <h1>Your wallet signs with ECDSA. Your position <em>doesn&apos;t have to.</em></h1>
-        <p>Hold a liquidity position that needs two signatures to move: your wallet and your own post-quantum SHRINCS key, made in this browser and never sent anywhere. Opt in; pools work exactly as before.</p>
-        <ul className="vlt-three">
-          <li><b>Both keys</b><span>move it to the address you signed</span></li>
-          <li><b>SHRINCS key alone</b><span>only to your recovery address, after 72 hours</span></li>
-          <li><b>Wallet key alone</b><span>reverts, nothing moves</span></li>
-        </ul>
+    <div className="app-content-frame space-y-7 vlt">
+      <header>
+        <p className="font-mono text-xs uppercase tracking-[0.14em] text-ion">Einstein Vault · BELL Mainnet</p>
+        <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink">Two keys to move a position.</h1>
+        <p className="mt-3 max-w-3xl text-base text-muted">Your wallet, and your own post-quantum SHRINCS key, made in this browser and never sent anywhere. Both keys move it where you signed. The SHRINCS key alone can only send it to your recovery address, after 72 hours. The wallet alone reverts.</p>
       </header>
 
       <aside className="vlt-warn">
