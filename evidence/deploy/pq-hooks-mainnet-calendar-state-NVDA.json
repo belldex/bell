@@ -12,8 +12,12 @@
   "coverageStart": 1798761600,
   "coverageEnd": 1830297600,
   "queuedAt": 1796692911,
-  "stage": "GOVERNANCE_QUEUED",
+  "stage": "QUEUED",
   "sourceMode": "HybridAuth-SafetyControllerV2",
   "assetLabel": "NVDA",
-  "updatedAt": "2026-12-08T01:22:01.538Z"
+  "updatedAt": "2026-12-08T01:23:20.163Z",
+  "rootOperationId": "0xc444852d66c12f07cc7494b64539ad17a5e60e71bc2212bef02ee0e22d00fd1c",
+  "rootQueuedTxHash": "0xfafca36b7a7ce45c776ea89385e6aef848c6e640f6e1fce19a335ae5aaa45421",
+  "rootEta": 1796692999,
+  "rootExpiry": 1797297799
 }
