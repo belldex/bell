@@ -968,6 +968,10 @@ const worker = {
     } else if (env.SPECIALIST_CONFIG && Math.floor(nowSeconds / 60) % 2 === 0) {
       ctx.waitUntil(specialistTick(env).catch((e) => console.error('specialist tick failed', String(e?.shortMessage ?? e?.message ?? e).slice(0, 160))));
     }
+    // Closing Bell is its own Worker too (its own CPU and subrequest budget); it does nothing until its secrets are set.
+    if (env.CLOSE) {
+      ctx.waitUntil(env.CLOSE.fetch('https://close/tick').catch((e) => console.error('closing bell call failed', String(e?.message ?? e).slice(0, 160))));
+    }
     // ANT's calendar interval is switched on here, not from the owner's computer; its price rides in the swap. Independent of the work below.
     ctx.waitUntil((async () => {
       try {

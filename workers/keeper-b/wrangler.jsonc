@@ -15,7 +15,7 @@
       "* * * * *"
     ]
   },
-  "services": [{ "binding": "SPECIALIST", "service": "bell-specialist-keeper" }],
+  "services": [{ "binding": "SPECIALIST", "service": "bell-specialist-keeper" }, { "binding": "CLOSE", "service": "bell-close" }],
   "durable_objects": {
     "bindings": [
       {

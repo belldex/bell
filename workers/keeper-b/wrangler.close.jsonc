@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bell-close",
+  "main": "src/close-bell.mjs",
+  "compatibility_date": "2026-10-24",
+  "compatibility_flags": ["nodejs_compat"],
+  // No cron of its own (the account's are used up): bell-keeper-b calls it every minute through a service binding. No public address.
+  "workers_dev": false,
+  "preview_urls": false,
+  // The only dates it acts on. Secrets (never here): RPC_URL, DEPLOYER_KEY, BUYER_KEY.
+  "vars": { "CLOSE_DAYS": "2026-12-08,2026-12-09" },
+  "observability": { "enabled": true }
+}
