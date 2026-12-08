@@ -33,6 +33,7 @@ async function main() {
   const rehearsal = readJson('evidence/vault/rehearsal.json');
   const replay = Object.fromEntries(CLAIMS.map((c) => [c.id, pending('Not deployed yet.')]));
   let lastBlock = null;
+  let offList = null;
 
   if (deploy) {
     const rpc = arg('rpc') ?? process.env.RPC_URL;
@@ -80,6 +81,23 @@ async function main() {
     const acted = await logs('event Acted(address indexed owner, uint256 indexed tokenId, bytes32 indexed action, address to, uint32 leaf)');
     replay.EV5 = acted.length ? { verdict: 'PASS', note: `${acted.length} action(s) with both signatures; each spent a leaf.`, tx: acted[0].transactionHash } : pending('No action with both keys yet.');
 
+    // Beyond the nine claims: the first wallet off the published team list that deposited and withdrew, and what the team had sent it.
+    const team = new Set([...readFileSync('config/revenue/config.json', 'utf8').matchAll(/0x[0-9a-fA-F]{40}/g)].map((m) => m[0].toLowerCase()));
+    const out = acted.find((a) => !team.has(a.args.owner.toLowerCase()) && deposited.some((d) => d.args.owner === a.args.owner && d.args.tokenId === a.args.tokenId));
+    if (out) {
+      const owner = out.args.owner;
+      const dep = deposited.find((d) => d.args.owner === owner && d.args.tokenId === out.args.tokenId);
+      const sent = [];
+      for (const [symbol, token, decimals] of [['USDG', deploy.constructor.usdg, 6], ['NVDA', '0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC', 18]]) {
+        for (let from = 120_000_000n; from <= BigInt(lastBlock); from += 4_000_000n) {
+          const to = from + 3_999_999n > BigInt(lastBlock) ? BigInt(lastBlock) : from + 3_999_999n;
+          const moved = await pc.getLogs({ address: token, event: parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 value)'), args: { to: owner }, fromBlock: from, toBlock: to });
+          for (const l of moved) if (team.has(l.args.from.toLowerCase())) sent.push({ symbol, amount: String(Number(l.args.value) / 10 ** decimals), tx: l.transactionHash });
+        }
+      }
+      offList = { owner, tokenId: Number(out.args.tokenId), depositTx: dep.transactionHash, actionTx: out.transactionHash, sentByTeam: sent };
+    }
+
     replay.EV6 = inputs.spentLeafTx ? verdict(await reverted(inputs.spentLeafTx, 'LeafSpent', 'collect(uint256,address,uint256,bytes)'), 'An action that reused a spent leaf reverted.', inputs.spentLeafTx) : pending('No reused-leaf attempt recorded yet.');
 
     const started = await logs('event EscapeStarted(address indexed owner, uint256 indexed tokenId, address recovery, uint64 readyAt, uint32 leaf)');
@@ -110,7 +128,7 @@ async function main() {
   const proof = {
     title: 'BELL v5.2: Einstein Vault, post-quantum LP positions',
     chain: { id: 4663, name: 'Robinhood Chain', explorer: 'https://robinhoodchain.blockscout.com' },
-    claims: CLAIMS, replay,
+    claims: CLAIMS, replay, offList,
     deployment: deploy ? { vault: deploy.contract, block: deploy.block, deployTx: deploy.deployTx, verifier: deploy.constructor.verifier, shrincsVerifier: deploy.constructor.shrincsVerifier, depositCapUsdg: Number(deploy.constructor.depositCap) / 1e6 } : null,
     rehearsal: rehearsal ? { forkBlock: rehearsal.forkBlock, passed: rehearsal.results.filter((x) => x.ok).length, of: rehearsal.results.length } : null,
     lastBlock, lastBuild: new Date().toISOString(),

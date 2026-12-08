@@ -59,7 +59,7 @@
     },
     "EV2": {
       "verdict": "PASS",
-      "note": "1 key(s) registered; the recovery address differs from the owner.",
+      "note": "2 key(s) registered; the recovery address differs from the owner.",
       "tx": "0x897058af949ce49a2709930cb9d8a62081d65e6d2b86ce21809a668ca1f80c01"
     },
     "EV3": {
@@ -74,7 +74,7 @@
     },
     "EV5": {
       "verdict": "PASS",
-      "note": "3 action(s) with both signatures; each spent a leaf.",
+      "note": "4 action(s) with both signatures; each spent a leaf.",
       "tx": "0x4a199a75ea4310f5ac4afd8d8797682abd604ec171804611b4d08fe8833b6e52"
     },
     "EV6": {
@@ -98,6 +98,19 @@
       "tx": "0x4a199a75ea4310f5ac4afd8d8797682abd604ec171804611b4d08fe8833b6e52"
     }
   },
+  "offList": {
+    "owner": "0x1E444bC9b87E5A1DeFB69C54DDF504a3e9c3eaBC",
+    "tokenId": 10,
+    "depositTx": "0x36de91345e1861b4ec597cb85d8f56e7e9b700bc843f2e37142cae0201fd42a6",
+    "actionTx": "0xfef05430ab1f113226a6ab4b9fb268bb8a118e4524e45f2f55859da15b757fbb",
+    "sentByTeam": [
+      {
+        "symbol": "NVDA",
+        "amount": "0.01",
+        "tx": "0x53ce29fe6cc074e930490303088b134a04891a7c14113fedc02d5987187f50ac"
+      }
+    ]
+  },
   "deployment": {
     "vault": "0x7e323b70ecc27085679c64123a09004971028b22",
     "block": 132383729,
@@ -111,6 +124,6 @@
     "passed": 10,
     "of": 10
   },
-  "lastBlock": 132399670,
-  "lastBuild": "2026-12-07T16:40:17.312Z"
+  "lastBlock": 132751093,
+  "lastBuild": "2026-12-08T02:57:20.685Z"
 }

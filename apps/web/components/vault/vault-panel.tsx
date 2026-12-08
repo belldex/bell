@@ -279,6 +279,12 @@ export function VaultPanel() {
             })}
           </tbody>
         </table>
+        {proof.offList && (
+          <p className="vlt-small">
+            Beyond the nine: a wallet that is not on the published team list (<a href={`${EXPLORER}/address/${proof.offList.owner}`} target="_blank" rel="noreferrer">{short(proof.offList.owner)}</a>) <a href={`${EXPLORER}/tx/${proof.offList.depositTx}`} target="_blank" rel="noreferrer">deposited position {proof.offList.tokenId}</a> and <a href={`${EXPLORER}/tx/${proof.offList.actionTx}`} target="_blank" rel="noreferrer">withdrew it with both keys</a>.
+            {proof.offList.sentByTeam.length > 0 && ` The team had sent it ${proof.offList.sentByTeam.map((x) => `${x.amount} ${x.symbol}`).join(' and ')} to do this.`}
+          </p>
+        )}
         {proof.rehearsal && <p className="vlt-small">Before deployment the whole flow ran on a copy of mainnet (block {proof.rehearsal.forkBlock.toLocaleString('en-US')}) with the live verifier and real signatures: {proof.rehearsal.passed} of {proof.rehearsal.of} checks passed. A rehearsal is not mainnet evidence.</p>}
         <p className="vlt-small">
           {proof.deployment && <><a href={`${EXPLORER}/address/${proof.deployment.vault}`} target="_blank" rel="noreferrer">Vault contract</a> · </>}
