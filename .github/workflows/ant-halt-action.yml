@@ -16,6 +16,15 @@ on:
         description: "Halt reason label (halt only)"
         type: string
         default: "LULD"
+      asset:
+        description: "ANT, or NVDA for the Closing Bell test halt"
+        type: choice
+        options: [ANT, NVDA]
+        default: ANT
+      dry:
+        description: "Only simulate, send nothing and spend no signature"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -60,12 +69,20 @@ jobs:
           BELL_PQ_MAINNET_ENCRYPTION_KEY: ${{ secrets.BELL_PQ_MAINNET_ENCRYPTION_KEY }}
           ACTION: ${{ inputs.action }}
           REASON: ${{ inputs.reason }}
+          ASSET: ${{ inputs.asset }}
+          DRY: ${{ inputs.dry }}
         run: |
           case "$ACTION" in
             halt|renew|resume) ;;
             *) echo "unknown action"; exit 1;;
           esac
-          node scripts/einstein/halt-reporter.mjs "$ACTION" --network mainnet --asset ANT --reason "$REASON" --broadcast --i-authorize-spend
+          case "$ASSET" in
+            ANT) id=ANT;;
+            NVDA) id=0x9d718288c84e1620400de986e2d65853512a357734ffcfb2565e15de427f8fe7;;
+            *) echo "unknown asset"; exit 1;;
+          esac
+          flags="--broadcast --i-authorize-spend"; if [ "$DRY" = "true" ]; then flags=""; fi
+          node scripts/einstein/halt-reporter.mjs "$ACTION" --network mainnet --asset "$id" --reason "$REASON" $flags
 
       - name: Save the signer state
         if: always()
