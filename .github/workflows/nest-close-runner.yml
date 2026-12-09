@@ -6,8 +6,8 @@ name: BELL v6 Nest Close Runner
 
 on:
   schedule:
-    - cron: "52 20 * * 1-5" # 15:52 EST (standard time)
-    - cron: "52 19 * * 1-5" # 15:52 EDT (daylight time)
+    - cron: "45 20 * * 1-5" # 15:45 EST (5 min early to absorb cron jitter, waits for 15:50 OPEN)
+    - cron: "45 19 * * 1-5" # 15:45 EDT (5 min early to absorb cron jitter, waits for 15:50 OPEN)
   workflow_dispatch:
     inputs:
       dry:
@@ -56,14 +56,15 @@ jobs:
         run: |
           node scripts/nest/verify-nest.mjs
           cp evidence/nest/proof.json apps/web/components/nest/nest-proof.json
-          cp evidence/nest/statements/*.json apps/web/components/nest/ 2>/dev/null || true
+          cp evidence/nest/statements/0xec31cecab7d5b3d16c268c07cf5055d555adad91.json apps/web/components/nest/mainnet-nest-1.json 2>/dev/null || true
+          cp evidence/nest/statements/0xba94795c8e4fc968be34d80a32c879d142c599cb.json apps/web/components/nest/mainnet-nest-2.json 2>/dev/null || true
 
       - name: Commit updated Nest evidence
         run: |
           git config user.name "bell-keeper"
           git config user.email "bell-keeper@users.noreply.github.com"
           if [ -n "$(git status --porcelain evidence/nest apps/web/components/nest)" ]; then
-            git add evidence/nest/proof.json evidence/nest/statements apps/web/components/nest/nest-proof.json
+            git add evidence/nest/proof.json evidence/nest/statements apps/web/components/nest/nest-proof.json apps/web/components/nest/mainnet-nest-1.json apps/web/components/nest/mainnet-nest-2.json
             git commit -m "chore(nest): update daily statements and proof ledger"
             git push origin HEAD:main
           fi
