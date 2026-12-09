@@ -1,0 +1,112 @@
+name: Closing Bell test halt
+
+# The test halt of Closing Bell claim V5-5, on a clock: wait, halt NVDA a few minutes before the close, lift it after the Closing Bell runner is done.
+# Manual only. A GitHub job may run six hours at most, so four waiting jobs in a row cover up to about 23 hours; each one stops early when it is time.
+# The halt is hybrid-signed by the REPORTER role from the signer state on `pq-state`; the deployer pays the gas. A halt also lapses by itself after two hours.
+
+on:
+  workflow_dispatch:
+    inputs:
+      halt_at:
+        description: "UTC time to halt, e.g. 2026-12-09T20:43:00Z"
+        type: string
+        required: true
+      resume_at:
+        description: "UTC time to lift the halt, e.g. 2026-12-09T21:15:00Z"
+        type: string
+        required: true
+      dry:
+        description: "Only simulate the halt, send nothing and spend no signature"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wait1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps: &wait
+      - env:
+          UNTIL: ${{ inputs.halt_at }}
+        run: |
+          left=$(( $(date -u -d "$UNTIL" +%s) - $(date -u +%s) ))
+          if [ "$left" -gt 20700 ]; then left=20700; fi
+          if [ "$left" -gt 0 ]; then echo "waiting $left seconds"; sleep "$left"; fi
+  wait2:
+    needs: wait1
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps: *wait
+  wait3:
+    needs: wait2
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps: *wait
+  wait4:
+    needs: wait3
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps: *wait
+
+  halt:
+    needs: wait4
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: ant-delegate-renew # the same signer state: never two signatures at once
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: pq-state
+          path: pq-state
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.15.0
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 9.15.0
+          run_install: false
+
+      - name: Install
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          (cd contracts/pq/signer && npm ci --no-audit --no-fund)
+          mkdir -p contracts/pq/keys/robinhood-4663
+          cp pq-state/reporter.enc pq-state/reporter.public.json contracts/pq/keys/robinhood-4663/
+
+      - name: Halt, wait, lift
+        env:
+          RH_MAINNET_RPC_PRIMARY: ${{ secrets.RH_MAINNET_RPC_PRIMARY }}
+          YAHOO_REPORTER_PRIVATE_KEY: ${{ secrets.YAHOO_REPORTER_PRIVATE_KEY }}
+          RH_MAINNET_DEPLOYER_PRIVATE_KEY: ${{ secrets.RH_MAINNET_DEPLOYER_PRIVATE_KEY }}
+          BELL_PQ_MAINNET_ENCRYPTION_KEY: ${{ secrets.BELL_PQ_MAINNET_ENCRYPTION_KEY }}
+          RESUME_AT: ${{ inputs.resume_at }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          NVDA=0x9d718288c84e1620400de986e2d65853512a357734ffcfb2565e15de427f8fe7
+          flags="--broadcast --i-authorize-spend"; if [ "$DRY" = "true" ]; then flags=""; fi
+          node scripts/einstein/halt-reporter.mjs halt --network mainnet --asset "$NVDA" --reason TEST $flags
+          if [ "$DRY" = "true" ]; then exit 0; fi
+          left=$(( $(date -u -d "$RESUME_AT" +%s) - $(date -u +%s) ))
+          if [ "$left" -gt 0 ] && [ "$left" -lt 5400 ]; then sleep "$left"; fi
+          node scripts/einstein/halt-reporter.mjs resume --network mainnet --asset "$NVDA" --reason TEST $flags
+
+      - name: Save the signer state
+        if: always()
+        run: |
+          cp contracts/pq/keys/robinhood-4663/reporter.enc contracts/pq/keys/robinhood-4663/reporter.public.json pq-state/
+          cd pq-state
+          git config user.name "bell-keeper"
+          git config user.email "bell-keeper@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add reporter.enc reporter.public.json
+            git commit -m "signer state after the Closing Bell test halt, run $GITHUB_RUN_NUMBER"
+            git push origin HEAD:pq-state
+          fi

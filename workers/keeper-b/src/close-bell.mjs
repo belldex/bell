@@ -98,7 +98,10 @@ export async function tick(env, { log = console.log, client, wallet } = {}) {
   const inWindow = now >= s.close - 600 && now < s.close - 20;
   const reference = inWindow || now < s.close - 600 ? await read(NVDA.address, AUCTION, 'referenceNow') : null;
   const price = reference ? Number(formatUnits(reference[0], 18)) : 0;
-  const sellAmount = price ? parseUnits((1 / price).toFixed(6), 18) : 0n;
+  // about one USDG worth, or whatever the seller still holds: an order a little smaller still clears, an order it cannot pay for never lands
+  const wanted = price ? parseUnits((1 / price).toFixed(6), 18) : 0n;
+  const held = price ? await read(nvda, ERC, 'balanceOf', [deployer.address]) : 0n;
+  const sellAmount = held < wanted ? (held / 10n ** 12n) * 10n ** 12n : wanted;
   if (now < s.close - 600) {
     actions.push(async () => ((await read(usdg, ERC, 'balanceOf', [buyer.address])) >= BUY ? null : { label: 'fund the buyer', ...call(deployer, usdg, ERC, 'transfer', [buyer.address, parseUnits('1.5', 6)]) }));
     actions.push(() => allowanceFor(buyer, usdg, NVDA.address, BUY, 'approve USDG (buyer)'));
