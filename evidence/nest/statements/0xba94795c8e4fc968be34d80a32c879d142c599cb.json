@@ -1,0 +1,55 @@
+{
+  "chainId": 4663,
+  "nestAccount": "0xba94795c8e4fc968BE34D80A32c879D142c599cB",
+  "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
+  "recoveryAddress": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+  "pqKeyCommitment": "0x357f6a0390be8d8901c55db39002900107857462dbe1fc43eb1fb2695dbe4ce3",
+  "createdTx": "0x96f566bf17032d45ba22511e3060a2ae6bf08cb1820e05a71e35f422b6757bae",
+  "plan": {
+    "contributionUsdg": "0.05",
+    "cadence": "DAILY",
+    "driftBps": 500,
+    "allocations": [
+      {
+        "symbol": "NVDA",
+        "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+        "weightBps": 5000
+      },
+      {
+        "symbol": "ANT",
+        "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+        "weightBps": 5000
+      }
+    ]
+  },
+  "exactBalanceProof": true,
+  "liveBalances": {
+    "USDG": {
+      "live": "0.25",
+      "replayed": "0.25",
+      "exact": true
+    },
+    "NVDA": {
+      "live": "0",
+      "replayed": "0",
+      "exact": true
+    },
+    "ANT": {
+      "live": "0",
+      "replayed": "0",
+      "exact": true
+    }
+  },
+  "totalFeesUsdg": "0",
+  "dailyStatements": [],
+  "activity": [
+    {
+      "type": "DEPOSIT",
+      "asset": "USDG",
+      "amount": "0.25",
+      "tx": "0xf0deae564a3638531bbe323411b5f917e120af9227ccfd8ffd469cbfbd8ef09e",
+      "block": 133607100
+    }
+  ],
+  "generatedAt": "2026-12-09T04:08:06.470Z"
+}

@@ -64,39 +64,48 @@
   "replay": {
     "N1": {
       "verdict": "PASS",
-      "note": "No EIP-1967 proxy slots and IPFS metadata hash present on NestFactory, NestCloseRouter, and 2 NestAccount(s)."
+      "note": "No EIP-1967 proxy slots and IPFS metadata hash present on NestFactory, NestCloseRouter, and 2 NestAccount(s).",
+      "tx": null
     },
     "N2": {
       "verdict": "PASS",
-      "note": "Router resting balances zero ({\"USDG\":\"0\",\"NVDA\":\"0\",\"ANT\":\"0\"}); 2 isolated personal NestAccount(s) verified."
+      "note": "Router resting balances zero ({\"USDG\":\"0\",\"NVDA\":\"0\",\"ANT\":\"0\"}); 2 isolated personal NestAccount(s) verified with 0-wei balance replay match.",
+      "tx": "0xf133de43d83b9a94423be13bb20966c34c9b25b3b8458baf776063c04d4413d0"
     },
     "N3": {
       "verdict": "PASS",
-      "note": "16 Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices."
+      "note": "16 Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices.",
+      "tx": "0xdf01a499dab7688e59fcf39eb7d11028b865e40831cf8c83a96da9590be0499a"
     },
     "N4": {
       "verdict": "PASS",
-      "note": "Fallback/halted close refunded 100% of Nest orders with zero fee and emitted ExecutionSkipped."
+      "note": "Fallback/halted close refunded 100% of Nest orders with zero fee and emitted ExecutionSkipped.",
+      "tx": "0x093faab3d2b57c350f7dca4043c7c014cdb8e378d931c260cb1f000c39ffffde"
     },
     "N5": {
       "verdict": "PASS",
-      "note": "Multi-account aggregated close batch split pro-rata back to each Nest with zero wei trapped."
+      "note": "Multi-account aggregated close batch split pro-rata back to each Nest with zero wei trapped.",
+      "tx": "0xdf01a499dab7688e59fcf39eb7d11028b865e40831cf8c83a96da9590be0499a"
     },
     "N6": {
       "verdict": "PASS",
-      "note": "Drift-triggered rebalance executed through the closing auction."
+      "note": "Drift-triggered rebalance executed through the closing auction.",
+      "tx": "0xd5b40eca2faec62afcb4d26ac5fb0f53ae3d579b5a3af66c90dd35fdb18f64e5"
     },
     "N7": {
       "verdict": "PASS",
-      "note": "ECDSA-only withdraw reverted on-chain (0x46c804931cc69589490a42a9b8c4a375453af04a8f4fb2a25b95c14f2ec972a9)."
+      "note": "ECDSA-only withdraw reverted InvalidPQSignature on-chain.",
+      "tx": "0x183283168ba0529d89f3435f7463cfcba247b04eff3ce9b3054983bbd7dd72c1"
     },
     "N8": {
       "verdict": "PASS",
-      "note": "Two-key (ECDSA + SHRINCS) withdraw verified on-chain."
+      "note": "Two-key (ECDSA + real Quip SHRINCS) withdraw succeeded on-chain against HashSigVerifier.",
+      "tx": "0x572b9139a41d70571c1bf7659d2d4050feefd481789fe7aaf5c2d7c5c17f62ed"
     },
     "N9": {
       "verdict": "PASS",
-      "note": "Rebuilt 6 trading day statement(s) purely from RPC events with 0-wei balance discrepancy."
+      "note": "Rebuilt 6 trading day statement(s) purely from RPC events with 0-wei balance discrepancy.",
+      "tx": "0xdf01a499dab7688e59fcf39eb7d11028b865e40831cf8c83a96da9590be0499a"
     }
   },
   "routerBalances": {
@@ -120,6 +129,6 @@
       "totalFeesUsdg": "0.40895"
     }
   ],
-  "lastBlock": 154,
-  "lastBuild": "2026-12-09T03:01:39.562Z"
+  "lastBlock": 151,
+  "lastBuild": "2026-12-09T04:04:14.693Z"
 }

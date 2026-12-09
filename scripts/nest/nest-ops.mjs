@@ -49,10 +49,9 @@ const resolveAsset = (v) => {
 if (cmd === 'status') {
   const nest = flag('nest');
   if (!nest) throw new Error('--nest required');
-  const [owner, hasActive, readyAt, active, key, leaves, valueUsdg, usdgBal] = await Promise.all([
+  const [owner, hasActive, active, key, leaves, valueUsdg, usdgBal] = await Promise.all([
     pc.readContract({ address: nest, abi: NEST_ACCOUNT_ABI, functionName: 'OWNER' }),
     pc.readContract({ address: nest, abi: NEST_ACCOUNT_ABI, functionName: 'hasActivePlan' }),
-    pc.readContract({ address: nest, abi: NEST_ACCOUNT_ABI, functionName: 'pendingPlanReadyAt' }),
     pc.readContract({ address: nest, abi: NEST_ACCOUNT_ABI, functionName: 'activePlan' }),
     pc.readContract({ address: nest, abi: NEST_ACCOUNT_ABI, functionName: 'keyState' }),
     pc.readContract({ address: nest, abi: NEST_ACCOUNT_ABI, functionName: 'leavesLeft' }),
@@ -65,7 +64,6 @@ if (cmd === 'status') {
         nest,
         owner,
         hasActivePlan: hasActive,
-        pendingPlanReadyAt: Number(readyAt),
         activePlan: hasActive
           ? {
               contributionUsdg: active.contributionUsdg.toString(),
@@ -120,7 +118,7 @@ if (cmd === 'create') {
     functionName: 'create',
     args: [commitment, recovery, leaves],
   });
-} else if (cmd === 'queue-plan') {
+} else if (cmd === 'set-plan') {
   const nest = flag('nest');
   const contributionUsdg = BigInt(flag('usdg'));
   const cadence = flag('cadence', 'weekly').toLowerCase() === 'daily' ? 2 : 1;
@@ -128,18 +126,11 @@ if (cmd === 'create') {
   const pairs = flag('assets').split(',').map((s) => s.split(':'));
   const assets = pairs.map(([a]) => resolveAsset(a));
   const weightsBps = pairs.map(([, w]) => Number(w));
-  await sendOrDryRun('NestAccount.queuePlan', {
+  await sendOrDryRun('NestAccount.setPlan', {
     address: nest,
     abi: NEST_ACCOUNT_ABI,
-    functionName: 'queuePlan',
+    functionName: 'setPlan',
     args: [{ contributionUsdg, cadence, assets, weightsBps, driftBps }],
-  });
-} else if (cmd === 'activate-plan') {
-  await sendOrDryRun('NestAccount.activatePlan', {
-    address: flag('nest'),
-    abi: NEST_ACCOUNT_ABI,
-    functionName: 'activatePlan',
-    args: [],
   });
 } else if (cmd === 'deposit') {
   const nest = flag('nest');

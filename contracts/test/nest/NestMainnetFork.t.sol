@@ -54,7 +54,7 @@ contract NestMainnetForkTest is NestTestBase {
         weights[1] = 4000;
 
         vm.prank(user);
-        nest.queuePlan(
+        nest.setPlan(
             NestTypes.Plan({
                 contributionUsdg: 100_000_000,
                 cadence: NestTypes.CADENCE_WEEKLY,
@@ -63,9 +63,6 @@ contract NestMainnetForkTest is NestTestBase {
                 driftBps: 500
             })
         );
-
-        vm.warp(block.timestamp + 24 hours);
-        nest.activatePlan();
         assertTrue(nest.hasActivePlan());
 
         // Verify N7 against the REAL live HashSigVerifier on Robinhood Chain: ECDSA alone reverts

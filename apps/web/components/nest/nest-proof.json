@@ -6,8 +6,8 @@
     "explorer": "https://robinhoodchain.blockscout.com"
   },
   "deployments": {
-    "factory": "0x161de8af12bed3a63b2f9286e80858929476a590",
-    "router": "0x7b7772B1D747Dd484D6E65bfF405147470253De8",
+    "factory": "0x59962fa1933e9a853de86b60335a44776f4a0448",
+    "router": "0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd",
     "closeRegistry": "0x60550cab912Ec7132CeDab638d258F349f4AEa58",
     "assetRegistry": "0xb02cD68bCB8D3C624b7E3AfD3a9F48a4C64D9b18",
     "verifier": "0x0A02a186b905C9905DbA5Bba53882199821F794e",
@@ -65,16 +65,16 @@
     "N1": {
       "verdict": "PASS",
       "note": "Sourcify v2: NestFactory=exact_match, NestCloseRouter=exact_match, NestAccount=exact_match. Zero EIP-1967 proxy slots, no owner.",
-      "tx": "0xf6c8f30669e473640a6684650e810efa9f3624b4c56d0c2bca7365fdc60a847e"
+      "tx": "0x7369ccb26eb6bde002daf74470432bc1985c272dcea44b45bec7b1d09c9b7765"
     },
     "N2": {
       "verdict": "PASS",
       "note": "Router resting balances zero ({\"USDG\":\"0\"}); 2 isolated personal NestAccount(s) verified with 0-wei balance replay match.",
-      "tx": "0x94fb62947f483022e5279e8307f4c5e6218499d970844d6aa5b897a7b6f3a7b2"
+      "tx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb"
     },
     "N3": {
       "verdict": "PENDING",
-      "note": "Plans queued on mainnet (24h timelock); waiting for first scheduled closing-auction fill.",
+      "note": "Plans active immediately on mainnet; waiting for the next 15:50-16:00 ET closing auction window.",
       "tx": null
     },
     "N4": {
@@ -95,17 +95,17 @@
     "N7": {
       "verdict": "PASS",
       "note": "ECDSA-only withdraw reverted InvalidPQSignature on-chain.",
-      "tx": "0x695cd59efe6f4280b3f15e0c700cb10cf85f601e71afcbd3908d200f68050c33"
+      "tx": "0x2096ee843d0f7e18c240a7a45952ea4ab02841c8dc0ac295c0168aaf73729221"
     },
     "N8": {
       "verdict": "PASS",
       "note": "Two-key (ECDSA + real Quip SHRINCS) withdraw succeeded on-chain against HashSigVerifier.",
-      "tx": "0x58053d5a9e900d64ee632e15121c0e91bebe9b7b17976cabf0202d79d8fb33a2"
+      "tx": "0x7ffaa5abbf7501f39daeb3f792e6a8a96f6e2ce7bd544749cbaa84d414ab9614"
     },
     "N9": {
       "verdict": "PENDING",
       "note": "Current live account balances replay to 0-wei; waiting for 4+ trading days of closes to pass full-week statement claim.",
-      "tx": "0x94fb62947f483022e5279e8307f4c5e6218499d970844d6aa5b897a7b6f3a7b2"
+      "tx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb"
     }
   },
   "routerBalances": {
@@ -113,20 +113,20 @@
   },
   "accounts": [
     {
-      "account": "0x69B94D4a53bb1bc575B8C019bc7b9F7670821A47",
+      "account": "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91",
       "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
       "exactBalanceProof": true,
       "daysRecorded": 0,
       "totalFeesUsdg": "0"
     },
     {
-      "account": "0x2989B1E8B702e579f66F323f7D3dd0ab344ac682",
+      "account": "0xba94795c8e4fc968BE34D80A32c879D142c599cB",
       "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
       "exactBalanceProof": true,
       "daysRecorded": 0,
       "totalFeesUsdg": "0"
     }
   ],
-  "lastBlock": 133595173,
-  "lastBuild": "2026-12-09T03:45:36.916Z"
+  "lastBlock": 133607451,
+  "lastBuild": "2026-12-09T04:08:07.066Z"
 }

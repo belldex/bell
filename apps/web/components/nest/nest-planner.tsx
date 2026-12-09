@@ -19,7 +19,7 @@ export function NestPlanner({ rehearsalAccount }: { rehearsalAccount: string }) 
   const feeUsdg = (contribution * 5) / 10000;
   const rawContribution = Math.round(contribution * 1_000_000);
 
-  const cliCommand = `node scripts/nest/nest-ops.mjs queue-plan --nest <YOUR_NEST> --usdg ${rawContribution} --cadence ${cadence} --assets NVDA:${nvdaBps},ANT:${antBps} --drift ${driftBps}`;
+  const cliCommand = `node scripts/nest/nest-ops.mjs set-plan --nest <YOUR_NEST> --usdg ${rawContribution} --cadence ${cadence} --assets NVDA:${nvdaBps},ANT:${antBps} --drift ${driftBps}`;
 
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,7 +111,7 @@ export function NestPlanner({ rehearsalAccount }: { rehearsalAccount: string }) 
           <li><span>ANT leg at close</span><strong>{antUsdg.toFixed(2)} USDG ({antBps} bps)</strong></li>
           <li><span>Execution fee (5 bps filled only)</span><strong>{feeUsdg.toFixed(4)} USDG</strong></li>
           <li><span>Fee on fallback / halt refund</span><strong>0.0000 USDG</strong></li>
-          <li><span>Plan change timelock</span><strong>24 hours</strong></li>
+          <li><span>Plan updates</span><strong>Immediate (owner wallet)</strong></li>
         </ul>
 
         <div className="nest-disclosure">

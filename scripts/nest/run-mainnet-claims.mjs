@@ -56,6 +56,20 @@ const lpUser = account(env, 'LP_TEST_PRIVATE_KEY');
 const wcDep = createWalletClient({ account: deployer, transport: http(rpc) });
 const wcLp = createWalletClient({ account: lpUser, transport: http(rpc) });
 
+// Ensure deployer has enough ETH headroom for Nest #1 create + deposits + N7/N8 proofs
+const depEthNow = await pc.getBalance({ address: deployer.address });
+if (depEthNow < 110_000_000_000_000n && env.ANT_PROVER_PRIVATE_KEY) {
+  const prover = account(env, 'ANT_PROVER_PRIVATE_KEY');
+  const proverBal = await pc.getBalance({ address: prover.address });
+  const needed = 130_000_000_000_000n - depEthNow;
+  if (proverBal > needed + 40_000_000_000_000n) {
+    const wcProver = createWalletClient({ account: prover, transport: http(rpc) });
+    const h = await wcProver.sendTransaction({ to: deployer.address, value: needed });
+    await pc.waitForTransactionReceipt({ hash: h });
+    console.log(`[ok] gas headroom to deployer (+${Number(needed) / 1e18} ETH from ANT_PROVER) tx=${h}`);
+  }
+}
+
 const keyDir = env.NEST_KEY_DIR || path.join(os.homedir(), '.bell-nest');
 mkdirSync(keyDir, { recursive: true });
 const pwFile = path.join(keyDir, 'nest-keys.password');
@@ -75,12 +89,17 @@ const ensureKeyFile = async (filename, leaves = 64) => {
   return { path: full, data: parseKeyFile(readFileSync(full, 'utf8')) };
 };
 
-const depKey = await ensureKeyFile('nest-deployer-key.json', 64);
-const lpKey = await ensureKeyFile('nest-lp-key.json', 64);
+const depKey = await ensureKeyFile('nest-v2-deployer-key.json', 64);
+const lpKey = await ensureKeyFile('nest-v2-lp-key.json', 64);
 
 const send = async (wc, acc, label, req) => {
   const sim = await pc.simulateContract({ ...req, account: acc });
-  const hash = await wc.writeContract(sim.request);
+  const gp = await pc.getGasPrice();
+  const hash = await wc.writeContract({
+    ...sim.request,
+    maxFeePerGas: (gp * 115n) / 100n,
+    maxPriorityFeePerGas: 0n,
+  });
   const receipt = await pc.waitForTransactionReceipt({ hash });
   if (receipt.status !== 'success') throw new Error(`${label} failed ${hash}`);
   console.log(`[ok] ${label} tx=${hash} block=${receipt.blockNumber}`);
@@ -88,7 +107,10 @@ const send = async (wc, acc, label, req) => {
 };
 
 const inputsPath = path.join(root, 'evidence/nest/inputs.json');
-const inputs = existsSync(inputsPath) ? JSON.parse(readFileSync(inputsPath, 'utf8')) : {};
+let inputs = existsSync(inputsPath) ? JSON.parse(readFileSync(inputsPath, 'utf8')) : {};
+if (inputs.factory?.toLowerCase() !== factory.toLowerCase()) {
+  inputs = { factory };
+}
 const saveInputs = () => writeFileSync(inputsPath, `${JSON.stringify(inputs, null, 2)}\n`);
 
 // 1. Create Nest #1 (deployer) & Nest #2 (lpUser)
@@ -109,14 +131,6 @@ console.log(`Nest #1 (deployer): ${depNest}`);
 
 let lpNest = await pc.readContract({ address: factory, abi: NEST_FACTORY_ABI, functionName: 'nestOf', args: [lpUser.address] });
 if (lpNest === '0x0000000000000000000000000000000000000000') {
-  const lpEth = await pc.getBalance({ address: lpUser.address });
-  const targetEth = 220_000_000_000_000n; // 0.00022 ETH
-  if (lpEth < targetEth) {
-    const topup = targetEth - lpEth;
-    const h = await wcDep.sendTransaction({ to: lpUser.address, value: topup });
-    await pc.waitForTransactionReceipt({ hash: h });
-    console.log(`[ok] gas topup to lpUser (+${Number(topup) / 1e18} ETH) tx=${h}`);
-  }
   const r = await send(wcLp, lpUser, 'NestFactory.create(lpUser)', {
     address: factory,
     abi: NEST_FACTORY_ABI,
@@ -164,30 +178,28 @@ if (lpNestBal === 0n) {
   saveInputs();
 }
 
-// 3. Queue 2-stock plans on both Nests (24h timelock; NVDA + ANT, combined legs exceed auction minimums)
-const depPending = await pc.readContract({ address: depNest, abi: NEST_ACCOUNT_ABI, functionName: 'pendingPlanReadyAt' });
+// 3. Set 2-stock plans immediately on both Nests (active right now — zero timelock!)
 const depActive = await pc.readContract({ address: depNest, abi: NEST_ACCOUNT_ABI, functionName: 'hasActivePlan' });
-if (depPending === 0n && !depActive) {
-  const r = await send(wcDep, deployer, 'depNest.queuePlan(0.10 DAILY 60/40)', {
+if (!depActive) {
+  const r = await send(wcDep, deployer, 'depNest.setPlan(0.10 DAILY 60/40)', {
     address: depNest,
     abi: NEST_ACCOUNT_ABI,
-    functionName: 'queuePlan',
+    functionName: 'setPlan',
     args: [{ contributionUsdg: 100_000n, cadence: 2, assets: [ADDR.nvda, ADDR.ant], weightsBps: [6000, 4000], driftBps: 500 }],
   });
-  inputs.deployerQueuePlanTx = r.transactionHash;
+  inputs.deployerSetPlanTx = r.transactionHash;
   saveInputs();
 }
 
-const lpPending = await pc.readContract({ address: lpNest, abi: NEST_ACCOUNT_ABI, functionName: 'pendingPlanReadyAt' });
 const lpActive = await pc.readContract({ address: lpNest, abi: NEST_ACCOUNT_ABI, functionName: 'hasActivePlan' });
-if (lpPending === 0n && !lpActive) {
-  const r = await send(wcLp, lpUser, 'lpNest.queuePlan(0.05 DAILY 50/50)', {
+if (!lpActive) {
+  const r = await send(wcLp, lpUser, 'lpNest.setPlan(0.05 DAILY 50/50)', {
     address: lpNest,
     abi: NEST_ACCOUNT_ABI,
-    functionName: 'queuePlan',
+    functionName: 'setPlan',
     args: [{ contributionUsdg: 50_000n, cadence: 2, assets: [ADDR.nvda, ADDR.ant], weightsBps: [5000, 5000], driftBps: 500 }],
   });
-  inputs.lpQueuePlanTx = r.transactionHash;
+  inputs.lpSetPlanTx = r.transactionHash;
   saveInputs();
 }
 

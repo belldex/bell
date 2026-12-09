@@ -1,21 +1,42 @@
 {
   "chainId": 4663,
-  "nestAccount": "0x69B94D4a53bb1bc575B8C019bc7b9F7670821A47",
+  "nestAccount": "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91",
   "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
   "recoveryAddress": "0xf3784048450e72596cd18bF079aED441894176e4",
-  "pqKeyCommitment": "0xf59e8cb8d4e143441ea75fa3c7d04ff50f8911c30e8b25cf05599a44b1d6f369",
-  "createdTx": "0x94fb62947f483022e5279e8307f4c5e6218499d970844d6aa5b897a7b6f3a7b2",
+  "pqKeyCommitment": "0x707d331705570c4b6c2d29bb0ad647b4aaf3f53552c28661e84d3c4f0bc82fdf",
+  "createdTx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb",
   "plan": {
-    "contributionUsdg": "0",
+    "contributionUsdg": "0.1",
     "cadence": "DAILY",
-    "driftBps": 0,
-    "allocations": []
+    "driftBps": 500,
+    "allocations": [
+      {
+        "symbol": "NVDA",
+        "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+        "weightBps": 6000
+      },
+      {
+        "symbol": "ANT",
+        "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+        "weightBps": 4000
+      }
+    ]
   },
   "exactBalanceProof": true,
   "liveBalances": {
     "USDG": {
       "live": "0.45",
       "replayed": "0.45",
+      "exact": true
+    },
+    "NVDA": {
+      "live": "0",
+      "replayed": "0",
+      "exact": true
+    },
+    "ANT": {
+      "live": "0",
+      "replayed": "0",
       "exact": true
     }
   },
@@ -26,8 +47,8 @@
       "type": "DEPOSIT",
       "asset": "USDG",
       "amount": "0.5",
-      "tx": "0xe510153ef90cb787df4e16e507d1a0cd3d1de339ef1d104424bd32834492dedb",
-      "block": 133594715
+      "tx": "0x64603c57fe992bcdabdf5a88e1310bae826ef69a7b5dcc783bb66fd479e633b4",
+      "block": 133607051
     },
     {
       "type": "WITHDRAW_TWO_KEY",
@@ -35,9 +56,9 @@
       "amount": "0.05",
       "to": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
       "leaf": 1,
-      "tx": "0x58053d5a9e900d64ee632e15121c0e91bebe9b7b17976cabf0202d79d8fb33a2",
-      "block": 133594808
+      "tx": "0x7ffaa5abbf7501f39daeb3f792e6a8a96f6e2ce7bd544749cbaa84d414ab9614",
+      "block": 133607175
     }
   ],
-  "generatedAt": "2026-12-09T03:45:34.394Z"
+  "generatedAt": "2026-12-09T04:08:04.471Z"
 }

@@ -45,7 +45,7 @@ Immutable factory deploying one `NestAccount` per wallet:
 Personal, unpooled smart account holding one user's USDG and stock tokens:
 - Inherits `ShrincsTwoKey`.
 - Immutable links: `OWNER`, `FACTORY`, `ROUTER`, `USDG`, `CLOSE_REGISTRY`, `ASSET_REGISTRY`, `ACCOUNT_CAP_USDG`.
-- **Plan management (ECDSA wallet alone, 24-hour timelock):**
+- **Plan management (ECDSA wallet alone, immediate):**
   ```solidity
   struct Plan {
       uint256 contributionUsdg; // spent per scheduled execution (USDG 6 decimals)
@@ -55,8 +55,7 @@ Personal, unpooled smart account holding one user's USDG and stock tokens:
       uint16  driftBps;         // rebalance threshold in bps (0 = disabled, suggested 500, max 5_000)
   }
   ```
-  - `queuePlan(Plan calldata plan)` validates: `1 <= assets.length <= 5`, unique assets, each `ASSET_REGISTRY.descriptorIdForToken(asset) != bytes32(0)` and `CLOSE_REGISTRY.auctionOf(asset) != address(0)`, `weightsBps.length == assets.length`, sum `== 10_000`, `cadence` in `{1, 2}`, `driftBps <= 5_000`.
-  - First plan or updates take effect after `PLAN_DELAY = 24 hours` via permissionless `activatePlan()` (prevents a stolen ECDSA key from instantly redirecting contributions).
+  - `setPlan(Plan calldata plan)` validates: `1 <= assets.length <= 5`, unique assets, each `ASSET_REGISTRY.descriptorIdForToken(asset) != bytes32(0)` and `CLOSE_REGISTRY.auctionOf(asset) != address(0)`, `weightsBps.length == assets.length`, sum `== 10_000`, `cadence` in `{1, 2}`, `driftBps <= 5_000`. Takes effect immediately (zero timelock, because a plan never sends funds out of the Nest).
 - **Deposits (wallet alone, enforces 5,000 USDG cap):**
   - `depositUsdg(uint256 amount)` pulls USDG from `OWNER` (or anyone? Spec says owner deposits USDG; restrict to `OWNER` so nobody can grief-fill someone's cap).
   - Computes `accountValueUsdg()` = `usdgBalance + sum_i(tokenBalance_i * closePrice_i / 10^decimals_i)` where `closePrice_i` is `latestAuctionClose(asset).price` (falling back to `latestClose(asset).price` if no auction print yet, scaled to USDG 6 decimals).

@@ -571,7 +571,7 @@ const replay = {
     verdict: totalFills > 0 && allFillsMatchAuction ? 'PASS' : 'PENDING',
     note: totalFills > 0
       ? `${totalFills} Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices.`
-      : 'Plans queued on mainnet (24h timelock); waiting for first scheduled closing-auction fill.',
+      : 'Plans active immediately on mainnet; waiting for the next 15:50-16:00 ET closing auction window.',
     tx: firstFillTx,
   },
   N4: {

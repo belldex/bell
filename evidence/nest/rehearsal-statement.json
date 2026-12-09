@@ -4,7 +4,7 @@
   "owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
   "recoveryAddress": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
   "pqKeyCommitment": "0xd9496671232c6edc7b9f4a1c810d4c168d73935e899636b3532161f658622101",
-  "createdTx": "0xec1a7fff9c37945f0b86bccfe22422db2221ecd5653a2a50c444d108dd480e10",
+  "createdTx": "0xf133de43d83b9a94423be13bb20966c34c9b25b3b8458baf776063c04d4413d0",
   "plan": {
     "contributionUsdg": "100",
     "cadence": "WEEKLY",
@@ -79,8 +79,8 @@
         {
           "asset": "NVDA",
           "reason": "FALLBACK_CLOSE",
-          "tx": "0xa4c653d8691dd991c80d5923e5b52dce0dd10e6da87810abf4cde31fb43854ab",
-          "block": 60
+          "tx": "0x093faab3d2b57c350f7dca4043c7c014cdb8e378d931c260cb1f000c39ffffde",
+          "block": 57
         }
       ]
     },
@@ -123,9 +123,9 @@
           "received": "0.461307692307692307 NVDA",
           "clearingPriceUsdg": "129.999999999999999997",
           "feeUsdg": "0.03",
-          "tx": "0x9b1d8a2a1baef69508e285bb1aa854532d62ab11aa692b7b007c8c7842849cbb",
-          "closeTx": "0x4f7b52498f54362d118e110908c0bba23ad67f8559879bb16f3418b93e11a012",
-          "block": 78
+          "tx": "0xdf01a499dab7688e59fcf39eb7d11028b865e40831cf8c83a96da9590be0499a",
+          "closeTx": "0xc1fc0df2388e9a8f8b0b958d2c6f217ace2bdf3193e0589cac227a4dca47020f",
+          "block": 75
         },
         {
           "type": "BUY",
@@ -134,9 +134,9 @@
           "received": "0.459540229885057471 ANT",
           "clearingPriceUsdg": "86.999999999999999991",
           "feeUsdg": "0.02",
-          "tx": "0xa38eab5a97ca3f58453008e690632d9643e3d0db0a8b03123fec6fc9f8f341a9",
-          "closeTx": "0x4b28019ee071d9de3c89570be96a40980f6e7d772c5ec0a9664c638885ac07c0",
-          "block": 79
+          "tx": "0x1a9efde92fca72b0e68bcf5f24b09462eaf62f9bf4034ee61f741e6182197d19",
+          "closeTx": "0x8a936f92f152fd2f4d57496aa238c16bdeeab91734fc0ddb900b6c63b4b0cac4",
+          "block": 76
         }
       ],
       "feesUsdg": "0.05",
@@ -181,9 +181,9 @@
           "received": "0.454318181818181818 NVDA",
           "clearingPriceUsdg": "131.999999999999999995",
           "feeUsdg": "0.03",
-          "tx": "0x2fbb96d4a0476768d3d94d711a320a107789be02f9d124e3b4c6cce9c88818fe",
-          "closeTx": "0xd6fffc0dbf8bcfa1062a89ab6d8c5429170a55bbec21044bfac886998f4678b9",
-          "block": 97
+          "tx": "0x8fcb8ce4241e3a6e157c12e59f330768df3c29e34dfa2c1185af89c43a00c899",
+          "closeTx": "0x6183190d9a97d2f23d6d046179e66947964a24e460a92986b6656a2ad229928d",
+          "block": 94
         },
         {
           "type": "BUY",
@@ -192,9 +192,9 @@
           "received": "0.454318181818181818 ANT",
           "clearingPriceUsdg": "87.999999999999999997",
           "feeUsdg": "0.02",
-          "tx": "0x97855590fae4969929623aace816fe0d956bc730f5b3f8e888224570b7c13a1b",
-          "closeTx": "0xd8216c33674a24182c75bd75f705a260a597cb50f1fd1add19de133642ec552f",
-          "block": 98
+          "tx": "0x23bb542f5eb1ca4d1661dfe3eecb6b354a0aea5238dd87e5f0a73cbe24c38ac4",
+          "closeTx": "0xb8e57b13d836f1eb4c02a09ef4a94dd740f21843127575bdfc96c0a02180d8d2",
+          "block": 95
         }
       ],
       "feesUsdg": "0.05",
@@ -239,9 +239,9 @@
           "received": "0.444222222222222222 NVDA",
           "clearingPriceUsdg": "134.999999999999999998",
           "feeUsdg": "0.03",
-          "tx": "0x4f5b980f90aafa42bbc62384455b7dfe140be7a50ef87b236287d4ede2ea8bce",
-          "closeTx": "0xe6935e6446a954d795dcb75a7bd5b24db3d304dadd8c60e1d2eea23d30e87af6",
-          "block": 116
+          "tx": "0xa5b9528178b291b2deb8ee63fe44eb3640043e314c61e89d087a12060082591a",
+          "closeTx": "0x448d3a821f55943d009e65363eb96b2a0e2b786076b44c16455d7e48eec33aef",
+          "block": 113
         },
         {
           "type": "BUY",
@@ -250,9 +250,9 @@
           "received": "0.449213483146067415 ANT",
           "clearingPriceUsdg": "88.999999999999999989",
           "feeUsdg": "0.02",
-          "tx": "0x634c46d0bf18fdc5c2a65aaa52fefeff252aa098ea52b2660078091ff57c416d",
-          "closeTx": "0x67a1bb82b985506a0c270fc5778389d0fc27531d448dcd110236bc2912bde312",
-          "block": 117
+          "tx": "0x78647ad5bba3ca3095783b26a5149842957ae42241c0b371b2cee5722f695cea",
+          "closeTx": "0x2c5795babb75624ca9a35bdddfc49341f3e95e528162975d36f6944625ad488d",
+          "block": 114
         }
       ],
       "feesUsdg": "0.05",
@@ -332,9 +332,9 @@
           "received": "0.033720566534914361 NVDA",
           "clearingPriceUsdg": "227.699999999999999999",
           "feeUsdg": "0.003841",
-          "tx": "0xa156676c83220030fc5b297917c779cda5a28d13fde70c00c32923e28e82f158",
-          "closeTx": "0x027d4377971352c81da800f03ce5b4fb8a9f65216abb0dc2d246b2e35b163bea",
-          "block": 151
+          "tx": "0xd5b40eca2faec62afcb4d26ac5fb0f53ae3d579b5a3af66c90dd35fdb18f64e5",
+          "closeTx": "0xb2a3895d72563467bb540cf3e12e054e0dfd1ef5ecde6c56b05a0a056f9e2114",
+          "block": 148
         },
         {
           "type": "REBALANCE_BUY",
@@ -343,9 +343,9 @@
           "received": "1.036762104281587258 ANT",
           "clearingPriceUsdg": "88.999999999999999989",
           "feeUsdg": "0.046158",
-          "tx": "0x5410a7a8d4488c910209ae7382480ce6719b17c3ec2b77d5167993d839536f4d",
-          "closeTx": "0x740f77f273074cded71a71a27ce35ea1952a797026a7df3c060f3624ac51f28b",
-          "block": 152
+          "tx": "0x6d2c3e3f8096d26254ce68872f455c0213d7381f6743ccf1acffb6aea3ff4fad",
+          "closeTx": "0xb4f42ee98fda06528b2be9fd2c63d22d11e74af443e380a046368283e1aa400e",
+          "block": 149
         }
       ],
       "feesUsdg": "0.049999",
@@ -357,7 +357,7 @@
       "type": "DEPOSIT",
       "asset": "USDG",
       "amount": "1000",
-      "tx": "0xe23d576f4f26412386fe2767cbd0900b02950dd6eb641d8bf29d5038b4b0d5b8",
+      "tx": "0x2af0b2e04277ff3c2d4940267d5bcbd9b2e7e3a0ba34f0149f4842d5f8b37765",
       "block": 36
     },
     {
@@ -365,8 +365,8 @@
       "tradingDay": 20261207,
       "asset": "NVDA",
       "reason": "FALLBACK_CLOSE",
-      "tx": "0xa4c653d8691dd991c80d5923e5b52dce0dd10e6da87810abf4cde31fb43854ab",
-      "block": 60
+      "tx": "0x093faab3d2b57c350f7dca4043c7c014cdb8e378d931c260cb1f000c39ffffde",
+      "block": 57
     },
     {
       "type": "BUY",
@@ -375,9 +375,9 @@
       "received": "0.461307692307692307 NVDA",
       "clearingPriceUsdg": "129.999999999999999997",
       "feeUsdg": "0.03",
-      "tx": "0x9b1d8a2a1baef69508e285bb1aa854532d62ab11aa692b7b007c8c7842849cbb",
-      "closeTx": "0x4f7b52498f54362d118e110908c0bba23ad67f8559879bb16f3418b93e11a012",
-      "block": 78,
+      "tx": "0xdf01a499dab7688e59fcf39eb7d11028b865e40831cf8c83a96da9590be0499a",
+      "closeTx": "0xc1fc0df2388e9a8f8b0b958d2c6f217ace2bdf3193e0589cac227a4dca47020f",
+      "block": 75,
       "tradingDay": 20261208
     },
     {
@@ -387,9 +387,9 @@
       "received": "0.459540229885057471 ANT",
       "clearingPriceUsdg": "86.999999999999999991",
       "feeUsdg": "0.02",
-      "tx": "0xa38eab5a97ca3f58453008e690632d9643e3d0db0a8b03123fec6fc9f8f341a9",
-      "closeTx": "0x4b28019ee071d9de3c89570be96a40980f6e7d772c5ec0a9664c638885ac07c0",
-      "block": 79,
+      "tx": "0x1a9efde92fca72b0e68bcf5f24b09462eaf62f9bf4034ee61f741e6182197d19",
+      "closeTx": "0x8a936f92f152fd2f4d57496aa238c16bdeeab91734fc0ddb900b6c63b4b0cac4",
+      "block": 76,
       "tradingDay": 20261208
     },
     {
@@ -399,9 +399,9 @@
       "received": "0.454318181818181818 NVDA",
       "clearingPriceUsdg": "131.999999999999999995",
       "feeUsdg": "0.03",
-      "tx": "0x2fbb96d4a0476768d3d94d711a320a107789be02f9d124e3b4c6cce9c88818fe",
-      "closeTx": "0xd6fffc0dbf8bcfa1062a89ab6d8c5429170a55bbec21044bfac886998f4678b9",
-      "block": 97,
+      "tx": "0x8fcb8ce4241e3a6e157c12e59f330768df3c29e34dfa2c1185af89c43a00c899",
+      "closeTx": "0x6183190d9a97d2f23d6d046179e66947964a24e460a92986b6656a2ad229928d",
+      "block": 94,
       "tradingDay": 20261214
     },
     {
@@ -411,9 +411,9 @@
       "received": "0.454318181818181818 ANT",
       "clearingPriceUsdg": "87.999999999999999997",
       "feeUsdg": "0.02",
-      "tx": "0x97855590fae4969929623aace816fe0d956bc730f5b3f8e888224570b7c13a1b",
-      "closeTx": "0xd8216c33674a24182c75bd75f705a260a597cb50f1fd1add19de133642ec552f",
-      "block": 98,
+      "tx": "0x23bb542f5eb1ca4d1661dfe3eecb6b354a0aea5238dd87e5f0a73cbe24c38ac4",
+      "closeTx": "0xb8e57b13d836f1eb4c02a09ef4a94dd740f21843127575bdfc96c0a02180d8d2",
+      "block": 95,
       "tradingDay": 20261214
     },
     {
@@ -423,9 +423,9 @@
       "received": "0.444222222222222222 NVDA",
       "clearingPriceUsdg": "134.999999999999999998",
       "feeUsdg": "0.03",
-      "tx": "0x4f5b980f90aafa42bbc62384455b7dfe140be7a50ef87b236287d4ede2ea8bce",
-      "closeTx": "0xe6935e6446a954d795dcb75a7bd5b24db3d304dadd8c60e1d2eea23d30e87af6",
-      "block": 116,
+      "tx": "0xa5b9528178b291b2deb8ee63fe44eb3640043e314c61e89d087a12060082591a",
+      "closeTx": "0x448d3a821f55943d009e65363eb96b2a0e2b786076b44c16455d7e48eec33aef",
+      "block": 113,
       "tradingDay": 20261221
     },
     {
@@ -435,9 +435,9 @@
       "received": "0.449213483146067415 ANT",
       "clearingPriceUsdg": "88.999999999999999989",
       "feeUsdg": "0.02",
-      "tx": "0x634c46d0bf18fdc5c2a65aaa52fefeff252aa098ea52b2660078091ff57c416d",
-      "closeTx": "0x67a1bb82b985506a0c270fc5778389d0fc27531d448dcd110236bc2912bde312",
-      "block": 117,
+      "tx": "0x78647ad5bba3ca3095783b26a5149842957ae42241c0b371b2cee5722f695cea",
+      "closeTx": "0x2c5795babb75624ca9a35bdddfc49341f3e95e528162975d36f6944625ad488d",
+      "block": 114,
       "tradingDay": 20261221
     },
     {
@@ -447,9 +447,9 @@
       "received": "0.033720566534914361 NVDA",
       "clearingPriceUsdg": "227.699999999999999999",
       "feeUsdg": "0.003841",
-      "tx": "0xa156676c83220030fc5b297917c779cda5a28d13fde70c00c32923e28e82f158",
-      "closeTx": "0x027d4377971352c81da800f03ce5b4fb8a9f65216abb0dc2d246b2e35b163bea",
-      "block": 151,
+      "tx": "0xd5b40eca2faec62afcb4d26ac5fb0f53ae3d579b5a3af66c90dd35fdb18f64e5",
+      "closeTx": "0xb2a3895d72563467bb540cf3e12e054e0dfd1ef5ecde6c56b05a0a056f9e2114",
+      "block": 148,
       "tradingDay": 20261228
     },
     {
@@ -459,9 +459,9 @@
       "received": "1.036762104281587258 ANT",
       "clearingPriceUsdg": "88.999999999999999989",
       "feeUsdg": "0.046158",
-      "tx": "0x5410a7a8d4488c910209ae7382480ce6719b17c3ec2b77d5167993d839536f4d",
-      "closeTx": "0x740f77f273074cded71a71a27ce35ea1952a797026a7df3c060f3624ac51f28b",
-      "block": 152,
+      "tx": "0x6d2c3e3f8096d26254ce68872f455c0213d7381f6743ccf1acffb6aea3ff4fad",
+      "closeTx": "0xb4f42ee98fda06528b2be9fd2c63d22d11e74af443e380a046368283e1aa400e",
+      "block": 149,
       "tradingDay": 20261228
     },
     {
@@ -470,9 +470,9 @@
       "amount": "50",
       "to": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
       "leaf": 1,
-      "tx": "0xe443c0ee845c8522a9cd607fdbf26ea3d14208c17126a699dc54fa8c681ff1ea",
-      "block": 154
+      "tx": "0x572b9139a41d70571c1bf7659d2d4050feefd481789fe7aaf5c2d7c5c17f62ed",
+      "block": 151
     }
   ],
-  "generatedAt": "2026-12-09T03:01:39.534Z"
+  "generatedAt": "2026-12-09T04:04:14.671Z"
 }

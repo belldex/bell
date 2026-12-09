@@ -52,21 +52,13 @@ const send = async (label, req) => {
   return r;
 };
 
-// 1. Discover all Nest accounts & activate any ready queued plans
+// 1. Discover all Nest accounts
 const count = Number(await pc.readContract({ address: factory, abi: NEST_FACTORY_ABI, functionName: 'nestCount' }));
 const nests = [];
 for (let i = 0; i < count; i++) {
   nests.push(await pc.readContract({ address: factory, abi: NEST_FACTORY_ABI, functionName: 'nestAt', args: [BigInt(i)] }));
 }
 console.log(`found ${nests.length} Nest account(s) on factory ${factory}`);
-
-const nowTs = (await pc.getBlock()).timestamp;
-for (const acct of nests) {
-  const readyAt = await pc.readContract({ address: acct, abi: NEST_ACCOUNT_ABI, functionName: 'pendingPlanReadyAt' });
-  if (readyAt > 0n && nowTs >= readyAt) {
-    await send(`activatePlan(${acct})`, { address: acct, abi: NEST_ACCOUNT_ABI, functionName: 'activatePlan', args: [] });
-  }
-}
 
 if (nests.length === 0) process.exit(0);
 

@@ -187,25 +187,21 @@ try {
   const aliceNest = await pc.readContract({ address: factoryDep.address, abi: NEST_FACTORY_ABI, functionName: 'nestOf', args: [alice.address] });
   const bobNest = await pc.readContract({ address: factoryDep.address, abi: NEST_FACTORY_ABI, functionName: 'nestOf', args: [bob.address] });
 
-  // Queue plans (Alice: 100 USDG weekly 60/40; Bob: 200 USDG weekly 50/50)
+  // Set plans immediately (Alice: 100 USDG weekly 60/40; Bob: 200 USDG weekly 50/50)
   await sendTx(wAlice, {
-    address: aliceNest, abi: NEST_ACCOUNT_ABI, functionName: 'queuePlan',
+    address: aliceNest, abi: NEST_ACCOUNT_ABI, functionName: 'setPlan',
     args: [{ contributionUsdg: 100_000_000n, cadence: 1, assets: [nvda, ant], weightsBps: [6000, 4000], driftBps: 500 }],
   });
   await sendTx(wBob, {
-    address: bobNest, abi: NEST_ACCOUNT_ABI, functionName: 'queuePlan',
+    address: bobNest, abi: NEST_ACCOUNT_ABI, functionName: 'setPlan',
     args: [{ contributionUsdg: 200_000_000n, cadence: 1, assets: [nvda, ant], weightsBps: [5000, 5000], driftBps: 500 }],
   });
 
-  // Deposit USDG & activate after 24h timelock
+  // Deposit USDG
   await sendTx(wAlice, { address: usdg, abi: ERC20_ABI, functionName: 'approve', args: [aliceNest, 1_000_000_000n] });
   await sendTx(wAlice, { address: aliceNest, abi: NEST_ACCOUNT_ABI, functionName: 'depositUsdg', args: [1_000_000_000n] });
   await sendTx(wBob, { address: usdg, abi: ERC20_ABI, functionName: 'approve', args: [bobNest, 1_000_000_000n] });
   await sendTx(wBob, { address: bobNest, abi: NEST_ACCOUNT_ABI, functionName: 'depositUsdg', args: [1_000_000_000n] });
-
-  await warpTo(DAY1_OPEN - 1n * 86400n);
-  await sendTx(wAlice, { address: aliceNest, abi: NEST_ACCOUNT_ABI, functionName: 'activatePlan', args: [] });
-  await sendTx(wBob, { address: bobNest, abi: NEST_ACCOUNT_ABI, functionName: 'activatePlan', args: [] });
 
   const calAbi = parseAbi(['function setRegularSession(bytes32,uint64,uint64)']);
   const refAbi = parseAbi(['function setPrice(uint128,uint64)']);

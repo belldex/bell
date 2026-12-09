@@ -37,7 +37,7 @@ const A = ({ path, children }: { path: string; children: React.ReactNode }) => (
 
 function NestLifecycleDiagram() {
   const steps = [
-    { x: 30, title: "1. PLAN", sub: "24h timelock", sub2: "user weights" },
+    { x: 30, title: "1. PLAN", sub: "instant setup", sub2: "user weights" },
     { x: 162, title: "2. FUND", sub: "personal USDG", sub2: "5k cap, unpooled" },
     { x: 294, title: "3. AGGREGATE", sub: "NestCloseRouter", sub2: "15:50-16:00 ET" },
     { x: 426, title: "4. CLOSE PRINT", sub: "AUCTION only", sub2: "refund fallback" },
@@ -223,7 +223,7 @@ export function NestPage() {
                   <tr>
                     <td><code>NestAccount</code></td>
                     <td className="nest-wrap">Holds one owner&apos;s unpooled USDG and stock tokens, stores the active <code>Plan</code> (up to 5 admitted assets, <code>WEEKLY</code> or <code>DAILY</code>), and enforces the 5,000 USDG close-valued cap.</td>
-                    <td className="nest-wrap">24-hour timelock on plan changes; ECDSA + SHRINCS required for every withdrawal; 72-hour SHRINCS-only recovery escape and exhausted-leaf liveness escape.</td>
+                    <td className="nest-wrap">Instant <code>setPlan()</code> via owner wallet; ECDSA + SHRINCS required for every withdrawal; 72-hour SHRINCS-only recovery escape and exhausted-leaf liveness escape.</td>
                   </tr>
                   <tr>
                     <td><code>NestCloseRouter</code></td>
@@ -250,7 +250,7 @@ export function NestPage() {
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Nine claims, replayed from Robinhood Chain</h2></div>
             <p className="up-sec__lede">
-              A claim stays <code>PENDING</code> until Robinhood Chain mainnet holds its evidence. Four claims (<code>N1</code>, <code>N2</code>, <code>N7</code>, <code>N8</code>) are proven live on mainnet today; two funded Nests have queued 24-hour plans ready for live closing auctions (<code>N3</code>–<code>N6</code>, <code>N9</code>).
+              A claim stays <code>PENDING</code> until Robinhood Chain mainnet holds its evidence. Four claims (<code>N1</code>, <code>N2</code>, <code>N7</code>, <code>N8</code>) are proven live on mainnet today; two funded Nests have active plans ready for the next closing-auction window (<code>N3</code>–<code>N6</code>, <code>N9</code>).
             </p>
             <div className="up-claims">
               {proof.claims.map((c) => {

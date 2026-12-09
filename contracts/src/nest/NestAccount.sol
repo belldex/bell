@@ -16,28 +16,17 @@ interface INestAssetRegistry {
 /// @title NestAccount
 /// @notice Personal, non-custodial, unpooled long-term account for tokenized stocks executed exclusively at BELL's official on-chain close.
 /// @dev Deployed one-per-wallet by NestFactory. No admin, no proxy, no pause, no pooled funds.
-///      Plan changes require ECDSA alone with a 24-hour timelock. Outbound withdrawals require ECDSA + SHRINCS two-key verification,
-///      with a 72-hour SHRINCS-only escape hatch to the registered recovery address.
+///      Plans take effect immediately via the owner's wallet (a plan never sends funds out). Outbound withdrawals require
+///      ECDSA + SHRINCS two-key verification, with a 72-hour SHRINCS-only escape hatch to the registered recovery address.
 contract NestAccount is ShrincsTwoKey {
     using SafeERC20 for IERC20;
 
     error NotRouter();
     error BadPlan();
-    error NoPendingPlan();
-    error PlanTimelockActive();
     error ZeroAmount();
     error AboveCap(uint256 valueUsdg, uint256 capUsdg);
 
-    event PlanQueued(
-        uint256 contributionUsdg,
-        uint8 cadence,
-        address[] assets,
-        uint16[] weightsBps,
-        uint16 driftBps,
-        uint64 readyAt
-    );
-    event PlanCancelled();
-    event PlanActivated(
+    event PlanUpdated(
         uint256 contributionUsdg,
         uint8 cadence,
         address[] assets,
@@ -60,7 +49,6 @@ contract NestAccount is ShrincsTwoKey {
     event EscapeAssetSwept(address indexed asset, uint256 amount, address indexed to);
 
     bytes32 public constant WITHDRAW = keccak256("WITHDRAW");
-    uint64 public constant PLAN_DELAY = 24 hours;
 
     address public immutable FACTORY;
     address public immutable ROUTER;
@@ -71,9 +59,7 @@ contract NestAccount is ShrincsTwoKey {
     uint256 public immutable ACCOUNT_CAP_USDG;
 
     NestTypes.Plan private _activePlan;
-    NestTypes.Plan private _pendingPlan;
     bool public hasActivePlan;
-    uint64 public pendingPlanReadyAt;
 
     mapping(address asset => uint32) public lastExecutedDay;
     mapping(address asset => uint32) public lastExecutedWeek;
@@ -109,39 +95,14 @@ contract NestAccount is ShrincsTwoKey {
         ACCOUNT_CAP_USDG = accountCapUsdg_;
     }
 
-    // ------------------------------------------------------------------ plan management (ECDSA + 24h timelock)
+    // ------------------------------------------------------------------ plan management (ECDSA, immediate)
 
-    /// @notice Queue a new contribution and allocation plan. Takes effect after 24 hours so a stolen wallet key cannot redirect buys instantly.
-    function queuePlan(NestTypes.Plan calldata plan) external onlyOwner {
+    /// @notice Set or update the contribution and allocation plan immediately (a plan never moves funds out of this Nest).
+    function setPlan(NestTypes.Plan calldata plan) external onlyOwner {
         _validatePlan(plan);
-        _pendingPlan = plan;
-        uint64 readyAt = uint64(block.timestamp) + PLAN_DELAY;
-        pendingPlanReadyAt = readyAt;
-        emit PlanQueued(plan.contributionUsdg, plan.cadence, plan.assets, plan.weightsBps, plan.driftBps, readyAt);
-    }
-
-    function cancelPendingPlan() external onlyOwner {
-        if (pendingPlanReadyAt == 0) revert NoPendingPlan();
-        delete _pendingPlan;
-        pendingPlanReadyAt = 0;
-        emit PlanCancelled();
-    }
-
-    /// @notice Permissionlessly activate the queued plan once the 24-hour timelock has passed.
-    function activatePlan() external {
-        if (pendingPlanReadyAt == 0) revert NoPendingPlan();
-        if (block.timestamp < pendingPlanReadyAt) revert PlanTimelockActive();
-        _activePlan = _pendingPlan;
-        delete _pendingPlan;
-        pendingPlanReadyAt = 0;
+        _activePlan = plan;
         hasActivePlan = true;
-        emit PlanActivated(
-            _activePlan.contributionUsdg,
-            _activePlan.cadence,
-            _activePlan.assets,
-            _activePlan.weightsBps,
-            _activePlan.driftBps
-        );
+        emit PlanUpdated(plan.contributionUsdg, plan.cadence, plan.assets, plan.weightsBps, plan.driftBps);
     }
 
     // ------------------------------------------------------------------ deposits (ECDSA alone, capped at 5,000 USDG)
@@ -213,10 +174,6 @@ contract NestAccount is ShrincsTwoKey {
 
     function activePlan() external view returns (NestTypes.Plan memory) {
         return _activePlan;
-    }
-
-    function pendingPlan() external view returns (NestTypes.Plan memory) {
-        return _pendingPlan;
     }
 
     /// @notice Value of one asset balance in USDG raw units, priced strictly from CloseRegistry (auction close preferred, latest close fallback for cap).

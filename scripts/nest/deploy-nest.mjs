@@ -12,6 +12,7 @@ import { createPublicClient, createWalletClient, encodeDeployData, http, parseAb
 import { ADDR, CAP_USDG, NEST_FACTORY_ABI, account, artifact, loadEnv, root } from './common.mjs';
 
 const broadcast = process.argv.includes('--broadcast');
+const forceRedeploy = process.argv.includes('--force');
 const env = loadEnv();
 const rpc = env.RH_MAINNET_RPC_SECONDARY || env.RH_MAINNET_RPC_PRIMARY;
 if (!rpc) throw new Error('RH_MAINNET_RPC_SECONDARY or RH_MAINNET_RPC_PRIMARY is required');
@@ -21,8 +22,8 @@ const chainId = await pc.getChainId();
 if (chainId !== ADDR.chainId) throw new Error(`Expected chain ${ADDR.chainId}, got ${chainId}`);
 
 const deployOut = path.join(root, 'evidence/nest/deploy.json');
-if (broadcast && existsSync(deployOut)) {
-  throw new Error('evidence/nest/deploy.json already exists: NestFactory is already deployed');
+if (broadcast && !forceRedeploy && existsSync(deployOut)) {
+  throw new Error('evidence/nest/deploy.json already exists: pass --force to redeploy');
 }
 
 // Verify every live dependency contract has code and expected bindings
@@ -103,14 +104,16 @@ if (!broadcast) {
 }
 
 if (!deployer) throw new Error('RH_MAINNET_DEPLOYER_PRIVATE_KEY is required for --broadcast');
-if (balance < gas * gasPrice * 2n) throw new Error('Insufficient ETH with 2x safety margin: nothing sent');
+if (balance < (gas * gasPrice * 12n) / 10n) throw new Error('Insufficient ETH with 1.2x safety margin: nothing sent');
 
 const wc = createWalletClient({ account: deployer, transport: http(rpc) });
 const hash = await wc.deployContract({
   abi: factoryArt.abi,
   bytecode: factoryArt.bytecode.object,
   args,
-  gas: (gas * 13n) / 10n,
+  gas: (gas * 112n) / 100n,
+  maxFeePerGas: (gasPrice * 115n) / 100n,
+  maxPriorityFeePerGas: 0n,
 });
 const receipt = await pc.waitForTransactionReceipt({ hash });
 if (receipt.status !== 'success' || !receipt.contractAddress) {

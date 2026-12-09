@@ -155,7 +155,7 @@ export function NestStatementPage({ addressParam }: { addressParam: string }) {
                     <em>
                       {stmt.plan.allocations.length
                         ? `$${stmt.plan.contributionUsdg} ${stmt.plan.cadence} (${stmt.plan.allocations.map((a) => `${a.symbol} ${a.weightBps / 100}%`).join(" / ")})`
-                        : "Queued (24h timelock)"}
+                        : "No plan set"}
                     </em>
                   </li>
                   <li><span>Total fees paid</span><em>${Number(stmt.totalFeesUsdg).toFixed(4)} USDG</em></li>
@@ -171,9 +171,9 @@ export function NestStatementPage({ addressParam }: { addressParam: string }) {
             <div className="up-sec__head"><h2>Daily close snapshots</h2></div>
             {days.length === 0 ? (
               <div className="nest-panel">
-                <h3>Queued for first official close</h3>
+                <h3>Active and ready for next official close</h3>
                 <p>
-                  This live mainnet Nest account is funded and its 2-stock plan (NVDA + ANT) is queued behind the mandatory 24-hour plan timelock. Daily close rows populate automatically after the first closing-auction cycle executes.
+                  This live mainnet Nest account is funded and its 2-stock plan (NVDA + ANT) is active immediately. Daily close rows populate automatically after the next 15:50–16:00 ET closing-auction cycle executes.
                 </p>
                 <div className="up-actions">
                   <a className="up-btn up-btn--solid" href="/nest/rehearsal/">View 4-week rehearsal statement</a>

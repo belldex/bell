@@ -126,7 +126,7 @@ contract NestInvariantTest is NestTestBase {
             nests[i] = acct;
 
             vm.prank(owners[i]);
-            NestAccount(acct).queuePlan(
+            NestAccount(acct).setPlan(
                 NestTypes.Plan({
                     contributionUsdg: contribs[i],
                     cadence: NestTypes.CADENCE_DAILY,
@@ -141,11 +141,6 @@ contract NestInvariantTest is NestTestBase {
             usdg.approve(acct, contribs[i]);
             NestAccount(acct).depositUsdg(contribs[i]);
             vm.stopPrank();
-        }
-
-        vm.warp(block.timestamp + 24 hours);
-        for (uint256 i; i < 3; ++i) {
-            NestAccount(nests[i]).activatePlan();
         }
 
         uint64 openTs = 1796653800;

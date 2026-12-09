@@ -1,11 +1,11 @@
 {
   "chainId": 4663,
-  "deployedAt": "2026-12-09T03:42:43.423Z",
+  "deployedAt": "2026-12-09T04:06:21.892Z",
   "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
-  "deployTx": "0xf6c8f30669e473640a6684650e810efa9f3624b4c56d0c2bca7365fdc60a847e",
-  "block": 133593757,
-  "factory": "0x161de8af12bed3a63b2f9286e80858929476a590",
-  "router": "0x7b7772B1D747Dd484D6E65bfF405147470253De8",
+  "deployTx": "0x7369ccb26eb6bde002daf74470432bc1985c272dcea44b45bec7b1d09c9b7765",
+  "block": 133606590,
+  "factory": "0x59962fa1933e9a853de86b60335a44776f4a0448",
+  "router": "0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd",
   "constructor": {
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
     "closeRegistry": "0x60550cab912Ec7132CeDab638d258F349f4AEa58",

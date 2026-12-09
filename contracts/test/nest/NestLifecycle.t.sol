@@ -304,9 +304,9 @@ contract NestLifecycleTest is NestTestBase {
         weightsB[0] = 5000;
         weightsB[1] = 5000;
 
-        // Queue plans (24h timelock)
+        // Set plans immediately (zero timelock)
         vm.prank(alice);
-        aNest.queuePlan(
+        aNest.setPlan(
             NestTypes.Plan({
                 contributionUsdg: 100_000_000, // 100 USDG
                 cadence: NestTypes.CADENCE_WEEKLY,
@@ -316,7 +316,7 @@ contract NestLifecycleTest is NestTestBase {
             })
         );
         vm.prank(bob);
-        bNest.queuePlan(
+        bNest.setPlan(
             NestTypes.Plan({
                 contributionUsdg: 200_000_000, // 200 USDG
                 cadence: NestTypes.CADENCE_WEEKLY,
@@ -325,14 +325,8 @@ contract NestLifecycleTest is NestTestBase {
                 driftBps: 500
             })
         );
-
-        // Cannot activate before 24 hours
-        vm.expectRevert(NestAccount.PlanTimelockActive.selector);
-        aNest.activatePlan();
-
-        vm.warp(block.timestamp + 24 hours);
-        aNest.activatePlan();
-        bNest.activatePlan();
+        assertTrue(aNest.hasActivePlan());
+        assertTrue(bNest.hasActivePlan());
 
         // Deposit USDG into personal unpooled accounts
         usdg.mint(alice, 1_000_000_000);
