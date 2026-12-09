@@ -37,3 +37,5 @@ contracts/pq/.env.local
 contracts/pq/deployments/*.local.json
 contracts/out-pq/
 contracts/cache-pq/
+contracts/out-nest/
+contracts/cache-nest/

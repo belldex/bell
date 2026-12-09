@@ -1,0 +1,26 @@
+{
+  "chainId": 4663,
+  "deployedAt": "2026-12-09T03:42:43.423Z",
+  "deployer": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+  "deployTx": "0xf6c8f30669e473640a6684650e810efa9f3624b4c56d0c2bca7365fdc60a847e",
+  "block": 133593757,
+  "factory": "0x161de8af12bed3a63b2f9286e80858929476a590",
+  "router": "0x7b7772B1D747Dd484D6E65bfF405147470253De8",
+  "constructor": {
+    "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "closeRegistry": "0x60550cab912Ec7132CeDab638d258F349f4AEa58",
+    "assetRegistry": "0xb02cD68bCB8D3C624b7E3AfD3a9F48a4C64D9b18",
+    "verifier": "0x0A02a186b905C9905DbA5Bba53882199821F794e",
+    "shrincsVerifier": "0x0491db4e64856e94E1aD3c33f49C351530B83107",
+    "feeRecipient": "0x58Cd82a008cB9a6c0c605991b40a09BD6aa1a6fC",
+    "accountCapUsdg": "5000000000"
+  },
+  "compiler": {
+    "profile": "nest",
+    "solc": "0.8.26",
+    "optimizerRuns": 200,
+    "viaIr": true,
+    "bytecodeHash": "ipfs"
+  },
+  "note": "Immutable contracts, no owner, no proxy. Not independently audited."
+}

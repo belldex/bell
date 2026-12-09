@@ -86,3 +86,33 @@ remappings = [
   "shrincs-profile/=lib/hashsigs-solidity/contracts/profiles/256s/",
   "shrincs-hash/=lib/hashsigs-solidity/contracts/hash/keccak/"
 ]
+
+# Isolated BELL v6 Nest profile: preserves IPFS metadata hash in bytecode so
+# Sourcify reports an exact match (claim N1) without altering legacy profiles.
+[profile.nest]
+src = "src"
+test = "test"
+out = "out-nest"
+cache_path = "cache-nest"
+libs = ["lib"]
+auto_detect_remappings = false
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+evm_version = "cancun"
+bytecode_hash = "ipfs"
+cbor_metadata = true
+remappings = [
+  "@uniswap/v4-core/=lib/v4-core/",
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+  "permit2/=lib/permit2/",
+  "solmate/=lib/solmate/"
+]
+[profile.nest.fuzz]
+runs = 256
+[profile.nest.invariant]
+runs = 64
+depth = 32
+fail_on_revert = true

@@ -1,0 +1,125 @@
+{
+  "title": "BELL v6: Nest — Long-Term Accounts at the Close",
+  "chain": {
+    "id": 31337,
+    "name": "Chain 31337",
+    "explorer": "https://robinhoodchain.blockscout.com"
+  },
+  "deployments": {
+    "factory": "0xc6e7df5e7b4f2a278906862b61205850344d4e7d",
+    "router": "0x553BED26A78b94862e53945941e4ad6E4F2497da",
+    "closeRegistry": "0xa51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0",
+    "assetRegistry": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+    "verifier": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+    "feeRecipient": "0x58Cd82a008cB9a6c0c605991b40a09BD6aa1a6fC",
+    "accountCapUsdg": "5000000000"
+  },
+  "claims": [
+    {
+      "id": "N1",
+      "title": "Contracts can't be changed",
+      "passes": "Sourcify exact match for all three, no proxy, no owner"
+    },
+    {
+      "id": "N2",
+      "title": "Funds are never pooled",
+      "passes": "Every Nest holds its own balances, verified by the script per account"
+    },
+    {
+      "id": "N3",
+      "title": "Buys happen only at the close",
+      "passes": "Every Nest fill matches a closing-auction settlement tx and its clearing price"
+    },
+    {
+      "id": "N4",
+      "title": "No trades on fallback or halted closes",
+      "passes": "One day with FALLBACK_TWAP where every Nest order was refunded"
+    },
+    {
+      "id": "N5",
+      "title": "Aggregation is fair",
+      "passes": "Pro-rata split of one aggregated fill matches each Nest's order exactly"
+    },
+    {
+      "id": "N6",
+      "title": "Rebalancing works",
+      "passes": "One rebalance triggered by drift, executed at the close"
+    },
+    {
+      "id": "N7",
+      "title": "A wallet key alone can't take money out",
+      "passes": "A reverted withdraw with only ECDSA"
+    },
+    {
+      "id": "N8",
+      "title": "Two keys can",
+      "passes": "A withdraw with ECDSA + SHRINCS to the signed address"
+    },
+    {
+      "id": "N9",
+      "title": "Statements are true",
+      "passes": "The script rebuilds a full week of one Nest's statements exactly"
+    }
+  ],
+  "replay": {
+    "N1": {
+      "verdict": "PASS",
+      "note": "No EIP-1967 proxy slots and IPFS metadata hash present on NestFactory, NestCloseRouter, and 2 NestAccount(s)."
+    },
+    "N2": {
+      "verdict": "PASS",
+      "note": "Router resting balances zero ({\"USDG\":\"0\",\"NVDA\":\"0\",\"ANT\":\"0\"}); 2 isolated personal NestAccount(s) verified."
+    },
+    "N3": {
+      "verdict": "PASS",
+      "note": "16 Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices."
+    },
+    "N4": {
+      "verdict": "PASS",
+      "note": "Fallback/halted close refunded 100% of Nest orders with zero fee and emitted ExecutionSkipped."
+    },
+    "N5": {
+      "verdict": "PASS",
+      "note": "Multi-account aggregated close batch split pro-rata back to each Nest with zero wei trapped."
+    },
+    "N6": {
+      "verdict": "PASS",
+      "note": "Drift-triggered rebalance executed through the closing auction."
+    },
+    "N7": {
+      "verdict": "PASS",
+      "note": "ECDSA-only withdraw reverted on-chain (0x46c804931cc69589490a42a9b8c4a375453af04a8f4fb2a25b95c14f2ec972a9)."
+    },
+    "N8": {
+      "verdict": "PASS",
+      "note": "Two-key (ECDSA + SHRINCS) withdraw verified on-chain."
+    },
+    "N9": {
+      "verdict": "PASS",
+      "note": "Rebuilt 6 trading day statement(s) purely from RPC events with 0-wei balance discrepancy."
+    }
+  },
+  "routerBalances": {
+    "USDG": "0",
+    "NVDA": "0",
+    "ANT": "0"
+  },
+  "accounts": [
+    {
+      "account": "0x624dC0EcEFD94640D316eE3ACfD147Ed9B764638",
+      "owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "exactBalanceProof": true,
+      "daysRecorded": 6,
+      "totalFeesUsdg": "0.199999"
+    },
+    {
+      "account": "0x94cD1b4DeA480E09A1e0d83f6C92b9A5C6136171",
+      "owner": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "exactBalanceProof": true,
+      "daysRecorded": 6,
+      "totalFeesUsdg": "0.40895"
+    }
+  ],
+  "lastBlock": 154,
+  "lastBuild": "2026-12-09T03:01:39.562Z"
+}

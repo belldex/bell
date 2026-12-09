@@ -1,0 +1,34 @@
+{
+  "chainId": 4663,
+  "nestAccount": "0x2989B1E8B702e579f66F323f7D3dd0ab344ac682",
+  "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
+  "recoveryAddress": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+  "pqKeyCommitment": "0x078178944877bc58ded1c828ca0162b2449377857c018deb83db9a926834d1e0",
+  "createdTx": "0x2b00a6b0b9a34caf07f10d18b5ff322760a3883e59fe51a2dd2c3b054b4947c3",
+  "plan": {
+    "contributionUsdg": "0",
+    "cadence": "DAILY",
+    "driftBps": 0,
+    "allocations": []
+  },
+  "exactBalanceProof": true,
+  "liveBalances": {
+    "USDG": {
+      "live": "0.25",
+      "replayed": "0.25",
+      "exact": true
+    }
+  },
+  "totalFeesUsdg": "0",
+  "dailyStatements": [],
+  "activity": [
+    {
+      "type": "DEPOSIT",
+      "asset": "USDG",
+      "amount": "0.25",
+      "tx": "0x8926cdd25aa854588aff5d1e3a10dac501b6ba3de3897167a4908ccf11bedeed",
+      "block": 133594745
+    }
+  ],
+  "generatedAt": "2026-12-09T03:45:36.388Z"
+}

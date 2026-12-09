@@ -1,0 +1,69 @@
+name: BELL v6 Nest Close Runner
+
+# Runs on weekdays during the 15:50-16:00 ET closing window to activate any ready 24h plans,
+# submit aggregated NestCloseRouter batches for NVDA & ANT, distribute fills/refunds after close,
+# and update evidence/nest/proof.json + /nest statement snapshots.
+
+on:
+  schedule:
+    - cron: "52 20 * * 1-5" # 15:52 EST (standard time)
+    - cron: "52 19 * * 1-5" # 15:52 EDT (daylight time)
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Dry run only (simulate without broadcasting)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  nest-close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: bell-nest-close
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.15.0
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 9.15.0
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Run Nest close cycle
+        env:
+          RH_MAINNET_RPC_PRIMARY: ${{ secrets.RH_MAINNET_RPC_PRIMARY }}
+          RH_MAINNET_DEPLOYER_PRIVATE_KEY: ${{ secrets.RH_MAINNET_DEPLOYER_PRIVATE_KEY }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          flags="--broadcast"
+          if [ "$DRY" = "true" ]; then flags="--no-wait"; fi
+          node scripts/nest/run-close-cycle.mjs $flags
+
+      - name: Rebuild Nest proof & statements
+        env:
+          RH_MAINNET_RPC_PRIMARY: ${{ secrets.RH_MAINNET_RPC_PRIMARY }}
+        run: |
+          node scripts/nest/verify-nest.mjs
+          cp evidence/nest/proof.json apps/web/components/nest/nest-proof.json
+          cp evidence/nest/statements/*.json apps/web/components/nest/ 2>/dev/null || true
+
+      - name: Commit updated Nest evidence
+        run: |
+          git config user.name "bell-keeper"
+          git config user.email "bell-keeper@users.noreply.github.com"
+          if [ -n "$(git status --porcelain evidence/nest apps/web/components/nest)" ]; then
+            git add evidence/nest/proof.json evidence/nest/statements apps/web/components/nest/nest-proof.json
+            git commit -m "chore(nest): update daily statements and proof ledger"
+            git push origin HEAD:main
+          fi

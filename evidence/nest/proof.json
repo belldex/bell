@@ -1,0 +1,132 @@
+{
+  "title": "BELL v6: Nest — Long-Term Accounts at the Close",
+  "chain": {
+    "id": 4663,
+    "name": "Robinhood Chain",
+    "explorer": "https://robinhoodchain.blockscout.com"
+  },
+  "deployments": {
+    "factory": "0x161de8af12bed3a63b2f9286e80858929476a590",
+    "router": "0x7b7772B1D747Dd484D6E65bfF405147470253De8",
+    "closeRegistry": "0x60550cab912Ec7132CeDab638d258F349f4AEa58",
+    "assetRegistry": "0xb02cD68bCB8D3C624b7E3AfD3a9F48a4C64D9b18",
+    "verifier": "0x0A02a186b905C9905DbA5Bba53882199821F794e",
+    "feeRecipient": "0x58Cd82a008cB9a6c0c605991b40a09BD6aa1a6fC",
+    "accountCapUsdg": "5000000000"
+  },
+  "claims": [
+    {
+      "id": "N1",
+      "title": "Contracts can't be changed",
+      "passes": "Sourcify exact match for all three, no proxy, no owner"
+    },
+    {
+      "id": "N2",
+      "title": "Funds are never pooled",
+      "passes": "Every Nest holds its own balances, verified by the script per account"
+    },
+    {
+      "id": "N3",
+      "title": "Buys happen only at the close",
+      "passes": "Every Nest fill matches a closing-auction settlement tx and its clearing price"
+    },
+    {
+      "id": "N4",
+      "title": "No trades on fallback or halted closes",
+      "passes": "One day with FALLBACK_TWAP where every Nest order was refunded"
+    },
+    {
+      "id": "N5",
+      "title": "Aggregation is fair",
+      "passes": "Pro-rata split of one aggregated fill matches each Nest's order exactly"
+    },
+    {
+      "id": "N6",
+      "title": "Rebalancing works",
+      "passes": "One rebalance triggered by drift, executed at the close"
+    },
+    {
+      "id": "N7",
+      "title": "A wallet key alone can't take money out",
+      "passes": "A reverted withdraw with only ECDSA"
+    },
+    {
+      "id": "N8",
+      "title": "Two keys can",
+      "passes": "A withdraw with ECDSA + SHRINCS to the signed address"
+    },
+    {
+      "id": "N9",
+      "title": "Statements are true",
+      "passes": "The script rebuilds a full week of one Nest's statements exactly"
+    }
+  ],
+  "replay": {
+    "N1": {
+      "verdict": "PASS",
+      "note": "Sourcify v2: NestFactory=exact_match, NestCloseRouter=exact_match, NestAccount=exact_match. Zero EIP-1967 proxy slots, no owner.",
+      "tx": "0xf6c8f30669e473640a6684650e810efa9f3624b4c56d0c2bca7365fdc60a847e"
+    },
+    "N2": {
+      "verdict": "PASS",
+      "note": "Router resting balances zero ({\"USDG\":\"0\"}); 2 isolated personal NestAccount(s) verified with 0-wei balance replay match.",
+      "tx": "0x94fb62947f483022e5279e8307f4c5e6218499d970844d6aa5b897a7b6f3a7b2"
+    },
+    "N3": {
+      "verdict": "PENDING",
+      "note": "Plans queued on mainnet (24h timelock); waiting for first scheduled closing-auction fill.",
+      "tx": null
+    },
+    "N4": {
+      "verdict": "PENDING",
+      "note": "No FALLBACK_TWAP or HALTED Nest close cycle recorded on mainnet yet.",
+      "tx": null
+    },
+    "N5": {
+      "verdict": "PENDING",
+      "note": "Two personal Nests funded and queued; waiting for first aggregated close batch fill.",
+      "tx": null
+    },
+    "N6": {
+      "verdict": "PENDING",
+      "note": "No drift-triggered rebalance executed on mainnet yet.",
+      "tx": null
+    },
+    "N7": {
+      "verdict": "PASS",
+      "note": "ECDSA-only withdraw reverted InvalidPQSignature on-chain.",
+      "tx": "0x695cd59efe6f4280b3f15e0c700cb10cf85f601e71afcbd3908d200f68050c33"
+    },
+    "N8": {
+      "verdict": "PASS",
+      "note": "Two-key (ECDSA + real Quip SHRINCS) withdraw succeeded on-chain against HashSigVerifier.",
+      "tx": "0x58053d5a9e900d64ee632e15121c0e91bebe9b7b17976cabf0202d79d8fb33a2"
+    },
+    "N9": {
+      "verdict": "PENDING",
+      "note": "Current live account balances replay to 0-wei; waiting for 4+ trading days of closes to pass full-week statement claim.",
+      "tx": "0x94fb62947f483022e5279e8307f4c5e6218499d970844d6aa5b897a7b6f3a7b2"
+    }
+  },
+  "routerBalances": {
+    "USDG": "0"
+  },
+  "accounts": [
+    {
+      "account": "0x69B94D4a53bb1bc575B8C019bc7b9F7670821A47",
+      "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
+      "exactBalanceProof": true,
+      "daysRecorded": 0,
+      "totalFeesUsdg": "0"
+    },
+    {
+      "account": "0x2989B1E8B702e579f66F323f7D3dd0ab344ac682",
+      "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "exactBalanceProof": true,
+      "daysRecorded": 0,
+      "totalFeesUsdg": "0"
+    }
+  ],
+  "lastBlock": 133595173,
+  "lastBuild": "2026-12-09T03:45:36.916Z"
+}
