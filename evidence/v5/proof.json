@@ -58,12 +58,12 @@
       "note": "Sourcify reports a match, exact on 0 of 5. The build carries no metadata hash, so exact needs a rebuild and a redeploy. No proxy slots set."
     },
     "V5-2": {
-      "verdict": "PARTIAL",
-      "note": "The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen. No order has been accepted yet, so the open side of the window is still to show."
+      "verdict": "PASS",
+      "note": "The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen, and all 3 accepted orders were placed inside their window."
     },
     "V5-3": {
-      "verdict": "PENDING",
-      "note": "No AUCTION close with at least two orders from different wallets yet."
+      "verdict": "PASS",
+      "note": "NVDA 20261208: 3 orders from 2 wallets, cleared at 130.234511999999999993 for 0.007671, recomputed from the OrderSubmitted events. Team wallets placed these orders unless the table says otherwise."
     },
     "V5-4": {
       "verdict": "PASS",
@@ -78,8 +78,8 @@
       "note": "An order outside the 150 bps band reverted with OutOfBand."
     },
     "V5-7": {
-      "verdict": "PENDING",
-      "note": "The Specialist registry V2 is deployed but has recorded no closing cycle yet."
+      "verdict": "PASS",
+      "note": "1 closing cycles recorded as D3 and 1 epochs scored with D3 measured."
     },
     "V5-8": {
       "verdict": "PENDING",
@@ -114,6 +114,30 @@
       "owners": 0,
       "block": 132550323,
       "tx": "0x6a14e4eefcec669ce6b8e29df65319b4dbfb2137e312f6f77cede9d2c35ec6b9"
+    },
+    {
+      "stock": "NVDA",
+      "tradingDay": 20261208,
+      "source": "AUCTION",
+      "price": "130.234511999999999993",
+      "matchedVolume": "0.007671",
+      "referencePrice": "130.36487687",
+      "orders": 3,
+      "owners": 2,
+      "block": 133365987,
+      "tx": "0x5d2fce6c0431ab89775601019ad5609d3e48d173e53a70abcac6e6ddea8ef9c1"
+    },
+    {
+      "stock": "ANT",
+      "tradingDay": 20261208,
+      "source": "FALLBACK_TWAP",
+      "price": "87.273588233976500823",
+      "matchedVolume": "0",
+      "referencePrice": "0",
+      "orders": 0,
+      "owners": 0,
+      "block": 133366572,
+      "tx": "0xfa970529361691385d7e628ef364a94f8b906899c10b65934ec277b056ca1df1"
     }
   ],
   "session": {
@@ -140,13 +164,13 @@
       "date": "2026-12-07T15:31:57.000Z",
       "registry": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
       "tx": "0x3d249db5ad3faa826935f2c927399031fb57a7e97d1736eea7e09512220d9f73",
-      "verdict": "PENDING"
+      "verdict": "PASS"
     },
     "close": {
-      "date": "20261207",
-      "source": "NO_CLOSE",
-      "price": "0",
-      "tx": "0x8773331c9a2368ee19104a55816e08c992691548f1044f42ca41a74d1970a752"
+      "date": "20261208",
+      "source": "AUCTION",
+      "price": "130.234511999999999993",
+      "tx": "0x5d2fce6c0431ab89775601019ad5609d3e48d173e53a70abcac6e6ddea8ef9c1"
     }
   },
   "deployments": {
@@ -158,6 +182,6 @@
     "specialistV2": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
     "upstairsV11": "0x248e8efeb271627ea704e0468d17a6c9e9d53a23"
   },
-  "lastBlock": 132700886,
-  "lastBuild": "2026-12-08T01:27:30.096Z"
+  "lastBlock": 133513846,
+  "lastBuild": "2026-12-09T01:21:49.712Z"
 }
