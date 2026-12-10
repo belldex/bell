@@ -1,30 +1,30 @@
-name: BELL v6 Nest Close Runner
+name: BELL v6 Nest Snapshot
 
-# Runs on weekdays during the 15:50-16:00 ET closing window to activate any ready 24h plans,
-# submit aggregated NestCloseRouter batches for NVDA & ANT, distribute fills/refunds after close,
-# and update evidence/nest/proof.json + /nest statement snapshots.
+# Read-only post-close statement & proof snapshot (mirrors revenue-daily.yml).
+# Onchain close execution (submitBatch, counterparty ANT sell, distributeBatch) runs on Cloudflare Worker `bell-close`.
 
 on:
   schedule:
-    - cron: "45 20 * * 1-5" # 15:45 EST (5 min early to absorb cron jitter, waits for 15:50 OPEN)
-    - cron: "45 19 * * 1-5" # 15:45 EDT (5 min early to absorb cron jitter, waits for 15:50 OPEN)
+    - cron: "31 2 * * 2-6" # ~09:31 WIB / 21:31 ET after close + settlement settle
   workflow_dispatch:
     inputs:
-      dry:
-        description: "Dry run only (simulate without broadcasting)"
+      verify_only:
+        description: "Only verify without committing"
         type: boolean
         default: false
 
 permissions:
   contents: write
+  actions: write
+
+concurrency:
+  group: bell-nest-snapshot
+  cancel-in-progress: false
 
 jobs:
-  nest-close:
+  snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    concurrency:
-      group: bell-nest-close
-      cancel-in-progress: false
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
@@ -40,31 +40,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Run Nest close cycle
-        env:
-          RH_MAINNET_RPC_PRIMARY: ${{ secrets.RH_MAINNET_RPC_PRIMARY }}
-          RH_MAINNET_DEPLOYER_PRIVATE_KEY: ${{ secrets.RH_MAINNET_DEPLOYER_PRIVATE_KEY }}
-          DRY: ${{ inputs.dry }}
-        run: |
-          flags="--broadcast"
-          if [ "$DRY" = "true" ]; then flags="--no-wait"; fi
-          node scripts/nest/run-close-cycle.mjs $flags
-
       - name: Rebuild Nest proof & statements
         env:
           RH_MAINNET_RPC_PRIMARY: ${{ secrets.RH_MAINNET_RPC_PRIMARY }}
+        run: node scripts/nest/verify-nest.mjs
+
+      - name: Commit snapshot and deploy Pages
+        if: ${{ !inputs.verify_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node scripts/nest/verify-nest.mjs
           cp evidence/nest/proof.json apps/web/components/nest/nest-proof.json
           cp evidence/nest/statements/0xec31cecab7d5b3d16c268c07cf5055d555adad91.json apps/web/components/nest/mainnet-nest-1.json 2>/dev/null || true
           cp evidence/nest/statements/0xba94795c8e4fc968be34d80a32c879d142c599cb.json apps/web/components/nest/mainnet-nest-2.json 2>/dev/null || true
-
-      - name: Commit updated Nest evidence
-        run: |
+          files="evidence/nest/proof.json evidence/nest/statements apps/web/components/nest/nest-proof.json apps/web/components/nest/mainnet-nest-1.json apps/web/components/nest/mainnet-nest-2.json"
+          if [ -z "$(git status --porcelain -- $files)" ]; then echo "nothing new"; exit 0; fi
           git config user.name "bell-keeper"
           git config user.email "bell-keeper@users.noreply.github.com"
-          if [ -n "$(git status --porcelain evidence/nest apps/web/components/nest)" ]; then
-            git add evidence/nest/proof.json evidence/nest/statements apps/web/components/nest/nest-proof.json apps/web/components/nest/mainnet-nest-1.json apps/web/components/nest/mainnet-nest-2.json
-            git commit -m "chore(nest): update daily statements and proof ledger"
-            git push origin HEAD:main
-          fi
+          git add -- $files
+          git commit -m "chore(nest): update daily statements and proof ledger"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY"

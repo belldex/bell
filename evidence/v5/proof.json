@@ -59,7 +59,7 @@
     },
     "V5-2": {
       "verdict": "PASS",
-      "note": "The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen, and all 3 accepted orders were placed inside their window."
+      "note": "The order at 15:49 and the order at 16:01 both reverted with AuctionNotOpen, and all 4 accepted orders were placed inside their window."
     },
     "V5-3": {
       "verdict": "PASS",
@@ -70,8 +70,8 @@
       "note": "ANT 20261207 recorded FALLBACK_TWAP at 87.273588233976500823, with no auction close that day."
     },
     "V5-5": {
-      "verdict": "PENDING",
-      "note": "No halted close recorded yet."
+      "verdict": "PASS",
+      "note": "NVDA 20261209 recorded HALTED and the cycle was refunded in full."
     },
     "V5-6": {
       "verdict": "PASS",
@@ -79,7 +79,7 @@
     },
     "V5-7": {
       "verdict": "PASS",
-      "note": "1 closing cycles recorded as D3 and 1 epochs scored with D3 measured."
+      "note": "2 closing cycles recorded as D3 and 1 epochs scored with D3 measured."
     },
     "V5-8": {
       "verdict": "PENDING",
@@ -138,6 +138,30 @@
       "owners": 0,
       "block": 133366572,
       "tx": "0xfa970529361691385d7e628ef364a94f8b906899c10b65934ec277b056ca1df1"
+    },
+    {
+      "stock": "NVDA",
+      "tradingDay": 20261209,
+      "source": "HALTED",
+      "price": "130.10689227",
+      "matchedVolume": "0",
+      "referencePrice": "130.10689227",
+      "orders": 1,
+      "owners": 1,
+      "block": 134190799,
+      "tx": "0xf39198682b7572697752fc29bd82f21ba316d4a3ed9832cc21848805039ce309"
+    },
+    {
+      "stock": "ANT",
+      "tradingDay": 20261209,
+      "source": "FALLBACK_TWAP",
+      "price": "87.273588233976500823",
+      "matchedVolume": "0",
+      "referencePrice": "0",
+      "orders": 0,
+      "owners": 0,
+      "block": 134191386,
+      "tx": "0x415f44cfc51b12d1b8bf1e9cc196a8d083129339a1dc1f843e1f5db822d4425f"
     }
   ],
   "session": {
@@ -167,10 +191,10 @@
       "verdict": "PASS"
     },
     "close": {
-      "date": "20261208",
-      "source": "AUCTION",
-      "price": "130.234511999999999993",
-      "tx": "0x5d2fce6c0431ab89775601019ad5609d3e48d173e53a70abcac6e6ddea8ef9c1"
+      "date": "20261209",
+      "source": "HALTED",
+      "price": "130.10689227",
+      "tx": "0xf39198682b7572697752fc29bd82f21ba316d4a3ed9832cc21848805039ce309"
     }
   },
   "deployments": {
@@ -182,6 +206,6 @@
     "specialistV2": "0xb54b4ad04043e5408c06a90dca049b3124a8d04a",
     "upstairsV11": "0x248e8efeb271627ea704e0468d17a6c9e9d53a23"
   },
-  "lastBlock": 133513846,
-  "lastBuild": "2026-12-09T01:21:49.712Z"
+  "lastBlock": 134333418,
+  "lastBuild": "2026-12-10T01:12:23.665Z"
 }

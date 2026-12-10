@@ -41,7 +41,43 @@
     }
   },
   "totalFeesUsdg": "0",
-  "dailyStatements": [],
+  "dailyStatements": [
+    {
+      "tradingDay": 20261209,
+      "date": "2026-12-09",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "0.45",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "0.45"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0",
+          "closePriceUsdg": "130.10689227",
+          "closeSource": "HALTED",
+          "valueUsdg": "0"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0",
+          "closePriceUsdg": "87.273588233976500823",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0"
+        }
+      ],
+      "totalValueUsdg": "0.45",
+      "changeUsdg": "0.45",
+      "fills": [],
+      "feesUsdg": "0",
+      "skipped": []
+    }
+  ],
   "activity": [
     {
       "type": "DEPOSIT",
@@ -60,5 +96,5 @@
       "block": 133607175
     }
   ],
-  "generatedAt": "2026-12-09T04:08:04.471Z"
+  "generatedAt": "2026-12-10T01:04:02.409Z"
 }

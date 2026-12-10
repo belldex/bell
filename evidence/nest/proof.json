@@ -69,7 +69,7 @@
     },
     "N2": {
       "verdict": "PASS",
-      "note": "Router resting balances zero ({\"USDG\":\"0\"}); 2 isolated personal NestAccount(s) verified with 0-wei balance replay match.",
+      "note": "Router resting balances zero ({\"USDG\":\"0\",\"NVDA\":\"0\",\"ANT\":\"0\"}); 2 isolated personal NestAccount(s) verified with 0-wei balance replay match.",
       "tx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb"
     },
     "N3": {
@@ -109,24 +109,26 @@
     }
   },
   "routerBalances": {
-    "USDG": "0"
+    "USDG": "0",
+    "NVDA": "0",
+    "ANT": "0"
   },
   "accounts": [
     {
       "account": "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91",
       "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
       "exactBalanceProof": true,
-      "daysRecorded": 0,
+      "daysRecorded": 1,
       "totalFeesUsdg": "0"
     },
     {
       "account": "0xba94795c8e4fc968BE34D80A32c879D142c599cB",
       "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
       "exactBalanceProof": true,
-      "daysRecorded": 0,
+      "daysRecorded": 1,
       "totalFeesUsdg": "0"
     }
   ],
-  "lastBlock": 133607451,
-  "lastBuild": "2026-12-09T04:08:07.066Z"
+  "lastBlock": 134328655,
+  "lastBuild": "2026-12-10T01:04:05.766Z"
 }
