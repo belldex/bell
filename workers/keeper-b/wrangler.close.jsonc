@@ -7,10 +7,11 @@
   // No cron of its own (the account's are used up): bell-keeper-b calls it every minute through a service binding. No public address.
   "workers_dev": false,
   "preview_urls": false,
-  // The only dates it acts on. Secrets (never here): RPC_URL, DEPLOYER_KEY, BUYER_KEY.
+  // The only dates it acts on. Secrets (never here): RPC_URL, DEPLOYER_KEY, BUYER_KEY, ANT_DELEGATE_PRIVATE_KEY.
   "vars": {
     "CLOSE_DAYS": "2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-14,2026-12-15",
-    "NEST_FALLBACK_ANT_DAYS": "2026-12-10,2026-12-11"
+    "NEST_FALLBACK_ANT_DAYS": "2026-12-10,2026-12-11",
+    "BELL_ANT_CONFIG": "{\"assetId\":\"0x20c51040b2883238f3a070778b4fafe3f42bf072e07d762511ffe4380643ecea\",\"calendarRegistry\":\"0x77813F7A761bfa5722DC5ee1a6E5b4B849D49003\",\"adapters\":{\"tokenPriceAdapter\":\"0xcc73fc8265630a7b7873028f77584037273d70c2\",\"regularAdapter\":\"0x3b71543bd71b9d4c9678216d338611236a37b380\",\"extendedAdapter\":\"0x0c7a4044f2caf793b2062920c12baf8b33641e9c\",\"overnightAdapter\":\"0x1de6199618ddb2b5fdb869113e4b906628db168e\"},\"feedIds\":[\"0x0000000000000000000000000000000000000000000000000000000000000000\",\"0xb6d2605e0f21326c04c9c7192830effc9912bfd22f670643b0b43997f63e2783\",\"0xc0c107055e65f876cc521581fa0f63edc9e374e46979fd2be1494e028c57e82f\",\"0x45562e7b101b811811419495dd663f68ec4051fa0e8e6f738b3623795df788db\"]}"
   },
   "observability": { "enabled": true }
 }

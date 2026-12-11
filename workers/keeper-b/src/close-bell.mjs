@@ -12,6 +12,7 @@
 import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, formatUnits, keccak256, stringToHex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { buildCalendarActivation } from './calendar-maintenance.mjs';
+import { buildAntUpdate } from './ant-update.mjs';
 import { EARLY_CLOSES, HOLIDAYS } from '../../../scripts/calendar/et-market-calendar.mjs';
 import deploy from '../../../evidence/v5/deploy.json' with { type: 'json' };
 import nestDeploy from '../../../evidence/nest/deploy.json' with { type: 'json' };
@@ -58,6 +59,9 @@ const CALENDAR = parseAbi([
   'function currentInterval(bytes32) view returns (Leaf)',
 ]);
 const SPECIALIST = parseAbi(['function recordClose(bytes32)']);
+const DIRECT_ADAPTER = parseAbi([
+  'function publishDirect((bytes32 descriptorId,bytes32 feedId,uint8 phase,uint128 price18,uint64 observedAt,uint64 inputAt,uint64 validFrom,uint64 expiresAt,uint64 validUntil,bytes32 reportHash),bytes)',
+]);
 
 const OPEN_STAGE = 2;
 const LOCKED_STAGE = 3;
@@ -77,7 +81,7 @@ export function session(ts, closeDays) {
   return { day, open: at('14:30'), close: at(EARLY_CLOSES.has(day) ? '18:00' : '21:00') }; // New York on standard time
 }
 
-export async function tick(env, { log = console.log, client, wallet, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function tick(env, { log = console.log, client, wallet, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), fetchImpl = fetch } = {}) {
   if (!env.RPC_URL || !env.DEPLOYER_KEY || !env.BUYER_KEY) return 'not configured';
   const pc = client ?? createPublicClient({
     pollingInterval: 1500,
@@ -153,6 +157,27 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
 
   const actions = [];
   const inWindow = now >= s.close - 600 && now < s.close - 20;
+  const nearWindow = now >= s.close - 900 && now < s.close - 20;
+  const antCfg = env.BELL_ANT_CONFIG ? JSON.parse(env.BELL_ANT_CONFIG) : null;
+  let antRef = nearWindow ? [...(await read(ANT.address, AUCTION, 'referenceNow'))] : null;
+
+  if (nearWindow && !antRef?.[2] && env.ANT_DELEGATE_PRIVATE_KEY && antCfg?.adapters?.tokenPriceAdapter) {
+    actions.push(async () => {
+      const b = await buildAntUpdate({ cfg: antCfg, delegateKey: env.ANT_DELEGATE_PRIVATE_KEY, client: pc, fetchImpl });
+      const sampleObj = Object.fromEntries(
+        Object.entries(b.directSample).map(([k, v]) =>
+          ['price18', 'observedAt', 'inputAt', 'validFrom', 'expiresAt', 'validUntil', 'phase'].includes(k) ? [k, BigInt(v)] : [k, v],
+        ),
+      );
+      antRef[0] = sampleObj.price18;
+      antRef[1] = sampleObj.observedAt;
+      antRef[2] = true;
+      return {
+        label: 'refresh ANT reference',
+        ...call(deployer, antCfg.adapters.tokenPriceAdapter, DIRECT_ADAPTER, 'publishDirect', [sampleObj, b.directSignature]),
+      };
+    });
+  }
 
   if (now < s.close - 20) {
     for (const [symbol, file] of [['NVDA', rootsNvda], ['ANT', rootsAnt]]) {
@@ -184,10 +209,7 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
   }
 
   if (inWindow) {
-    const [nvdaRef, antRef] = await Promise.all([
-      read(NVDA.address, AUCTION, 'referenceNow'),
-      read(ANT.address, AUCTION, 'referenceNow'),
-    ]);
+    const nvdaRef = await read(NVDA.address, AUCTION, 'referenceNow');
     const nvdaPrice = Number(formatUnits(nvdaRef[0], 18));
     const wanted = nvdaPrice ? parseUnits((1 / nvdaPrice).toFixed(6), 18) : 0n;
     const heldNvda = nvdaPrice ? await read(nvda, ERC, 'balanceOf', [deployer.address]) : 0n;

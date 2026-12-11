@@ -75,6 +75,7 @@ function makeHarness({
       }
       if (functionName === 'sampleCount') return a === NVDA.address.toLowerCase() ? nvdaSampleCount : antSampleCount;
       if (functionName === 'sampleAt') return [BigInt(antSampleAt), 10n ** 30n];
+      if (functionName === 'reportDigest') return `0x${'11'.repeat(32)}`;
       if (functionName === 'cycleSummary') return [BigInt(nvdaCloseTime ?? timestamp), BigInt((nvdaCloseTime ?? timestamp) + 900), 4, 10n ** 30n, 1n, finalized];
       throw new Error(`Unexpected readContract ${address}.${functionName}`);
     },
@@ -179,6 +180,62 @@ describe('close-bell Cloudflare worker with v6 Nest', () => {
     });
     expect(sleeps).toEqual([4000]);
     expect(res).toBe('sample ANT: success');
+  });
+
+  it('refreshes stale ANT tokenPriceAdapter via publishDirect right before Nest batch submission', async () => {
+    const ts = Math.floor(Date.parse('2026-12-11T20:51:00Z') / 1000);
+    const h = makeHarness({
+      timestamp: ts,
+      nvdaCloseTime: Math.floor(Date.parse('2026-12-11T21:00:00Z') / 1000),
+      antCloseTime: Math.floor(Date.parse('2026-12-11T21:00:00Z') / 1000),
+      nvdaOrders: [[deployerAddr, 100n, 100n, 4n, false, false, false]],
+      batches: {
+        [NVDA_TOKEN.toLowerCase()]: [20261211, true, false, 1, 0, 10n, 10n, 1n, 0n, true, false],
+      },
+    });
+    // Force ANT referenceNow() stale
+    const origRead = h.client.readContract;
+    h.client.readContract = async (req) => {
+      if (req.address.toLowerCase() === ANT.address.toLowerCase() && req.functionName === 'referenceNow') {
+        return [103n * 10n ** 18n, BigInt(ts - 86400), false];
+      }
+      if (req.functionName === 'currentInterval') return { phase: 2, start: BigInt(ts - 1000), end: BigInt(ts + 1000) };
+      return origRead(req);
+    };
+    const res = await tick(
+      {
+        ...baseEnv,
+        NEST_FALLBACK_ANT_DAYS: '2026-12-10,2026-12-11',
+        ANT_DELEGATE_PRIVATE_KEY: BUYER_KEY,
+        BELL_ANT_CONFIG: JSON.stringify({
+          assetId: ANT.config.assetId,
+          calendarRegistry: ANT.config.calendarRegistry,
+          adapters: {
+            tokenPriceAdapter: '0xcc73fc8265630a7b7873028f77584037273d70c2',
+            regularAdapter: '0x3b71543bd71b9d4c9678216d338611236a37b380',
+            extendedAdapter: '0x0c7a4044f2caf793b2062920c12baf8b33641e9c',
+            overnightAdapter: '0x1de6199618ddb2b5fdb869113e4b906628db168e',
+          },
+          feedIds: ['0x' + '00'.repeat(32), '0x' + '01'.repeat(32), '0x' + '02'.repeat(32), '0x' + '03'.repeat(32)],
+        }),
+      },
+      {
+        client: h.client,
+        wallet: h.wallet,
+        log: () => {},
+        fetchImpl: async () =>
+          new Response(
+            JSON.stringify({
+              quotes: [{ isTradingHalt: false, tokenBid: '113.90', tokenAsk: '114.03', generatedAt: new Date().toISOString() }],
+            }),
+            { status: 200 },
+          ),
+      },
+    );
+    expect(res).toBe('refresh ANT reference: success; Nest submitBatch ANT: success');
+    expect(h.writes[0].fn).toBe('publishDirect');
+    expect(h.writes[1].fn).toBe('submitBatch');
+    expect(h.writes[1].args[0]).toBe(ANT_TOKEN);
   });
 
   it('distributes finalized Nest batches and claims deployer ANT order post-close', async () => {
