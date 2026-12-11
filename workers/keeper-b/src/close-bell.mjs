@@ -77,7 +77,7 @@ export function session(ts, closeDays) {
   return { day, open: at('14:30'), close: at(EARLY_CLOSES.has(day) ? '18:00' : '21:00') }; // New York on standard time
 }
 
-export async function tick(env, { log = console.log, client, wallet } = {}) {
+export async function tick(env, { log = console.log, client, wallet, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   if (!env.RPC_URL || !env.DEPLOYER_KEY || !env.BUYER_KEY) return 'not configured';
   const pc = client ?? createPublicClient({
     pollingInterval: 1500,
@@ -142,7 +142,12 @@ export async function tick(env, { log = console.log, client, wallet } = {}) {
     const cycle = await read(a.address, AUCTION, 'cycleId');
     const taken = await read(a.address, AUCTION, 'sampleCount', [cycle]);
     if (taken >= 3n) return null;
-    if (taken > 0n && now < Number((await read(a.address, AUCTION, 'sampleAt', [cycle, taken - 1n]))[0]) + 60) return null;
+    if (taken > 0n) {
+      const lastAt = Number((await read(a.address, AUCTION, 'sampleAt', [cycle, taken - 1n]))[0]);
+      const waitSec = lastAt + 60 - now;
+      if (waitSec > 10) return null;
+      if (waitSec > 0) await sleep((waitSec + 1) * 1000);
+    }
     return { label: `sample ${stock}`, ...call(deployer, a.address, AUCTION, 'sample') };
   };
 

@@ -30,6 +30,9 @@ function makeHarness({
   balances = {},
   allowances = {},
   nestCount = 2n,
+  nvdaSampleCount = 3n,
+  antSampleCount = 3n,
+  antSampleAt = 0,
 } = {}) {
   const writes = [];
   const defaultBal = {
@@ -70,7 +73,8 @@ function makeHarness({
         const list = a === NVDA.address.toLowerCase() ? nvdaOrders : antOrders;
         return list[Number(args[0]) - 1];
       }
-      if (functionName === 'sampleCount') return 3n;
+      if (functionName === 'sampleCount') return a === NVDA.address.toLowerCase() ? nvdaSampleCount : antSampleCount;
+      if (functionName === 'sampleAt') return [BigInt(antSampleAt), 10n ** 30n];
       if (functionName === 'cycleSummary') return [BigInt(nvdaCloseTime ?? timestamp), BigInt((nvdaCloseTime ?? timestamp) + 900), 4, 10n ** 30n, 1n, finalized];
       throw new Error(`Unexpected readContract ${address}.${functionName}`);
     },
@@ -148,6 +152,33 @@ describe('close-bell Cloudflare worker with v6 Nest', () => {
     expect(h.writes[0]).toMatchObject({ to: ANT.address, fn: 'submitOrder' });
     expect(h.writes[0].args[0]).toBe(false); // sell order
     expect(h.writes[1]).toMatchObject({ to: nestDeploy.router, fn: 'submitBatch' });
+  });
+
+  it('waits <=10s when MIN_SAMPLE_GAP is almost met instead of skipping a full minute', async () => {
+    const ts = Math.floor(Date.parse('2026-12-11T20:54:04Z') / 1000);
+    const sleeps = [];
+    const h = makeHarness({
+      timestamp: ts,
+      nvdaCloseTime: Math.floor(Date.parse('2026-12-11T21:00:00Z') / 1000),
+      antCloseTime: Math.floor(Date.parse('2026-12-11T21:00:00Z') / 1000),
+      nvdaOrders: [[deployerAddr, 100n, 100n, 4n, false, false, false]],
+      antOrders: [[deployerAddr, 100n, 100n, 4n, false, false, false]],
+      batches: {
+        [NVDA_TOKEN.toLowerCase()]: [20261211, true, false, 1, 0, 10n, 10n, 1n, 0n, true, false],
+        [ANT_TOKEN.toLowerCase()]: [20261211, true, false, 1, 0, 10n, 10n, 1n, 0n, true, false],
+      },
+      antSampleCount: 1n,
+      antSampleAt: ts - 57, // 3 seconds short of 60s gap
+    });
+
+    const res = await tick(baseEnv, {
+      client: h.client,
+      wallet: h.wallet,
+      log: () => {},
+      sleep: async (ms) => { sleeps.push(ms); },
+    });
+    expect(sleeps).toEqual([4000]);
+    expect(res).toBe('sample ANT: success');
   });
 
   it('distributes finalized Nest batches and claims deployer ANT order post-close', async () => {

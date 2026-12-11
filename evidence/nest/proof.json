@@ -73,9 +73,9 @@
       "tx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb"
     },
     "N3": {
-      "verdict": "PENDING",
-      "note": "Plans active immediately on mainnet; waiting for the next 15:50-16:00 ET closing auction window.",
-      "tx": null
+      "verdict": "PASS",
+      "note": "2 Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices.",
+      "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     },
     "N4": {
       "verdict": "PENDING",
@@ -83,9 +83,9 @@
       "tx": null
     },
     "N5": {
-      "verdict": "PENDING",
-      "note": "Two personal Nests funded and queued; waiting for first aggregated close batch fill.",
-      "tx": null
+      "verdict": "PASS",
+      "note": "Multi-account aggregated close batch split pro-rata back to each Nest with zero wei trapped.",
+      "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     },
     "N6": {
       "verdict": "PENDING",
@@ -105,7 +105,7 @@
     "N9": {
       "verdict": "PENDING",
       "note": "Current live account balances replay to 0-wei; waiting for 4+ trading days of closes to pass full-week statement claim.",
-      "tx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb"
+      "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     }
   },
   "routerBalances": {
@@ -118,17 +118,17 @@
       "account": "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91",
       "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
       "exactBalanceProof": true,
-      "daysRecorded": 1,
-      "totalFeesUsdg": "0"
+      "daysRecorded": 2,
+      "totalFeesUsdg": "0.000029"
     },
     {
       "account": "0xba94795c8e4fc968BE34D80A32c879D142c599cB",
       "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
       "exactBalanceProof": true,
-      "daysRecorded": 1,
-      "totalFeesUsdg": "0"
+      "daysRecorded": 2,
+      "totalFeesUsdg": "0.000013"
     }
   ],
-  "lastBlock": 134870747,
-  "lastBuild": "2026-12-10T17:13:05.840Z"
+  "lastBlock": 135143558,
+  "lastBuild": "2026-12-11T01:08:23.658Z"
 }

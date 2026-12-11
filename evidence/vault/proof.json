@@ -83,9 +83,9 @@
       "tx": "0x5e50923c8654b002ddb202050d2f302489d668f67e5cd7091b91b588c2f18e6c"
     },
     "EV7": {
-      "verdict": "PARTIAL",
-      "note": "An escape has started; its 72 hours are not over.",
-      "tx": "0x6c9b92eeca93971efc91e2b1b7b74813a53dfd1d65486a0358c033a24ad3449e"
+      "verdict": "PASS",
+      "note": "The escape waited 81 hours and sent the NFT to the recovery address.",
+      "tx": "0xb7fbb28d8bdbbffc8898edd7f32ec8f42e24d0df0080244778ee1ee705edcb0f"
     },
     "EV8": {
       "verdict": "PASS",
@@ -124,6 +124,6 @@
     "passed": 10,
     "of": 10
   },
-  "lastBlock": 132751093,
-  "lastBuild": "2026-12-08T02:57:20.685Z"
+  "lastBlock": 135167391,
+  "lastBuild": "2026-12-11T01:50:55.499Z"
 }

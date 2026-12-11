@@ -10,7 +10,7 @@
   // The only dates it acts on. Secrets (never here): RPC_URL, DEPLOYER_KEY, BUYER_KEY.
   "vars": {
     "CLOSE_DAYS": "2026-12-08,2026-12-09,2026-12-10,2026-12-11,2026-12-14,2026-12-15",
-    "NEST_FALLBACK_ANT_DAYS": "2026-12-10"
+    "NEST_FALLBACK_ANT_DAYS": "2026-12-10,2026-12-11"
   },
   "observability": { "enabled": true }
 }
