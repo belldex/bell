@@ -1,0 +1,102 @@
+{
+  "chainId": 4663,
+  "observedBlock": 136247208,
+  "pools": [
+    {
+      "pair": "USDG/AAPL",
+      "poolId": "0x40cbbda621e09d5eafc9cbbf020165fecb4f800b15248cfd5cf2e59d48a9ac54",
+      "hook": "0xF9692a364E0edF76Bba12E54c3eBa599f436ACc0",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0x990678Dab96d1814F1642455a2D8CC692048efF6",
+      "salt": "0xcc11596c35839bc3f475738f2dddf77cdf05cdfe8702f70dc552201eae6e2a8e",
+      "block": 104263457,
+      "tx": "0x7c651b1a052ad6b39a89157e5f9d9e097aaf8d4cd5386e84e25c9a1f5069c84b",
+      "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "token1": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9"
+    },
+    {
+      "pair": "USDG/AAPL",
+      "poolId": "0xaa8fa89dcc79d21a48c04392aa6a0e37733cbc6ee15e4f56e6158c7440d43fb9",
+      "hook": "0x6C31E485883A9f0c3A5b4b9B2f012E7793e2ACc0",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0xb9ce160553deeabb3e590eb056c8cb6dc75e5fd63bb6bc5cb29dc8feac8be79c",
+      "block": 104357538,
+      "tx": "0x832da6d3ac7b6d79e00a79109232a843509d0dec75c255278492f03c2217f97b",
+      "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "token1": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9"
+    },
+    {
+      "pair": "USDG/AAPL",
+      "poolId": "0x7e729e1e272c76f825260df1e594175222ac724c05ad5b84465f7b8044248dd4",
+      "hook": "0xC1ADa05c75160eD1A62d7eaCf30Ef28859886CC0",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0x27041d31fe0a2f8b2bd3762e89db530e2af8baf2ac3683b361710919bf83a899",
+      "block": 105018758,
+      "tx": "0x2ff6319a63d5ac41220f0b6ff6d8e59eaf517273d4ae5335ace0783aa87aef43",
+      "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "token1": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9"
+    },
+    {
+      "pair": "USDG/NVDA",
+      "poolId": "0x54f63cca77fb16f3cb9e5c42d82ac342e791aeb8a42cd3fa4e7080428b6a2ef9",
+      "hook": "0x89d4792e613199E3ed7E8ce7Af51D0372027Ecc0",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0x48430dff502aeb16290705aa7bceed1c142937ce4db82ad43be96c41c4b42c16",
+      "block": 105021008,
+      "tx": "0xa8a175949a515a0029cd22e33d58d4d7bc2bdf9e055d7c4b3a7d2991b2b0696b",
+      "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "token1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC"
+    },
+    {
+      "pair": "TSLA/USDG",
+      "poolId": "0xed6ac4429aa4fa2faea32569f1fde170d16b67a07080d9a6d419eed2a31d4b4c",
+      "hook": "0x6657Dc160E05c0fF6aFE2122cA7D8244390DECc0",
+      "factory": "0xf677edc6346be53686e6dd42374a744cab9d0a5b",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0x473cb512136ddcefc2e46e860f2a403071ea3b04856df8405d4d887b3e881394",
+      "block": 105022038,
+      "tx": "0x7dfa41188b7474942c73e83473c8428d870a1c8641a85e777f399a38610aa55f",
+      "token0": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "token1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+    },
+    {
+      "pair": "TSLA/USDG",
+      "poolId": "0xae8849e2450f7bca031e8978764a9d33582be7e3558f11ba596d7ab481e3584e",
+      "hook": "0xeECE9e0c1A6b483D9989dB9920596fEBa6D06Cc0",
+      "factory": "0xcf3e5c2ae1915631055ca47aaf353f4d2743af50",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0x030624387f31c356cf92a6a5b56cd6c12683b90b9d8ae3e4901b6ef8d93268bd",
+      "block": 107565201,
+      "tx": "0xe705697f24b8efffac5d65168295aafe14093131a00f5d8a352d3ff8c0158cc7",
+      "token0": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "token1": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+    },
+    {
+      "pair": "USDG/NVDA",
+      "poolId": "0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef",
+      "hook": "0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0",
+      "factory": "0xf6b38e322ce6d8f9f836921278e13ae55f525569",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0x43675980f3a5b357140389f06a053a05ca513491d3587903d05a675e41c8a8c0",
+      "block": 114372026,
+      "tx": "0x440c71e431304e72967d55d5bfcd6b6988e4f31726fcc0abfb25409bce465b63",
+      "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "token1": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC"
+    },
+    {
+      "pair": "USDG/ANT",
+      "poolId": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
+      "hook": "0x5839006Fdb458b81e50d9d393A775c1B5F406cc0",
+      "factory": "0x86e770e2f2b7fb9511bc5901dcdec12e0b916a91",
+      "creator": "0xf3784048450e72596cd18bF079aED441894176e4",
+      "salt": "0x42e2b46063f7b8d14bab6d60958583718d4643e5d6d5264c348aaea75764cf5e",
+      "block": 121908958,
+      "tx": "0x65dc33a5e9a590dfa253a8d613c0fc519c31fe7a91c312df698af640ce0c0d14",
+      "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "token1": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373"
+    }
+  ]
+}

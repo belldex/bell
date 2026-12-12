@@ -116,3 +116,26 @@ runs = 256
 runs = 64
 depth = 32
 fail_on_revert = true
+
+# Unified Lens: embeds the metadata hash so Sourcify can report an exact match.
+[profile.lens]
+src = "src"
+test = "test"
+out = "out-lens-ipfs"
+cache_path = "cache-lens-ipfs"
+libs = ["lib"]
+auto_detect_remappings = false
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 1
+via_ir = true
+evm_version = "cancun"
+bytecode_hash = "ipfs"
+cbor_metadata = true
+remappings = [
+  "@uniswap/v4-core/=lib/v4-core/",
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+  "permit2/=lib/permit2/",
+  "solmate/=lib/solmate/"
+]
