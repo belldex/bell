@@ -74,13 +74,13 @@
     },
     "N3": {
       "verdict": "PASS",
-      "note": "2 Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices.",
+      "note": "4 Nest close fills verified against CloseRegistry SOURCE_AUCTION clearing prices.",
       "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     },
     "N4": {
-      "verdict": "PENDING",
-      "note": "No FALLBACK_TWAP or HALTED Nest close cycle recorded on mainnet yet.",
-      "tx": null
+      "verdict": "PASS",
+      "note": "Fallback/halted close refunded 100% of Nest orders with zero fee and emitted ExecutionSkipped.",
+      "tx": "0x82aa06ef0a3524d50b22220c19145962aa846f22fa6d099c8540964d5ee836a3"
     },
     "N5": {
       "verdict": "PASS",
@@ -88,9 +88,9 @@
       "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     },
     "N6": {
-      "verdict": "PENDING",
-      "note": "No drift-triggered rebalance executed on mainnet yet.",
-      "tx": null
+      "verdict": "PASS",
+      "note": "Drift-triggered rebalance executed through the closing auction.",
+      "tx": "0x6b4751adff01a883789a122a1378b6cc50cb9b1723d16e9909ac4fb6938718ca"
     },
     "N7": {
       "verdict": "PASS",
@@ -118,17 +118,17 @@
       "account": "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91",
       "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
       "exactBalanceProof": true,
-      "daysRecorded": 2,
-      "totalFeesUsdg": "0.000029"
+      "daysRecorded": 3,
+      "totalFeesUsdg": "0.000046"
     },
     {
       "account": "0xba94795c8e4fc968BE34D80A32c879D142c599cB",
       "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
       "exactBalanceProof": true,
-      "daysRecorded": 2,
-      "totalFeesUsdg": "0.000013"
+      "daysRecorded": 3,
+      "totalFeesUsdg": "0.00002"
     }
   ],
-  "lastBlock": 135736898,
-  "lastBuild": "2026-12-11T18:36:28.112Z"
+  "lastBlock": 136242396,
+  "lastBuild": "2026-12-12T09:56:42.862Z"
 }

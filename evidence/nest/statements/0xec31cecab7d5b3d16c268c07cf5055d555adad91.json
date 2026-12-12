@@ -25,13 +25,13 @@
   "exactBalanceProof": true,
   "liveBalances": {
     "USDG": {
-      "live": "0.39",
-      "replayed": "0.39",
+      "live": "0.353988",
+      "replayed": "0.353988",
       "exact": true
     },
     "NVDA": {
-      "live": "0.00047255508820619",
-      "replayed": "0.00047255508820619",
+      "live": "0.00075377347207544",
+      "replayed": "0.00075377347207544",
       "exact": true
     },
     "ANT": {
@@ -40,7 +40,7 @@
       "exact": true
     }
   },
-  "totalFeesUsdg": "0.000029",
+  "totalFeesUsdg": "0.000046",
   "dailyStatements": [
     {
       "tradingDay": 20261209,
@@ -123,6 +123,60 @@
       ],
       "feesUsdg": "0.000029",
       "skipped": []
+    },
+    {
+      "tradingDay": 20261211,
+      "date": "2026-12-11",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "0.353988",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "0.353988"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0.00075377347207544",
+          "closePriceUsdg": "127.993716999999999998",
+          "closeSource": "AUCTION",
+          "valueUsdg": "0.096478"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0",
+          "closePriceUsdg": "87.273588233976500823",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0"
+        }
+      ],
+      "totalValueUsdg": "0.450466",
+      "changeUsdg": "0.000496",
+      "fills": [
+        {
+          "type": "REBALANCE_BUY",
+          "asset": "NVDA",
+          "spent": "0.036012 USDG",
+          "received": "0.00028121838386925 NVDA",
+          "clearingPriceUsdg": "127.993716999999999998",
+          "feeUsdg": "0.000017",
+          "tx": "0x6b4751adff01a883789a122a1378b6cc50cb9b1723d16e9909ac4fb6938718ca",
+          "closeTx": "0x48a216de1fc85152fe70164687a7e3d199e7a20d246e7709c2a7cbcb79459752",
+          "block": 135821333
+        }
+      ],
+      "feesUsdg": "0.000017",
+      "skipped": [
+        {
+          "asset": "ANT",
+          "reason": "FALLBACK_CLOSE",
+          "tx": "0x82aa06ef0a3524d50b22220c19145962aa846f22fa6d099c8540964d5ee836a3",
+          "block": 135821345
+        }
+      ]
     }
   ],
   "activity": [
@@ -153,7 +207,27 @@
       "closeTx": "0xc307c7bb030b6117ad146d628b34f052a41ffa07560cf781ff3c62eb1cc1d5d9",
       "block": 135003412,
       "tradingDay": 20261210
+    },
+    {
+      "type": "REBALANCE_BUY",
+      "asset": "NVDA",
+      "spent": "0.036012 USDG",
+      "received": "0.00028121838386925 NVDA",
+      "clearingPriceUsdg": "127.993716999999999998",
+      "feeUsdg": "0.000017",
+      "tx": "0x6b4751adff01a883789a122a1378b6cc50cb9b1723d16e9909ac4fb6938718ca",
+      "closeTx": "0x48a216de1fc85152fe70164687a7e3d199e7a20d246e7709c2a7cbcb79459752",
+      "block": 135821333,
+      "tradingDay": 20261211
+    },
+    {
+      "type": "SKIPPED",
+      "tradingDay": 20261211,
+      "asset": "ANT",
+      "reason": "FALLBACK_CLOSE",
+      "tx": "0x82aa06ef0a3524d50b22220c19145962aa846f22fa6d099c8540964d5ee836a3",
+      "block": 135821345
     }
   ],
-  "generatedAt": "2026-12-11T18:36:27.082Z"
+  "generatedAt": "2026-12-12T09:56:42.518Z"
 }
