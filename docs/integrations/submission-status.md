@@ -29,3 +29,9 @@ Official references used for this status: [DEX Screener automatic token listing]
 Append one row per actual attempt: UTC date, official destination, exact packet URL/hash, requester/account, acknowledgement or response, and any follow-up. Do not mark an item `SUBMITTED` without a real confirmation or receipt from the destination.
 
 Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/latest/dex/tokens/0xc5d6c1d90c8a87a07e2670b99b1556e818803228), checked 10 November 2026, returned `{"schemaVersion":"1.0.0","pairs":null}`. No support request was sent.
+
+- 12 Dec 2026 · Uniswap hooklist · ANT/USDG hook: issue https://github.com/Uniswap/hooklist/issues/12386, PR https://github.com/Uniswap/hooklist/pull/12388 (open, separate PoolManager disclosed in a comment).
+- 12 Dec 2026 · Uniswap hooklist · NVDA/USDG hook: issue https://github.com/Uniswap/hooklist/issues/12387, PR https://github.com/Uniswap/hooklist/pull/12389 (open, same disclosure).
+- 12 Dec 2026 · DefiLlama TVL: PR https://github.com/DefiLlama/DefiLlama-Adapters/pull/22686 (open, not merged).
+- 12 Dec 2026 · DefiLlama fees and revenue: adapter written and tested (docs/integrations/defillama/), PR not opened.
+- 0x and 1inch: message written (docs/integrations/aggregator-outreach.md), not sent.
