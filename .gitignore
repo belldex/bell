@@ -39,3 +39,9 @@ contracts/out-pq/
 contracts/cache-pq/
 contracts/out-nest/
 contracts/cache-nest/
+
+# developer briefs and the brief tracker, local only
+/briefs/
+contracts/out-perps/
+contracts/cache-perps/
+evidence/perps/*.log

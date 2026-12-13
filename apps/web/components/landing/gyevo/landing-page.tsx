@@ -10,6 +10,7 @@ import { SmoothScroll } from "./smooth-scroll";
 import { FeatureStory } from "./feature-story";
 import { AuctionSection } from "./auction-section";
 import { RevenueSection } from "./revenue-section";
+import { BeyondSection, HoldSection, TradingDaySection } from "./catalog-sections";
 import { FactsSection, PathSection, ProductPathsSection, RoadmapSection, SessionSection } from "./sections";
 
 /* The landing page. Presentation only: wallet, chain, credential and proof logic
@@ -32,6 +33,9 @@ export function LandingPage() {
         <FeatureStory />
         <SessionSection />
         <AuctionSection />
+        <TradingDaySection />
+        <HoldSection />
+        <BeyondSection />
         <RoadmapSection />
         <FactsSection />
         <RevenueSection />

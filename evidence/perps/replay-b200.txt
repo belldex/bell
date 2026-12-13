@@ -1,0 +1,1 @@
+b200: opens=2 vaultAssets=10018100 insurance=600 tradersPaid=98700 tradersWon=0

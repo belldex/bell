@@ -1,0 +1,12 @@
+[
+  { "id": "P1", "status": "TESTNET", "title": "Contracts verified, no proxy", "detail": "All five testnet contracts are Sourcify exact_match. Mainnet is not deployed yet." },
+  { "id": "P2", "status": "TESTED", "title": "Orders fill at a later print", "detail": "An order cannot execute at any print that started before it was placed." },
+  { "id": "P3", "status": "TESTED", "title": "PnL matches the formula", "detail": "Long and short closes pay out to the wei in the test suite." },
+  { "id": "P4", "status": "TESTED", "title": "The crowded side pays funding", "detail": "The lighter side receives it, at no more than 0.10% a day." },
+  { "id": "P5", "status": "TESTED", "title": "Liquidation returns the remainder", "detail": "Proven in tests: a testnet index copied from mainnet cannot be moved on demand." },
+  { "id": "P6", "status": "TESTED", "title": "Profit is capped and reserved", "detail": "A position wins at most its own size, held aside from the moment it is ordered." },
+  { "id": "P7", "status": "TESTED", "title": "A quiet oracle freezes risk", "detail": "No new positions or liquidations on a print older than three hours." },
+  { "id": "P8", "status": "TESTED", "title": "A full vault refuses", "detail": "An order the vault cannot back is rejected at request." },
+  { "id": "P9", "status": "TESTED", "title": "Reserved money cannot leave", "detail": "A withdrawal that would leave positions unbacked returns the shares." },
+  { "id": "P10", "status": "TESTED", "title": "The books always balance", "detail": "Fuzzed over 32,768 random actions, three times, and on the published index history." }
+]

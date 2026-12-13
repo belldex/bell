@@ -1,0 +1,165 @@
+/* Product chapters of the landing, and its grouped navigation. */
+
+.lp--bell .ct-head { max-width: 46rem; margin-bottom: clamp(2.4rem, 5vw, 4rem); }
+.lp--bell .ct-head .lp-h2 { margin: .9rem 0 0; }
+.lp--bell .ct-head .lp-lead { margin-top: 1.1rem; }
+.lp--bell .ct-eyebrow { display: flex; align-items: center; gap: .7rem; margin: 0; color: var(--lp-dim); font: 500 .72rem/1 var(--lp-font-mono); letter-spacing: .16em; text-transform: uppercase; }
+.lp--bell .ct-eyebrow::before { content: ""; width: 1.4rem; height: 1px; background: var(--lp-accent); }
+
+.lp--bell .ct-badge { align-self: flex-start; padding: .35rem .55rem; border: 1px solid var(--lp-accent); border-radius: 3px; color: var(--lp-accent-light); font: 600 .62rem/1 var(--lp-font-mono); letter-spacing: .16em; text-transform: uppercase; }
+.lp--bell .ct-badge[data-status="testnet"] { border-style: dashed; border-color: var(--lp-line-2); color: var(--lp-dim); }
+.lp--bell .ct-fact { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--lp-line); color: var(--lp-accent-light); font: 500 .68rem/1.45 var(--lp-font-mono); letter-spacing: .1em; text-transform: uppercase; }
+
+.lp--bell .ct-card, .lp--bell .ct-vault, .lp--bell .ct-tile {
+  position: relative; display: flex; flex-direction: column; gap: .9rem; min-width: 0; color: inherit; text-decoration: none;
+  border: 1px solid var(--lp-line-2); border-radius: 6px; overflow: hidden;
+  background: radial-gradient(26rem circle at var(--sx, 50%) var(--sy, -40%), rgba(199, 68, 79, .14), transparent 62%), var(--lp-bg-2);
+  transition: border-color .25s ease, translate .25s ease;
+}
+.lp--bell .ct-card:hover, .lp--bell .ct-vault:hover, .lp--bell .ct-tile:hover { border-color: var(--lp-accent); translate: 0 -4px; }
+.lp--bell .ct h3 { margin: 0; font: 600 clamp(1.45rem, 2vw, 1.9rem)/1.05 var(--lp-font-display); letter-spacing: -.035em; color: var(--lp-white); }
+.lp--bell .ct h3 small { font: 500 .7rem/1 var(--lp-font-mono); letter-spacing: .12em; color: var(--lp-dim); vertical-align: top; }
+.lp--bell .ct p:not(.ct-eyebrow):not(.lp-lead) { margin: 0; color: var(--lp-muted); font-size: .98rem; line-height: 1.55; }
+
+/* The day: one rail across, a tick for each stop. */
+.lp--bell .ct-day { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.lp--bell .ct-day li { display: flex; flex-direction: column; gap: 1.6rem; }
+.lp--bell .ct-day time { position: relative; padding-bottom: 1.4rem; border-bottom: 2px solid var(--lp-line-2); color: var(--lp-white); font: 600 clamp(1.3rem, 2.1vw, 2rem)/1 var(--lp-font-display); letter-spacing: -.04em; white-space: nowrap; }
+.lp--bell .ct-day time::after { content: ""; position: absolute; left: 0; bottom: -7px; width: 12px; height: 12px; border: 2px solid var(--lp-accent); border-radius: 50%; background: var(--lp-bg); }
+.lp--bell .ct-day li:first-child time::after, .lp--bell .ct-day li:last-child time::after { background: var(--lp-accent); }
+.lp--bell .ct-card { flex: 1; padding: 1.5rem 1.4rem 1.3rem; }
+.lp--bell .ct-go { position: absolute; top: 1.3rem; right: 1.3rem; color: var(--lp-dim); }
+.lp--bell .ct-card:hover .ct-go { color: var(--lp-accent-light); }
+
+/* Holding: three tall doors, each with its own emblem. */
+.lp--bell .ct-vaults { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.lp--bell .ct-vault { padding: 1.5rem; }
+.lp--bell .ct-art { display: flex; align-items: center; justify-content: center; height: 10rem; margin: .2rem 0 .6rem; border-block: 1px solid var(--lp-line); }
+.lp--bell .ct-art--nest { display: grid; grid-template-columns: repeat(5, 1.5rem); gap: .6rem; align-content: center; }
+.lp--bell .ct-art--nest i { width: 1.5rem; height: 1.5rem; border: 1px solid var(--lp-line-2); border-radius: 3px; }
+.lp--bell .ct-art--nest i[data-on="true"] { border-color: var(--lp-accent); background: var(--lp-accent); box-shadow: 0 0 14px rgba(199, 68, 79, .5); }
+.lp--bell .ct-art--keys { gap: .8rem; }
+.lp--bell .ct-art--keys b { padding: 1.1rem .8rem; border: 2px solid var(--lp-line-2); border-radius: 6px; color: var(--lp-white); font: 600 .78rem/1 var(--lp-font-mono); letter-spacing: .1em; }
+.lp--bell .ct-art--keys b:last-child { border-color: var(--lp-accent); box-shadow: 0 0 22px rgba(199, 68, 79, .35); }
+.lp--bell .ct-art--keys i { color: var(--lp-accent-light); font-style: normal; font-size: 1.6rem; }
+.lp--bell .ct-art--halt { gap: .5rem; align-items: flex-end; padding-bottom: 2rem; }
+.lp--bell .ct-art--halt span { width: 1.6rem; height: 5rem; background: var(--lp-surface); border-top: 2px solid var(--lp-white); }
+.lp--bell .ct-art--halt span:nth-child(2) { height: 6rem; }
+.lp--bell .ct-art--halt span:nth-child(5) { height: 3.6rem; }
+.lp--bell .ct-art--halt span[data-halt="true"] { height: 6.4rem; border: 2px dashed var(--lp-accent); background: repeating-linear-gradient(45deg, rgba(199, 68, 79, .22) 0 6px, transparent 6px 12px); }
+
+/* Beyond: Perps with its cards across the top, then four tiles and a wide strip. */
+.lp--bell .ct-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.lp--bell .ct-tile { padding: 1.4rem; min-height: 15rem; }
+.lp--bell .ct-tile--wide { grid-column: 1 / -1; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+.lp--bell .ct-tile--wide .ct-badge { align-self: center; }
+.lp--bell .ct-tile--wide .ct-marks { margin: 0 0 0 auto; }
+.lp--bell .ct-tile code { margin-top: auto; padding: .7rem .8rem; border: 1px solid var(--lp-line); border-radius: 4px; color: var(--lp-accent-light); font: 500 .72rem/1.4 var(--lp-font-mono); word-break: break-word; }
+
+.lp--bell .ct-perps { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); margin-bottom: 1rem; overflow: hidden; border: 1px solid var(--lp-accent-dark); border-radius: 6px;
+  --gx-gold: #f2c25b; --gx-silk: #fbf1ee; --gx-line: rgba(255, 214, 214, .24); --gx-mono: var(--lp-font-mono);
+  background:
+    radial-gradient(60% 80% at 74% 45%, rgba(224, 67, 79, .34), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 130, 135, .1) 46px 47px),
+    repeating-linear-gradient(0deg, transparent 0 70px, rgba(255, 130, 135, .07) 70px 71px),
+    #2a070c; }
+.lp--bell .ct-perps__copy { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; min-width: 0; padding: clamp(1.4rem, 3vw, 2.8rem); }
+.lp--bell .ct-perps .ct-badge { border-color: #f2c25b; color: #f2c25b; }
+.lp--bell .ct .ct-perps h3 { display: flex; align-items: center; gap: .7rem; font-size: clamp(2.2rem, 4vw, 3.6rem); }
+.lp--bell .ct-perps h3 svg { width: .8em; height: .8em; color: #f2c25b; }
+.lp--bell .ct .ct-perps__copy > p { color: #e8c9ca; font-size: 1.05rem; }
+.lp--bell .ct-markets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.lp--bell .ct-markets button { display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; padding: .65rem .7rem; border: 1px solid var(--gx-line); background: rgba(0, 0, 0, .25); color: #d9aeb0; font: 600 .66rem/1.2 var(--lp-font-mono); letter-spacing: .08em; cursor: pointer; }
+.lp--bell .ct-markets button b { color: var(--gx-silk); font: 600 1.15rem/1 var(--lp-font-display); letter-spacing: -.02em; }
+.lp--bell .ct-markets button[aria-pressed="true"] { border-color: #f2c25b; background: rgba(242, 194, 91, .14); color: #f2c25b; }
+.lp--bell .ct-markets button:focus-visible, .lp--bell .gx-views button:focus-visible, .lp--bell .ct-cta:focus-visible { outline: 2px solid #f2c25b; outline-offset: 2px; }
+.lp--bell .ct-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: .6rem; padding: .85rem 1.2rem; border-radius: 3px; background: #f2c25b; color: #2a070c; font-weight: 700; text-decoration: none; }
+.lp--bell .ct-cta:hover { background: #ffd885; }
+.lp--bell .ct .ct-perps__copy > p.ct-by { display: flex; align-items: center; gap: .5rem; color: #b98b8e; font: 500 .68rem/1 var(--lp-font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.lp--bell .ct-by img { width: 22px; height: 22px; object-fit: contain; filter: brightness(0) invert(1); }
+.lp--bell .ct-by span { color: var(--gx-silk); font: 700 .95rem/1 var(--lp-font-display); letter-spacing: 0; text-transform: none; }
+.lp--bell .ct-perps__stage { position: relative; min-width: 0; border-left: 1px solid var(--gx-line); }
+.lp--bell .ct-perps .gx-view { position: relative; height: 100%; }
+.lp--bell .ct-perps .gx-gpu { height: clamp(320px, 38vw, 520px); cursor: grab; touch-action: pan-y; }
+.lp--bell .ct-perps .gx-gpu:active { cursor: grabbing; }
+.lp--bell .ct-perps .gx-gpu canvas { display: block; width: 100%; height: 100%; }
+.lp--bell .ct-perps .gx-views { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-inline: 10px; }
+.lp--bell .ct-perps .gx-views button { display: flex; align-items: center; justify-content: center; min-width: 34px; height: 30px; padding: 0 10px; border: 1px solid var(--gx-line); background: rgba(0, 0, 0, .55); color: var(--gx-silk); font: 500 10px/1 var(--lp-font-mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.lp--bell .ct-perps .gx-views button:hover { border-color: #f2c25b; color: #f2c25b; }
+
+/* Icons and logos on the cards. */
+.lp--bell .ct-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--lp-line-2); border-radius: 6px; background: rgba(199, 68, 79, .12); color: var(--lp-accent-light); }
+.lp--bell .ct h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.lp--bell .ct-card > .ct-icon { margin-bottom: .2rem; }
+.lp--bell .ct-marks { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.lp--bell .ct-marks img { display: block; width: auto; max-width: none; height: 22px; }
+.lp--bell .ct-marks img[data-mono="true"] { filter: brightness(0) invert(1); }
+.lp--bell .ct-marks img[data-name="Robinhood"], .lp--bell .ct-marks img[data-name="LayerZero"] { height: 16px; }
+.lp--bell .ct-marks img[data-name="Base"] { height: 15px; }
+.lp--bell .ct-marks img[data-name="Uniswap"] { height: 24px; }
+.lp--bell .ct-card .ct-marks, .lp--bell .ct-vault .ct-marks, .lp--bell .ct-tile:not(.ct-tile--wide) .ct-marks { margin-top: auto; }
+.lp--bell .ct-card .ct-marks + .ct-fact, .lp--bell .ct-vault .ct-marks + .ct-fact { margin-top: 0; }
+.lp--bell .ct-art--keys b { display: flex; align-items: center; gap: .5rem; }
+
+.lp--bell .ct-route { display: flex; align-items: center; gap: .5rem; margin-top: auto; font: 600 .68rem/1 var(--lp-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--lp-white); }
+.lp--bell .ct-route .ct-marks { margin: 0; flex: none; }
+.lp--bell .ct-route i { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--lp-accent) 0 8px, transparent 8px 14px); }
+
+@media (max-width: 1080px) {
+  .lp--bell .ct-day, .lp--bell .ct-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp--bell .ct-vaults { grid-template-columns: minmax(0, 1fr); }
+  .lp--bell .ct-perps { grid-template-columns: minmax(0, 1fr); }
+  .lp--bell .ct-perps__stage { border-left: 0; border-top: 1px solid var(--gx-line); }
+}
+@media (max-width: 640px) {
+  .lp--bell .ct-day, .lp--bell .ct-bento { grid-template-columns: minmax(0, 1fr); }
+  .lp--bell .ct-tile--wide .ct-marks { margin-left: 0; }
+}
+
+/* ---- Grouped navigation: six words, each opening a panel. ---- */
+.lp .lp-groups { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: .15rem; margin: 0; padding: 0; list-style: none; pointer-events: auto; }
+.lp .lp-group { position: relative; }
+.lp .lp-group > button { display: flex; align-items: center; gap: .35rem; height: 2.85rem; padding: 0 .75rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #6B675F; font: 500 .86rem/1 var(--font-instrument, "Instrument Sans"), system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.lp .lp-group > button::after { content: ""; width: .32rem; height: .32rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; }
+.lp[data-phase="dark"] .lp-group > button { color: #B7B4AD; }
+.lp .lp-group > button:hover, .lp .lp-group[data-open="true"] > button { color: #171717; }
+.lp[data-phase="dark"] .lp-group > button:hover, .lp[data-phase="dark"] .lp-group[data-open="true"] > button { color: #EEECE5; }
+.lp .lp-group[data-active="true"] > button { border-bottom-color: var(--lp-accent); color: #171717; }
+.lp[data-phase="dark"] .lp-group[data-active="true"] > button { color: #EEECE5; }
+.lp .lp-group > button:focus-visible, .lp .lp-group__panel a:focus-visible { outline: 2px solid var(--lp-accent); outline-offset: 2px; }
+/* The padding bridges the gap so the pointer can travel from the word to the panel. */
+.lp .lp-group__panel { position: absolute; top: 100%; left: 50%; translate: -50% 0; width: 19rem; padding-top: .6rem; z-index: 40; }
+.lp .lp-group:last-child .lp-group__panel { left: auto; right: 0; translate: 0 0; }
+.lp .lp-group__panel[hidden] { display: none; }
+.lp .lp-group__panel ul { margin: 0; padding: .4rem; list-style: none; background: #1c1b1a; border: 1px solid rgba(238, 236, 229, .16); border-top: 2px solid var(--lp-accent); border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.lp .lp-group__panel a { display: grid; gap: .2rem; padding: .65rem .75rem; border-radius: 4px; text-decoration: none; }
+.lp .lp-group__panel a:hover { background: rgba(199, 68, 79, .16); }
+.lp .lp-group__panel b { color: #EEECE5; font: 600 .9rem/1.25 var(--font-instrument, "Instrument Sans"), system-ui, sans-serif; }
+.lp .lp-group__panel span { color: #9b978d; font: 400 .76rem/1.4 var(--font-instrument, "Instrument Sans"), system-ui, sans-serif; }
+.lp .lp-menu__group { margin: 1rem 0 0; padding: 0; color: var(--lp-accent-light); font: 600 .68rem/1 var(--font-geist-mono, monospace); letter-spacing: .16em; text-transform: uppercase; }
+
+/* Six groups fit from 1000px; below that the menu button takes over. */
+@media (min-width: 1000px) {
+  .lp .lp-nav[data-grouped="true"] .lp-menu-btn { display: none; }
+}
+@media (max-width: 999px) {
+  .lp .lp-groups { display: none; }
+  .lp .lp-nav[data-grouped="true"] .lp-menu-btn { display: grid; }
+}
+@media (min-width: 1000px) and (max-width: 1180px) {
+  .lp .lp-group > button { padding: 0 .45rem; font-size: .8rem; }
+  .lp .lp-nav[data-grouped="true"] .bell-wordmark { display: none; }
+  .lp .lp-nav[data-grouped="true"] .lp-v4-link { display: none; } /* still in the Build menu */
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp--bell .ct-card, .lp--bell .ct-vault, .lp--bell .ct-tile { transition: none; }
+}
+
+@media (max-width: 520px) {
+  /* The v4 chip would sit on the wordmark; v4 is in the menu. */
+  .lp .lp-nav[data-grouped="true"] .lp-v4-link { display: none; }
+  .lp--bell .ct-perps .gx-gpu { height: 340px; }
+  /* The camera buttons get their own row under the cards. */
+  .lp--bell .ct-perps .gx-views { position: static; gap: 4px; padding: 0 8px 12px; }
+  .lp--bell .ct-perps .gx-views button { min-width: 30px; padding: 0 7px; letter-spacing: .06em; }
+}

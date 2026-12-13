@@ -139,3 +139,31 @@ remappings = [
   "permit2/=lib/permit2/",
   "solmate/=lib/solmate/"
 ]
+
+# BELL Perps: its own build output, with the metadata hash kept so Sourcify reports an exact match.
+[profile.perps]
+src = "src/perps"
+test = "test/perps"
+script = "script"
+out = "out-perps"
+cache_path = "cache-perps"
+libs = ["lib"]
+auto_detect_remappings = false
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 1
+via_ir = true
+evm_version = "cancun"
+bytecode_hash = "ipfs"
+cbor_metadata = true
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "openzeppelin-contracts/=lib/openzeppelin-contracts/"
+]
+fs_permissions = [{ access = "read-write", path = "../evidence" }]
+[profile.perps.fuzz]
+runs = 512
+[profile.perps.invariant]
+runs = 128
+depth = 64
+fail_on_revert = true

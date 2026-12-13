@@ -1,0 +1,91 @@
+{
+  "updated": "2026-12-13",
+  "network": "Robinhood Chain testnet (46630)",
+  "mainnet": "not deployed",
+  "deployment": {
+    "chainId": 46630,
+    "deployBlock": 164586018,
+    "usdg": "0xa1da8191c69368210872ff19cd986d4deda51a6b",
+    "oracle": "0x2119ddb8587b4848c4088c4bbd85fff555076691",
+    "adapter": "0xbdda3451789c8f6ca2e31771d760c2bd706731b7",
+    "vault": "0x174e8aad5194dcc79651617324c76499367cbded",
+    "clearinghouse": "0xf0369135b1bf23707f3a02706a8e91a0badf3bf1",
+    "markets": [
+      "GRI-H100",
+      "GRI-B200",
+      "GRI-4090"
+    ],
+    "mainnetOracle": "0xB42CeA618e0fF2B964ED7919aef71B4ac8CA4f35",
+    "note": "Testnet: the oracle is a mirror of mainnet Siliqua prints and the collateral is a faucet token."
+  },
+  "tests": {
+    "command": "FOUNDRY_PROFILE=perps forge test",
+    "count": 34,
+    "invariant": "256 runs x 128 depth, three seeds",
+    "fork": "set BELL_FORK_RPC"
+  },
+  "sourcify": "all five testnet contracts exact_match",
+  "lifecycle": "evidence/perps/testnet-lifecycle.json",
+  "claims": [
+    {
+      "id": "P1",
+      "status": "TESTNET",
+      "title": "Contracts verified, no proxy",
+      "detail": "All five testnet contracts are Sourcify exact_match. Mainnet is not deployed yet."
+    },
+    {
+      "id": "P2",
+      "status": "TESTED",
+      "title": "Orders fill at a later print",
+      "detail": "An order cannot execute at any print that started before it was placed."
+    },
+    {
+      "id": "P3",
+      "status": "TESTED",
+      "title": "PnL matches the formula",
+      "detail": "Long and short closes pay out to the wei in the test suite."
+    },
+    {
+      "id": "P4",
+      "status": "TESTED",
+      "title": "The crowded side pays funding",
+      "detail": "The lighter side receives it, at no more than 0.10% a day."
+    },
+    {
+      "id": "P5",
+      "status": "TESTED",
+      "title": "Liquidation returns the remainder",
+      "detail": "Proven in tests: a testnet index copied from mainnet cannot be moved on demand."
+    },
+    {
+      "id": "P6",
+      "status": "TESTED",
+      "title": "Profit is capped and reserved",
+      "detail": "A position wins at most its own size, held aside from the moment it is ordered."
+    },
+    {
+      "id": "P7",
+      "status": "TESTED",
+      "title": "A quiet oracle freezes risk",
+      "detail": "No new positions or liquidations on a print older than three hours."
+    },
+    {
+      "id": "P8",
+      "status": "TESTED",
+      "title": "A full vault refuses",
+      "detail": "An order the vault cannot back is rejected at request."
+    },
+    {
+      "id": "P9",
+      "status": "TESTED",
+      "title": "Reserved money cannot leave",
+      "detail": "A withdrawal that would leave positions unbacked returns the shares."
+    },
+    {
+      "id": "P10",
+      "status": "TESTED",
+      "title": "The books always balance",
+      "detail": "Fuzzed over 32,768 random actions, three times, and on the published index history."
+    }
+  ]
+}

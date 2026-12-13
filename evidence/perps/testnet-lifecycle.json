@@ -1,0 +1,122 @@
+{
+  "steps": {
+    "prepare lp-and-long": true,
+    "prepare short": true,
+    "deposit": true,
+    "open long": true,
+    "open short": true
+  },
+  "keeper": {
+    "cursor": "164607343",
+    "positions": []
+  },
+  "transactions": [
+    {
+      "label": "mirror GRI-H100 1797145200",
+      "hash": "0xe9733f55a01f11b3bcd1a4607ce66a7f194be965b2a350a0c9b9ae5e1e4e21bf",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-H100 1797148800",
+      "hash": "0x98b29ea56b9a70c922680086fc47e734d5973b104edf233d4bd4ff123151ad3a",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-H100 1797152400",
+      "hash": "0x11be287a9c72118b38a6d1ab57bc1a8ca2bba1d6dfc0e99f34f49b4cebe3d960",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-B200 1797145200",
+      "hash": "0x220bfbf474b9fb9146d17c96840a7091e3ee55abe67431a02cfdad96e540a2be",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-B200 1797148800",
+      "hash": "0xb48db508d5ad61f0975c73eacf451a03b7f56b7ac7920ffeb658d86b6555147b",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-B200 1797152400",
+      "hash": "0x12eddc71adeba4528c9e1cf91b9a2310c9989b4b5029c69c9f89daa25a4c61f3",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-4090 1797145200",
+      "hash": "0x145c5568ac8e56d8a8a0b2d4c57f9cfef6d66fded9138b0c4eb3606b1a5b479d",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-4090 1797148800",
+      "hash": "0x4629a190afbb2fd2ffa4444ab9b9b3946a01a06d1fa230f3e0c81520ae2173ab",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-4090 1797152400",
+      "hash": "0xa68b4492d4083cb24d8e756d186ff49633eaa5f7ccdb7fc7211b992b9ac7452f",
+      "status": "success"
+    },
+    {
+      "label": "lp-and-long faucet",
+      "hash": "0x7e68814f0047a1217e14540e57e75c5549e9e495b0a0dfe79ba940befe84912c",
+      "status": "success",
+      "from": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399"
+    },
+    {
+      "label": "lp-and-long approve",
+      "hash": "0x4c526417d754ce81a1d693a8fc9551c922edde941fd87f6e457f78904d41056b",
+      "status": "success",
+      "from": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399"
+    },
+    {
+      "label": "short faucet",
+      "hash": "0x015a7339e7443bc859bcc6023884e01126ca541cc4204245a2d224454c4975f6",
+      "status": "success",
+      "from": "0xf3784048450e72596cd18bF079aED441894176e4"
+    },
+    {
+      "label": "short approve",
+      "hash": "0x0fb3c1eba324ab9706ab048cf0b8a00a72c4160b0ff7b11f50e1013e59c128d8",
+      "status": "success",
+      "from": "0xf3784048450e72596cd18bF079aED441894176e4"
+    },
+    {
+      "label": "deposit 900 tUSDG",
+      "hash": "0x374655dbe7669fafbd427b01c6cdce46535b2a519f53467e7d51b25f9cade2b3",
+      "status": "success",
+      "from": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399"
+    },
+    {
+      "label": "mirror GRI-H100 1797156000",
+      "hash": "0x7b3dbe341f28ceca42c58fced6ba530899928958607ba7657467a87c207df45b",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-B200 1797156000",
+      "hash": "0x6ee2ec4718c7678097811311a78a0aa8c88e35d85928f33f86ffed3836d3f88a",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-4090 1797156000",
+      "hash": "0x5b182bf404c932e761a76bc1e5b3c34a2b3b77b86c08d17862974ef81b8f2598",
+      "status": "success"
+    },
+    {
+      "label": "execute 1",
+      "hash": "0x79df00d9e1a13e241032b55c903409bdb9d9906c99236e2f9a27fa044bb113e4",
+      "status": "success"
+    },
+    {
+      "label": "open long H100",
+      "hash": "0xf25b9051ebe360787d183eaec729dc3f7c00495d0a46d30f0278c9db7d13b377",
+      "status": "success",
+      "from": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399"
+    },
+    {
+      "label": "open short H100",
+      "hash": "0x2c289e96af0ba1ec423fc724196797534b4ec5621897897464580dea6bd3726b",
+      "status": "success",
+      "from": "0xf3784048450e72596cd18bF079aED441894176e4"
+    }
+  ]
+}

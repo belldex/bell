@@ -1,0 +1,1 @@
+4090: opens=8 vaultAssets=10069262 insurance=3000 tradersPaid=392262 tradersWon=0

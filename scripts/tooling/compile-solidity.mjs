@@ -12,6 +12,8 @@ const foundryIntegrationOnlyTests = new Set([
   'V4CoreCompatibility.t.sol',
   // The Lens and its Foundry parity suite require the production via-IR profile.
   'BellSwapLens.t.sol',
+  // Deploys the Perps clearinghouse, which needs the via-IR profile (foundry.toml, [profile.perps]).
+  'PerpsBase.sol',
 ]);
 const pinnedDependencyRemappings = [
   ['@uniswap/v4-core/', 'contracts/lib/v4-core/'],

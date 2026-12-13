@@ -39,7 +39,8 @@ export function LandingEffects() {
       const progress = Math.max(0, Math.min(1, (start - top) / (start - end)));
       roadSignal.style.strokeDashoffset = String(1000 * (1 - progress));
       roadSignal.style.opacity = progress === 0 ? "0" : String(Math.min(0.95, progress * 5));
-      if (roadCursor) {
+      // An empty path (not laid out yet) has no point to read and would throw.
+      if (roadCursor && roadSignal.getTotalLength() > 0) {
         const point = roadSignal.getPointAtLength(roadSignal.getTotalLength() * progress);
         roadCursor.setAttribute("x", (point.x - 5.5).toFixed(2));
         roadCursor.setAttribute("y", (point.y - 5.5).toFixed(2));

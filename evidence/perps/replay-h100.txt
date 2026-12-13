@@ -1,0 +1,1 @@
+h100: opens=2 vaultAssets=10016698 insurance=1200 tradersPaid=97898 tradersWon=0

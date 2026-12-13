@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { BrandLogo } from "./bell-mark";
 import { BellWordmark } from "@/components/ui/Logo";
 import { getFeature, subscribeFeature } from "./feature-state";
+import { NAV_GROUPS, NavGroups } from "./nav-groups";
+import "./catalog.css";
 import { scrollToId } from "./smooth-scroll";
 
 /* Every primary landing chapter is directly reachable; app access remains its own action. */
@@ -17,6 +19,9 @@ const SECTIONS = [
   { id: "operating-policy", label: "Operating policy", desc: "Session fees, swap limits and planned closes." },
   { id: "sessions", label: "Fees & sessions", desc: "Base fees across supported market hours." },
   { id: "auction", label: "Auction", desc: "One clearing price at the open, matched peer to peer." },
+  { id: "trading-day", label: "Trading day", desc: "Open, market maker, block desk and close." },
+  { id: "protect", label: "Holding", desc: "Nest, Einstein Vault and Einstein Hooks." },
+  { id: "beyond", label: "Beyond the pool", desc: "Perps, Clock Relay, the Lens and proofs." },
   { id: "roadmap", label: "Deployment", desc: "Every contract, verified onchain." },
   { id: "facts", label: "Mainnet status", desc: "Mainnet deployment and pool directory." },
   { id: "bell-token", label: "$BELL fees", desc: "Protocol fees received, and who paid them." },
@@ -41,6 +46,8 @@ function sectionAtReadingLine(ids: readonly string[]): SectionId | null {
    `sections` swaps the chapter list; `base="/"` makes every chapter link point back to the landing. */
 export function LandingNav({ appName, sections = SECTIONS, base = "" }: { appName: string; sections?: readonly NavSection[]; base?: string }) {
   const isLanding = sections === SECTIONS && !base;
+  // The homepage chapters are grouped into menus; a product page keeps its own flat list.
+  const grouped = sections === SECTIONS;
   const ids = sections.map((s) => s.id);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<SectionId | null>(null);
@@ -95,7 +102,7 @@ export function LandingNav({ appName, sections = SECTIONS, base = "" }: { appNam
       if (e.key === "Escape") setOpen(false);
     };
     const onResize = () => {
-      if (window.innerWidth >= 1280) setOpen(false);
+      if (window.innerWidth >= (grouped ? 1000 : 1280)) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -118,25 +125,29 @@ export function LandingNav({ appName, sections = SECTIONS, base = "" }: { appNam
 
   return (
     <>
-      <header className="lp-nav" data-open={open}>
+      <header className="lp-nav" data-open={open} data-grouped={grouped}>
         <Link className="lp-brand" href="/" aria-label={`${appName} home`}>
           <BrandLogo size={48} priority />
           <BellWordmark>{appName}</BellWordmark>
         </Link>
 
-        <nav className="lp-nav__links" aria-label="Main navigation">
-          {sections.map((s) => (
-            <a
-              key={s.id}
-              href={`${base}#${s.id}`}
-              data-active={active === s.id ? "true" : "false"}
-              aria-current={active === s.id ? "location" : undefined}
-              onClick={go(s.id)}
-            >
-              {s.label}
-            </a>
-          ))}
-        </nav>
+        {grouped ? (
+          <NavGroups base={base} active={active} go={go} />
+        ) : (
+          <nav className="lp-nav__links" aria-label="Main navigation">
+            {sections.map((s) => (
+              <a
+                key={s.id}
+                href={`${base}#${s.id}`}
+                data-active={active === s.id ? "true" : "false"}
+                aria-current={active === s.id ? "location" : undefined}
+                onClick={go(s.id)}
+              >
+                {s.label}
+              </a>
+            ))}
+          </nav>
+        )}
 
         <div className="lp-nav__right">
           {isLanding && <Link className="lp-v4-link" href="/v4/" aria-label="BELL v4 and ecosystem">v4</Link>}
@@ -168,7 +179,23 @@ export function LandingNav({ appName, sections = SECTIONS, base = "" }: { appNam
         hidden={!open}
       >
         <p className="lp-menu__label">Explore</p>
-        {sections.map((s) => (
+        {grouped && NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <p className="lp-menu__group">{group.label}</p>
+            {group.items.map((item) => item.id ? (
+              <a href={`${base}#${item.id}`} key={item.name} data-active={active === item.id ? "true" : "false"} onClick={go(item.id)}>
+                <span className="lp-menu__name">{item.name}</span>
+                <span className="lp-menu__desc">{item.desc}</span>
+              </a>
+            ) : (
+              <Link href={item.href!} key={item.name} onClick={() => setOpen(false)}>
+                <span className="lp-menu__name">{item.name}</span>
+                <span className="lp-menu__desc">{item.desc}</span>
+              </Link>
+            ))}
+          </div>
+        ))}
+        {!grouped && sections.map((s) => (
           <a
             href={`${base}#${s.id}`}
             key={s.id}

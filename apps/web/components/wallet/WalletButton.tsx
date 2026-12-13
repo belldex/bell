@@ -4,10 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Clipboard, ExternalLink, LoaderCircle, LogOut, Wallet, X } from 'lucide-react';
 import { formatEther } from 'viem';
 import { useWallet } from '@/lib/wallet';
-import { detectWallets, onWalletProvidersChange, requestWalletProviders, WALLET_OPTIONS, type WalletId } from '@/lib/wallet-options';
+import { detectWallet, detectWallets, onWalletProvidersChange, requestWalletProviders, WALLET_OPTIONS, type WalletId } from '@/lib/wallet-options';
 
-export function WalletButton() {
+/** A page that runs on another chain than the app passes it here. */
+export type WalletNetwork = { id: number; name: string; switchTo: (provider: NonNullable<ReturnType<typeof useWallet>['provider']>) => Promise<void> };
+
+export function WalletButton({ network }: { network?: WalletNetwork } = {}) {
   const wallet = useWallet();
+  const chainName = network?.name ?? 'Robinhood Chain';
+  const chainId = network?.id ?? 4663;
+  const wrongChain = network ? wallet.status === 'connected' && wallet.chainId !== network.id : wallet.wrongChain;
   const [modalOpen, setModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [detected, setDetected] = useState<WalletId[]>([]);
@@ -65,7 +71,14 @@ export function WalletButton() {
   async function selectWallet(id: WalletId) {
     setPending(id);
     setError('');
-    try { await wallet.connectWallet(id); setModalOpen(false); setMenuOpen(false); }
+    try {
+      await wallet.connectWallet(id);
+      const provider = network && detectWallet(id);
+      // A refused switch leaves the wallet connected; the menu offers it again.
+      if (network && provider) await network.switchTo(provider).catch(() => undefined);
+      setModalOpen(false);
+      setMenuOpen(false);
+    }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not connect this wallet.'); }
     finally { setPending(null); }
   }
@@ -90,7 +103,7 @@ export function WalletButton() {
           <ChevronDown className="app-wallet-trigger__chevron" aria-hidden="true" />
         </button>
       ) : (
-        <button type="button" onClick={() => { setMenuOpen((open) => !open); setModalOpen(false); }} className={`app-wallet-trigger app-wallet-trigger--connected${wallet.wrongChain ? ' app-wallet-trigger--wrong' : ''}`} aria-haspopup="true" aria-expanded={menuOpen}>
+        <button type="button" onClick={() => { setMenuOpen((open) => !open); setModalOpen(false); }} className={`app-wallet-trigger app-wallet-trigger--connected${wrongChain ? ' app-wallet-trigger--wrong' : ''}`} aria-haspopup="true" aria-expanded={menuOpen}>
           {connectedOption ? <img src={connectedOption.icon} alt="" className="app-wallet-trigger__logo" /> : <Wallet className="app-wallet-trigger__icon" aria-hidden="true" />}
           <span className="app-wallet-trigger__address">{wallet.account!.slice(0, 6)}…{wallet.account!.slice(-4)}</span>
           <ChevronDown className={`app-wallet-trigger__chevron${menuOpen ? ' is-open' : ''}`} aria-hidden="true" />
@@ -104,10 +117,10 @@ export function WalletButton() {
             <div><span>Connected with</span><strong>{connectedOption?.name ?? 'EVM Wallet'}</strong></div>
             <span className="app-wallet-popover__connected">Connected</span>
           </div>
-          <div className="app-wallet-popover__network"><span>NETWORK</span><strong>{wallet.wrongChain ? 'Unsupported network' : 'Robinhood Chain'} <small>{chainHex ? `· ${parseInt(chainHex, 16)}` : '· 4663'}</small></strong></div>
+          <div className="app-wallet-popover__network"><span>NETWORK</span><strong>{wrongChain ? 'Unsupported network' : chainName} <small>· {wallet.chainId ?? (chainHex ? parseInt(chainHex, 16) : chainId)}</small></strong></div>
           <div className="app-wallet-popover__balance"><span>WALLET BALANCE</span><strong>{balanceLoading ? 'Reading balance…' : balance === null ? '—' : `${balance} ETH`}</strong><small>Native balance · for network fees</small></div>
           <div className="app-wallet-popover__address"><span>ACCOUNT</span><code>{wallet.account.slice(0, 10)}…{wallet.account.slice(-8)}</code></div>
-          {wallet.wrongChain && <button type="button" className="app-wallet-popover__switch" onClick={() => void wallet.switchChain(4663)}>Switch to Robinhood Chain</button>}
+          {wrongChain && <button type="button" className="app-wallet-popover__switch" onClick={() => void (network && wallet.provider ? network.switchTo(wallet.provider) : wallet.switchChain(4663))}>Switch to {chainName}</button>}
           <div className="app-wallet-popover__actions">
             <button type="button" onClick={() => void copyAddress()}>{copied ? <Check aria-hidden="true" /> : <Clipboard aria-hidden="true" />}{copied ? 'Copied' : 'Copy address'}</button>
             <button type="button" onClick={() => { wallet.disconnect(); setMenuOpen(false); }}><LogOut aria-hidden="true" />Disconnect</button>
@@ -119,7 +132,7 @@ export function WalletButton() {
         <div className="app-wallet-modal-backdrop" onClick={() => setModalOpen(false)}>
           <section className="app-wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title" onClick={(event) => event.stopPropagation()}>
             <header className="app-wallet-modal__header"><div><span>CONNECT TO BELL</span><h2 id="wallet-modal-title">Choose a wallet</h2></div><button type="button" aria-label="Close wallet picker" onClick={() => setModalOpen(false)}><X aria-hidden="true" /></button></header>
-            <p className="app-wallet-modal__description">Connect an EVM wallet to Robinhood Chain. Your wallet stays in control of every transaction.</p>
+            <p className="app-wallet-modal__description">Connect an EVM wallet to {chainName}. Your wallet stays in control of every transaction.</p>
             <div className="app-wallet-options">
               {WALLET_OPTIONS.map((option) => {
                 const isDetected = detected.includes(option.id);
@@ -136,7 +149,7 @@ export function WalletButton() {
               })}
             </div>
             {error && <p className="app-wallet-modal__error" role="alert">{error}</p>}
-            <footer className="app-wallet-modal__footer">Robinhood Chain <span>·</span> Chain ID 4663</footer>
+            <footer className="app-wallet-modal__footer">{chainName} <span>·</span> Chain ID {chainId}</footer>
           </section>
         </div>
       )}
