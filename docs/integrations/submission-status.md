@@ -33,5 +33,5 @@ Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/lat
 - 12 Dec 2026 · Uniswap hooklist · ANT/USDG hook: issue https://github.com/Uniswap/hooklist/issues/12386, PR https://github.com/Uniswap/hooklist/pull/12388 (open, separate PoolManager disclosed in a comment).
 - 12 Dec 2026 · Uniswap hooklist · NVDA/USDG hook: issue https://github.com/Uniswap/hooklist/issues/12387, PR https://github.com/Uniswap/hooklist/pull/12389 (open, same disclosure).
 - 12 Dec 2026 · DefiLlama TVL: PR https://github.com/DefiLlama/DefiLlama-Adapters/pull/22686 (open, not merged).
-- 12 Dec 2026 · DefiLlama fees and revenue: adapter written and tested (docs/integrations/defillama/), PR not opened.
+- 13 Dec 2026 · DefiLlama fees and revenue: PR https://github.com/DefiLlama/dimension-adapters/pull/11921 (open, not merged).
 - 0x and 1inch: message written (docs/integrations/aggregator-outreach.md), not sent.
