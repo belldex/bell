@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import '@/components/landing/gyevo/landing.css';
 import '@/components/landing/gyevo/bell-control-room.css';
 import '@/components/legal/legal.css';
-import '@/components/proof/proof.css';
-import '@/components/integrations/integrations.css';
+import '@/components/einstein/einstein.css';
 import { IntegratePage } from '@/components/integrate/integrate-page';
 
 const title = 'BELL | Quote a pool before you route';

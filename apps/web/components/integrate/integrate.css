@@ -1,0 +1,27 @@
+/* /integrate reuses the BELL control-room system (upstairs.css / nest.css); only the quote desk is new. */
+.itg-desk { align-items: stretch; }
+.itg-form { display: flex; flex-direction: column; gap: 18px; padding: 28px; border: 1px solid var(--u-line2); border-radius: 20px; background: var(--u-panel); }
+.itg-form label { display: flex; flex-direction: column; gap: 8px; }
+.itg-form label span { font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--u-dim); }
+.itg-form select, .itg-form input { width: 100%; padding: 14px 16px; border: 1px solid var(--u-line2); border-radius: 10px; background: var(--u-bg); color: var(--u-txt); font: 500 16px/1.2 var(--font-geist-mono, "Geist Mono"), monospace; }
+.itg-form input { font-size: 30px; font-weight: 700; }
+.itg-form select:focus-visible, .itg-form input:focus-visible, .itg-side button:focus-visible { outline: 2px solid var(--u-red2); outline-offset: 2px; }
+.itg-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.itg-side button { padding: 13px 10px; border: 1px solid var(--u-line2); border-radius: 10px; background: transparent; color: var(--u-dim); font: 700 14px/1.2 var(--font-geist-mono, "Geist Mono"), monospace; cursor: pointer; }
+.itg-side button[aria-pressed="true"] { border: 2px solid var(--u-red); color: #fff; background: rgba(224, 67, 79, .16); box-shadow: 0 0 20px rgba(224, 67, 79, .25); }
+.itg-form .up-btn { justify-content: center; cursor: pointer; }
+.itg-form .up-btn:disabled { opacity: .6; cursor: progress; }
+.itg-form .up-fine { margin: 0; }
+.itg-error { margin: 0; color: var(--u-red2); }
+.itg-desk .up-rc { align-self: center; min-width: 0; }
+.itg-desk .up-rc__tot { gap: 12px; flex-wrap: wrap; word-break: break-all; }
+.itg-why { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: #4a4741; }
+.itg-stamp--ok { border-color: #1f7a47 !important; color: #1f7a47 !important; }
+.itg .up-claim h3 { font-size: 21px; word-break: break-word; }
+.itg .up-table code, .itg .up-limit code { font-family: var(--font-geist-mono, "Geist Mono"), monospace; font-size: .92em; word-break: break-all; }
+.itg .up-cta { margin-top: 96px; }
+
+@media (max-width: 640px) {
+  .itg-form { padding: 20px; }
+  .itg .up-stat b { font-size: 46px; }
+}
