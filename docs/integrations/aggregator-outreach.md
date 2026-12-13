@@ -1,6 +1,6 @@
 # Aggregator outreach: 0x and 1inch
 
-**Status: written, not sent.** These pools are on BELL's own PoolManager, so neither aggregator can route to them without adding it as a source.
+**Status: sent on 13 December 2026, no reply yet.** (0x through its v4 hook request form, 1inch by email.) These pools are on BELL's own PoolManager, so neither aggregator can route to them without adding it as a source.
 
 Channels: 0x custom v4 hook request form (https://docs.0x.org/liquidity-integration/liquidity-integrations); 1inch partner/developer support.
 

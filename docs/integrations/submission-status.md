@@ -34,4 +34,5 @@ Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/lat
 - 12 Dec 2026 · Uniswap hooklist · NVDA/USDG hook: issue https://github.com/Uniswap/hooklist/issues/12387, PR https://github.com/Uniswap/hooklist/pull/12389 (open, same disclosure).
 - 12 Dec 2026 · DefiLlama TVL: PR https://github.com/DefiLlama/DefiLlama-Adapters/pull/22686 (open, not merged).
 - 13 Dec 2026 · DefiLlama fees and revenue: PR https://github.com/DefiLlama/dimension-adapters/pull/11921 (open, not merged).
-- 0x and 1inch: message written (docs/integrations/aggregator-outreach.md), not sent.
+- 13 Dec 2026 · 0x · Custom Uniswap v4 Hook Request form (https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request): sent, page confirmed the ticket. No reply yet.
+- 13 Dec 2026 · 1inch · email to support@1inch.com asking for Pathfinder support: sent. No reply yet.
