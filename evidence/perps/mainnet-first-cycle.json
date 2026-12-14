@@ -1,0 +1,53 @@
+{
+  "clearinghouse": "0xf1d93a2b2a87a869dc371e692f982242d01faa66",
+  "events": [
+    {
+      "at": "2026-12-14T13:25:49.000Z",
+      "event": "OrderRequested",
+      "order": 1,
+      "hash": "0xf436603cc6262b893535012be7341a4360d81f9f68ae43000abf5ff86b024de0"
+    },
+    {
+      "at": "2026-12-14T13:40:58.000Z",
+      "event": "OrderExecuted",
+      "order": 1,
+      "price": 0,
+      "hash": "0x50be59f92269242ec28454ab96791a3626c00ef78a57fa47d104e2cdecaab216"
+    },
+    {
+      "at": "2026-12-14T13:43:31.000Z",
+      "event": "OrderRequested",
+      "order": 2,
+      "hash": "0xbfd9c2259b9b5650fe2d754c482202c48b1aad2b9de7696c76c74dde6e34ef9c"
+    },
+    {
+      "at": "2026-12-14T14:01:00.000Z",
+      "event": "OrderExecuted",
+      "order": 2,
+      "price": 4.207458,
+      "hash": "0x505d3462105d4bf0acb822ce6b9d37a8407af133bf7bc5e15105d9cf906e7e3f"
+    },
+    {
+      "at": "2026-12-14T14:18:23.000Z",
+      "event": "OrderRequested",
+      "order": 3,
+      "hash": "0x92a067f800a35e7bb87ef5dcc75bf3ef0b59e8f6ad98f4b079f09d571eb095db"
+    },
+    {
+      "at": "2026-12-14T14:30:59.000Z",
+      "event": "PositionClosed",
+      "price": 4.19,
+      "payout": 0.989655,
+      "pnl": -0.008299,
+      "fee": 0.002,
+      "hash": "0xf078e249c16315eb3129a28deef7bc6adc9647abac0f378ffacc449967fc403c"
+    },
+    {
+      "at": "2026-12-14T14:30:59.000Z",
+      "event": "OrderExecuted",
+      "order": 3,
+      "price": 4.19,
+      "hash": "0xf078e249c16315eb3129a28deef7bc6adc9647abac0f378ffacc449967fc403c"
+    }
+  ]
+}

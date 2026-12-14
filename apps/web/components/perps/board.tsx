@@ -103,7 +103,7 @@ export function MemoryBank({ series, now }: { series: Print[]; now: number }) {
       <div className="gx-next">
         <span><Timer size={14} aria-hidden="true" /> Next fill</span>
         <b>{fill ? hourUtc(fill) : '—'}</b>
-        <span>hour starts in {fill ? countdown(fill - now) : '--:--'}</span>
+        <span>window opens in {fill ? countdown(fill - now) : '--:--'}</span>
       </div>
     </div>
   );

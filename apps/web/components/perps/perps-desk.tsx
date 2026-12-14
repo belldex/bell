@@ -1,12 +1,12 @@
 'use client';
 
-import { ArrowUpRight, Briefcase, CircleCheck, Droplets, Landmark, LoaderCircle, Ticket, TrendingDown, TrendingUp, TriangleAlert, X } from 'lucide-react';
+import { ArrowUpRight, Briefcase, CircleCheck, Landmark, LoaderCircle, Ticket, TrendingDown, TrendingUp, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createWalletClient, custom, keccak256, parseUnits, toHex, type EIP1193Provider } from 'viem';
 import { useWallet } from '@/lib/wallet';
 import {
   ADAPTER, CH, EXPLORER, USDG, VAULT, adapterAbi, chAbi, chain, client, deployment,
-  hourUtc, nextFill, price, switchNetwork, usd, usdgAbi, vaultAbi, FAST, MAINNET, NETWORK, SLOT, TOKEN,
+  hourUtc, nextFill, price, switchNetwork, usd, usdgAbi, vaultAbi, NETWORK, SLOT, TOKEN,
 } from './chain';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { NAMES, countdown, useFast, type Print } from './board';
@@ -27,7 +27,7 @@ const REASONS: Record<string, string> = {
   WrongSide: 'Close your position before opening the other side.',
   BadAmount: 'Amount is below the minimum or above 2x leverage.',
   MarketClosed: 'New positions are closed on this market.',
-  NotCancellable: 'The print for this order has started.',
+  NotCancellable: 'The window for this order has started, so it can no longer be cancelled.',
   'User rejected': 'You declined it in the wallet.',
   '0x356680b7': 'Not enough USDG in your wallet.',
 };
@@ -80,9 +80,9 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
   const [vault, setVault] = useState<Vault | null>(null);
   const [me, setMe] = useState<Account | null>(null);
   const [isLong, setIsLong] = useState(true);
-  const [margin, setMargin] = useState(MAINNET ? '1' : '50');
+  const [margin, setMargin] = useState('1');
   const [leverage, setLeverage] = useState(2);
-  const [liquidity, setLiquidity] = useState(MAINNET ? '6' : '100');
+  const [liquidity, setLiquidity] = useState('6');
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -252,8 +252,8 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
     const abi = token === VAULT ? vaultAbi : usdgAbi;
     const allowed = await client.readContract({ address: token, abi, functionName: 'allowance', args: [account, CH] });
     if (allowed >= needed) return true;
-    // Real money is approved one amount at a time; the faucet token and vault shares once.
-    const amount = MAINNET && token === USDG ? needed : 2n ** 256n - 1n;
+    // Money is approved one amount at a time; vault shares once.
+    const amount = token === USDG ? needed : 2n ** 256n - 1n;
     return send(`Approve ${token === VAULT ? 'vault shares' : TOKEN}`, { address: token, abi, functionName: 'approve', args: [CH, amount] }, 'Approved. Your order comes next: confirm once more.');
   }
 
@@ -324,7 +324,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
               <button key={name} type="button" aria-pressed={selected === i} onClick={() => onSelect(i)}>{name}</button>
             ))}
           </div>
-          {market && <p className="gx-status" data-status={market.status}>{market.status}{market.slot ? ` · ${hourUtc(market.slot)} print on chain` : ''}</p>}
+          {market && <p className="gx-status" data-status={market.status}>{market.status}{market.slot ? ` · last on chain ${hourUtc(market.slot)}` : ''}</p>}
           <div className="gx-side">
             <button type="button" aria-pressed={isLong} onClick={() => setIsLong(true)}><TrendingUp size={16} aria-hidden="true" />Long</button>
             <button type="button" aria-pressed={!isLong} onClick={() => setIsLong(false)}><TrendingDown size={16} aria-hidden="true" />Short</button>
@@ -336,7 +336,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
             <div><dt>Index now</dt><dd>{indexNow > 0n ? price(indexNow) : '—'}</dd></div>
             <div><dt>Liquidation near</dt><dd>{units && market ? price(liquidationPrice(isLong, units, notional, marginUnits, market.maintenanceBps)) : '—'}</dd></div>
             <div><dt>Fee + execution</dt><dd>{usd(fee + (vault?.execFee ?? 0n))} {TOKEN}</dd></div>
-            <div><dt>Fills at</dt><dd>{now ? `${hourUtc(nextFill(now))} print` : '—'}</dd></div>
+            <div><dt>Fills from</dt><dd>{now ? hourUtc(nextFill(now)) : '—'}</dd></div>
           </dl>
           {!account ? (
             <WalletButton network={NETWORK} />
@@ -345,12 +345,9 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
               <button type="button" className="gx-btn gx-btn--solid" disabled={!!busy || !vault || !market || marginUnits === 0n} onClick={open}>
                 {busy || !vault ? <><LoaderCircle size={17} className="gx-spin" aria-hidden="true" />{busy ? 'Working…' : 'Loading…'}</> : `Request ${isLong ? 'long' : 'short'}`}
               </button>
-              {!MAINNET && <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Test tUSDG', { address: USDG, abi: usdgAbi, functionName: 'faucet' }, '1,000 test tUSDG are in your wallet.')}><Droplets size={16} aria-hidden="true" />Get 1,000 test tUSDG</button>}
             </>
           )}
-          <p className="gx-note">{FAST
-            ? `You get the value Siliqua’s operators sign from ${now ? hourUtc(nextFill(now)) : 'the next slot'}, ten minutes later. Expect 10 to 25 minutes. You can cancel until then.`
-            : `The price you get is the ${now ? hourUtc(nextFill(now)) : 'next'} print, published after that hour ends. Expect 1 to 2 hours. You can cancel until the hour starts.`}</p>
+          <p className="gx-note">You get the value Siliqua’s operators sign from {now ? hourUtc(nextFill(now)) : 'the next slot'}, ten minutes later. Expect 10 to 25 minutes. You can cancel until then.</p>
           {message && <p className="gx-message" role="status">{message}</p>}
         </div>
 
@@ -358,7 +355,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
           <h3><Briefcase size={22} aria-hidden="true" />Your position</h3>
           {!account && <p className="gx-empty">Connect a wallet on {NETWORK.name}.</p>}
           {account && me && (
-            <p className="gx-balance">{usd(me.usdg)} {TOKEN} · {(Number(me.eth) / 1e18).toFixed(5)} {MAINNET ? 'ETH' : 'test ETH'}</p>
+            <p className="gx-balance">{usd(me.usdg)} {TOKEN} · {(Number(me.eth) / 1e18).toFixed(5)} ETH</p>
           )}
           {position && market && (
             <>
@@ -373,7 +370,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
                 <button type="button" className="gx-btn" disabled={!!busy} onClick={() => close(ONE / 2n)}>Close half</button>
                 <button type="button" className="gx-btn" disabled={!!busy} onClick={() => close(ONE)}>Close all</button>
                 <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n} onClick={addMargin}>Add {margin || 0} margin</button>
-                {/* Executes at a print, and is refused if it would push leverage above 2x. */}
+                {/* Executes at the next price, and is refused if it would push leverage above 2x. */}
                 <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n || marginUnits >= position.margin} onClick={removeMargin}>Remove {margin || 0} margin</button>
               </div>
             </>

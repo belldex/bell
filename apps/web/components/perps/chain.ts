@@ -2,31 +2,29 @@ import { createPublicClient, defineChain, fallback, formatUnits, http, parseAbi,
 import deployment from './deployment.json';
 
 export { deployment };
-// deployment.json alone decides which network the page serves.
-export const MAINNET = deployment.chainId === 4663;
-export const TOKEN = MAINNET ? 'USDG' : 'tUSDG';
-export const EXPLORER = MAINNET ? 'https://robinhoodchain.blockscout.com' : 'https://explorer.testnet.chain.robinhood.com';
+export const TOKEN = 'USDG';
+export const EXPLORER = 'https://robinhoodchain.blockscout.com';
 export const API = 'https://api.siliqua.tech/v1/indexes';
-const PUBLIC_RPC = MAINNET ? 'https://rpc.mainnet.chain.robinhood.com' : 'https://rpc.testnet.chain.robinhood.com';
+const PUBLIC_RPC = 'https://rpc.mainnet.chain.robinhood.com';
 const RPC = process.env.NEXT_PUBLIC_PERPS_RPC || PUBLIC_RPC;
 
 export const chain = defineChain({
   id: deployment.chainId,
-  name: MAINNET ? 'Robinhood Chain' : 'Robinhood Chain Testnet',
+  name: 'Robinhood Chain',
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: { default: { http: [RPC] } },
   blockExplorers: { default: { name: 'Explorer', url: EXPLORER } },
-  contracts: MAINNET ? { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } : undefined,
+  contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } },
 });
 
-// On mainnet reads go through our own /rpc first (functions/rpc.js), because some networks redirect the
+// Reads go through our own /rpc first (functions/rpc.js), because some networks redirect the
 // public RPC host. The public one stays as the second choice.
-const transport = MAINNET && !process.env.NEXT_PUBLIC_PERPS_RPC
+const transport = !process.env.NEXT_PUBLIC_PERPS_RPC
   ? fallback([http('/rpc', { batch: true, retryCount: 1 }), http(PUBLIC_RPC)])
   : http(RPC);
 
-// One refresh is some ninety reads and the public RPC limits requests, so mainnet bundles them.
-export const client = createPublicClient({ chain, transport, batch: { multicall: MAINNET ? { batchSize: 8_192, wait: 20 } : false } });
+// One refresh is some ninety reads and the public RPC limits requests, so they are bundled.
+export const client = createPublicClient({ chain, transport, batch: { multicall: { batchSize: 8_192, wait: 20 } } });
 
 /** Moves a wallet to the page's network, adding the network first when the wallet does not know it. */
 export async function switchNetwork(provider: EIP1193Provider) {
@@ -88,7 +86,6 @@ export const vaultAbi = parseAbi([
 ]);
 
 export const usdgAbi = parseAbi([
-  'function faucet()',
   'function balanceOf(address) view returns (uint256)',
   'function allowance(address,address) view returns (uint256)',
   'function approve(address,uint256) returns (bool)',
@@ -106,8 +103,7 @@ export const price = (v: bigint | number) => {
   return `$${n.toFixed(n < 1 ? 4 : 2)}`;
 };
 export const hourUtc = (seconds: number) => `${new Date(seconds * 1000).toISOString().slice(11, 16)} UTC`;
-/** Length of a price slot on the deployed contracts: an hour on the first version, ten minutes since. */
-export const SLOT = (deployment as { slotSeconds?: number }).slotSeconds ?? 3600;
-export const FAST = SLOT < 3600;
+/** Length of a price slot on the deployed contracts. */
+export const SLOT = deployment.slotSeconds;
 /** The first slot that starts at least a minute from now: where a new order fills. */
 export const nextFill = (nowSeconds: number) => Math.ceil((nowSeconds + 60) / SLOT) * SLOT;

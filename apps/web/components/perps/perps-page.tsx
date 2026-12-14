@@ -12,7 +12,7 @@ import { BrandLogo } from '@/components/landing/gyevo/bell-mark';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { WalletProvider } from '@/lib/wallet';
 import { MemoryBank, NAMES, change24, countdown, usePrints } from './board';
-import { EXPLORER, FAST, MAINNET, NETWORK, SLOT, deployment, hourUtc, nextFill, price } from './chain';
+import { EXPLORER, NETWORK, SLOT, deployment, hourUtc, nextFill, price } from './chain';
 import './perps.css';
 import { PerpsDesk } from './perps-desk';
 import proof from './proof.json';
@@ -26,7 +26,7 @@ const SHEET_ICONS = { Position: Gauge, Costs: Receipt, Vault: Landmark } as Reco
 const RISK_ICONS = [TrendingDown, Coins, TriangleAlert, PowerOff];
 
 const SHEET: [string, [string, string][]][] = [
-  ['Position', [['Markets', 'H100, B200, RTX 4090'], ['Fills', FAST ? 'next ten minute signed value' : 'next hourly print'], ['Leverage', 'up to 2x, isolated'], ['Maintenance margin', '10% of position value'], ['Profit cap', '100% of position size'], ['Liquidation', 'full, 1% penalty, remainder returned']]],
+  ['Position', [['Markets', 'H100, B200, RTX 4090'], ['Fills', 'next ten minute signed value'], ['Leverage', 'up to 2x, isolated'], ['Maintenance margin', '10% of position value'], ['Profit cap', '100% of position size'], ['Liquidation', 'full, 1% penalty, remainder returned']]],
   ['Costs', [['Trading fee', '0.10% open, 0.10% close'], ['Execution', '0.02 USDG to whoever fills'], ['Borrow', '0.01% to 0.05% a day'], ['Funding', 'crowded side pays, up to 0.10% a day'], ['Price impact', 'up to 0.5%, only when widening the gap']]],
   ['Vault', [['Role', 'other side of every trade'], ['Reservable', '80% of vault plus insurance'], ['Per market', 'half of that'], ['Insurance', '30% of trading fees, paid out first'], ['Withdrawals', '24 hours, then the next price']]],
 ];
@@ -45,9 +45,9 @@ function Timeline({ now }: { now: number }) {
   const icons = [MousePointerClick, Clock3, Hourglass, Zap];
   const stops: [string, string, string][] = [
     [now ? hourUtc(now) : '--:--', 'You request', 'Margin locks and the vault money that could pay you is reserved.'],
-    [at(0), FAST ? 'The window opens' : 'The hour starts', FAST ? 'Your order is pinned to the value observed from now on. Cancelling closes here.' : 'Your order is pinned to this hour. Cancelling closes here.'],
-    [at(SLOT), FAST ? 'Ten minutes later' : 'The hour ends', FAST ? 'Siliqua’s operators have signed the value and the keeper has written it on chain.' : 'Siliqua signs the print and writes it on chain, usually within minutes.'],
-    [start ? `${at(SLOT)}+` : '--:--', 'Anyone fills it', 'At that print and no other. Closing a position works the same way.'],
+    [at(0), 'The window opens', 'Your order is pinned to the value observed from now on. Cancelling closes here.'],
+    [at(SLOT), 'Ten minutes later', 'Siliqua’s operators have signed the value and the keeper has written it on chain.'],
+    [start ? `${at(SLOT)}+` : '--:--', 'Anyone fills it', 'At that value and no other. Closing a position works the same way.'],
   ];
   return (
     <ol className="gx-time">
@@ -80,7 +80,7 @@ function Page() {
           <a href="#sheet"><CircuitBoard size={14} aria-hidden="true" />Datasheet</a>
           <a href="#proof"><FileCheck2 size={14} aria-hidden="true" />Test points</a>
         </nav>
-        <span className="gx-net">{MAINNET ? 'Mainnet' : 'Testnet'}</span>
+        <span className="gx-net">Mainnet</span>
         <WalletButton network={NETWORK} />
       </header>
 
@@ -88,9 +88,9 @@ function Page() {
         <section className="gx-hero">
           <div className="gx-hero__copy">
             <h1>Long or short a <span>GPU hour.</span></h1>
-            <p>Perpetuals on what it costs to rent an H100, a B200 or an RTX 4090, settled against Siliqua&apos;s on-chain index. What you can win is set aside before your position opens.</p>
+            <p>Perpetuals on what it costs to rent an H100, a B200 or an RTX 4090, filled at values Siliqua&apos;s operators sign. What you can win is set aside before your position opens.</p>
             <div className="gx-actions">
-              <a className="gx-btn gx-btn--solid" href="#trade">{MAINNET ? 'Trade' : 'Trade on testnet'}<ChartCandlestick size={17} aria-hidden="true" /></a>
+              <a className="gx-btn gx-btn--solid" href="#trade">Trade<ChartCandlestick size={17} aria-hidden="true" /></a>
               <a className="gx-btn" href="https://siliqua.tech" target="_blank" rel="noreferrer">See the index<ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
             <ul className="gx-partners" aria-label="Built with">
@@ -98,7 +98,7 @@ function Page() {
               <li><span>Runs on</span><b><img src="/landing/partners/robinhood.svg" alt="Robinhood" height={20} />Chain</b></li>
               <li><span>Settles in</span><b><img src="/assets/tokens/usdg.png" alt="" width={24} height={24} />USDG</b></li>
             </ul>
-            <p className="gx-silk">{MAINNET ? 'Real USDG, small launch limits' : 'Test tUSDG, no real money'} · Sourcify exact match</p>
+            <p className="gx-silk">Real USDG, tight launch limits · Sourcify exact match</p>
           </div>
 
           <div className="gx-stage">
@@ -135,9 +135,7 @@ function Page() {
 
         <section className="gx-sec" id="trade">
           <h2>Trade</h2>
-          <p className="gx-lede">{MAINNET
-            ? 'Launch limits: a position of up to 4 USDG per market and 100 USDG in the vault.'
-            : 'Testnet takes the same fast values Siliqua\u2019s operators sign for mainnet. The faucet hands out the collateral.'}</p>
+          <p className="gx-lede">Launch limits: up to 4 USDG a position and 100 USDG in the vault. How much can open also depends on what the vault holds.</p>
           <PerpsDesk prints={prints} selected={selected} onSelect={setSelected} />
         </section>
 
@@ -169,7 +167,7 @@ function Page() {
 
         <section className="gx-sec" id="proof">
           <h2>Test points</h2>
-          <p className="gx-lede">A lit pad happened on chain. A ringed pad is proven by the test suite.</p>
+          <p className="gx-lede">A lit pad happened on mainnet. A ringed pad is proven by the test suite.</p>
           <ul className="gx-pads">
             {proof.map((c) => (
               <li key={c.id} data-v={c.status}>
@@ -186,7 +184,7 @@ function Page() {
       <footer className="gx-foot">
         {(['clearinghouse', 'vault', 'adapter', 'oracle', 'usdg'] as const).map((key) => (
           <a key={key} href={`${EXPLORER}/address/${deployment[key]}`} target="_blank" rel="noreferrer">
-            <span>{key === 'oracle' ? (MAINNET ? 'Siliqua oracle' : 'oracle mirror') : key === 'usdg' ? (MAINNET ? 'USDG' : 'test tUSDG') : key}</span>
+            <span>{key === 'oracle' ? 'fast oracle' : key === 'usdg' ? 'USDG' : key}</span>
             {deployment[key].slice(0, 10)}…{deployment[key].slice(-6)}
           </a>
         ))}
