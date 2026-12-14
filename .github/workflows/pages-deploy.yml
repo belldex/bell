@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "functions/**"
       - "packages/**"
       - "scripts/auction-cli/**"
       - "scripts/deploy/mainnet-pool-config.mjs"
@@ -44,7 +45,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          changed=$(git log --since="40 minutes ago" --name-only --pretty=format: -- apps/web packages scripts/auction-cli scripts/deploy/mainnet-pool-config.mjs 'evidence/deploy/mainnet-4663*.json' pnpm-lock.yaml package.json pnpm-workspace.yaml | sort -u | grep -c . || true)
+          changed=$(git log --since="40 minutes ago" --name-only --pretty=format: -- apps/web functions packages scripts/auction-cli scripts/deploy/mainnet-pool-config.mjs 'evidence/deploy/mainnet-4663*.json' pnpm-lock.yaml package.json pnpm-workspace.yaml | sort -u | grep -c . || true)
           if [ "$changed" -gt 0 ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "nothing changed for the site"; echo "go=false" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0

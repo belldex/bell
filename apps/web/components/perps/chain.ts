@@ -1,4 +1,4 @@
-import { createPublicClient, defineChain, formatUnits, http, parseAbi, type EIP1193Provider } from 'viem';
+import { createPublicClient, defineChain, fallback, formatUnits, http, parseAbi, type EIP1193Provider } from 'viem';
 import deployment from './deployment.json';
 
 export { deployment };
@@ -18,7 +18,13 @@ export const chain = defineChain({
   blockExplorers: { default: { name: 'Explorer', url: EXPLORER } },
 });
 
-export const client = createPublicClient({ chain, transport: http(RPC), batch: { multicall: false } });
+// On mainnet reads go through our own /rpc first (functions/rpc.js), because some networks redirect the
+// public RPC host. The public one stays as the second choice.
+const transport = MAINNET && !process.env.NEXT_PUBLIC_PERPS_RPC
+  ? fallback([http('/rpc', { batch: true, retryCount: 1 }), http(PUBLIC_RPC)])
+  : http(RPC);
+
+export const client = createPublicClient({ chain, transport, batch: { multicall: false } });
 
 /** Moves a wallet to the page's network, adding the network first when the wallet does not know it. */
 export async function switchNetwork(provider: EIP1193Provider) {
