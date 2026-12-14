@@ -16,6 +16,7 @@ export const chain = defineChain({
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: { default: { http: [RPC] } },
   blockExplorers: { default: { name: 'Explorer', url: EXPLORER } },
+  contracts: MAINNET ? { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } : undefined,
 });
 
 // On mainnet reads go through our own /rpc first (functions/rpc.js), because some networks redirect the
@@ -24,7 +25,8 @@ const transport = MAINNET && !process.env.NEXT_PUBLIC_PERPS_RPC
   ? fallback([http('/rpc', { batch: true, retryCount: 1 }), http(PUBLIC_RPC)])
   : http(RPC);
 
-export const client = createPublicClient({ chain, transport, batch: { multicall: false } });
+// One refresh is some ninety reads and the public RPC limits requests, so mainnet bundles them.
+export const client = createPublicClient({ chain, transport, batch: { multicall: MAINNET ? { batchSize: 8_192, wait: 20 } : false } });
 
 /** Moves a wallet to the page's network, adding the network first when the wallet does not know it. */
 export async function switchNetwork(provider: EIP1193Provider) {
