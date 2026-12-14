@@ -38,7 +38,7 @@ type Position = { isLong: boolean; units: bigint; notional: bigint; margin: bigi
 type Account = {
   eth: bigint; usdg: bigint; allowance: bigint; shares: bigint; shareAllowance: bigint;
   positions: (Position | null)[];
-  orders: { id: bigint; kind: number; slot: number }[];
+  orders: { id: bigint; kind: number; slot: number; marketId: number; isLong: boolean }[];
 };
 type Vault = { nav: bigint; assets: bigint; insurance: bigint; reserved: bigint; capacity: bigint; supply: bigint; execFee: bigint };
 
@@ -130,7 +130,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
     const found = await Promise.all(ids.map(async (id) => ({ id, o: await client.readContract({ address: CH, abi: chAbi, functionName: 'order', args: [id] }) })));
     const orders = found
       .filter(({ o }) => o.owner.toLowerCase() === account.toLowerCase())
-      .map(({ id, o }) => ({ id, kind: o.kind, slot: Number(o.slot) }));
+      .map(({ id, o }) => ({ id, kind: o.kind, slot: Number(o.slot), marketId: o.marketId, isLong: o.isLong }));
     setMe({ eth, usdg, allowance, shares, shareAllowance, positions, orders });
   }, [account]);
 
@@ -150,7 +150,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
   const units = market && market.price > 0n ? (notional * ONE) / market.price : 0n;
   const fee = market ? (notional * BigInt(market.feeBps)) / 10_000n : 0n;
   const position = me?.positions[selected] ?? null;
-  const pending = me?.orders.filter((o) => o.kind <= 2) ?? [];
+  const pending = me?.orders ?? [];
 
   async function send(label: string, request: { address: `0x${string}`; abi: readonly unknown[]; functionName: string; args?: readonly unknown[] }) {
     if (!account || !wallet.provider) return;
@@ -287,12 +287,14 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
                 <div><dt>Entry</dt><dd>{price((position.notional * ONE) / position.units)}</dd></div>
                 <div><dt>PnL at index</dt><dd>{usd(pnlOf(position, market.price))}</dd></div>
                 <div><dt>Margin</dt><dd>{usd(position.margin)}</dd></div>
-                <div><dt>Liquidation near</dt><dd>{price(liquidationPrice(position.isLong, position.units, position.notional, position.margin - position.owed, market.maintenanceBps))}</dd></div>
+                <div><dt>Liquidation near</dt><dd>{position.isLong && position.margin >= position.notional ? 'none' : price(liquidationPrice(position.isLong, position.units, position.notional, position.margin - position.owed, market.maintenanceBps))}</dd></div>
               </dl>
               <div className="gx-row">
                 <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Close requested', { address: CH, abi: chAbi, functionName: 'requestClose', args: [selected, ONE / 2n] })}>Close half</button>
                 <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Close requested', { address: CH, abi: chAbi, functionName: 'requestClose', args: [selected, ONE] })}>Close all</button>
                 <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n} onClick={async () => { if (!(await approveIfNeeded(marginUnits))) await send('Margin added', { address: CH, abi: chAbi, functionName: 'addMargin', args: [selected, marginUnits] }); }}>Add {margin || 0} margin</button>
+                {/* Executes at a print, and is refused if it would push leverage above 2x. */}
+                <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n || marginUnits >= position.margin} onClick={() => send('Margin removal requested', { address: CH, abi: chAbi, functionName: 'requestRemoveMargin', args: [selected, marginUnits] })}>Remove {margin || 0} margin</button>
               </div>
             </>
           )}
@@ -301,8 +303,11 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
             <ul className="gx-orders">
               {pending.map((o) => (
                 <li key={String(o.id)}>
-                  <span>#{String(o.id)} {KINDS[o.kind]} · {hourUtc(o.slot)} print</span>
-                  {now < o.slot
+                  <span>
+                    #{String(o.id)} {o.kind === 0 ? `${o.isLong ? 'Long' : 'Short'} ${NAMES[o.marketId]}` : o.kind <= 2 ? `${KINDS[o.kind]} ${NAMES[o.marketId]}` : `${KINDS[o.kind]} (vault)`} · {hourUtc(o.slot)} print
+                  </span>
+                  {/* A withdrawal cannot be taken back. */}
+                  {now < o.slot && o.kind !== 4
                     ? <button type="button" onClick={() => send('Order cancelled', { address: CH, abi: chAbi, functionName: 'cancelOrder', args: [o.id] })}>Cancel</button>
                     : <em>waiting for the print</em>}
                 </li>

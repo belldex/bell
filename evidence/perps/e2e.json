@@ -1,0 +1,1413 @@
+{
+  "steps": {
+    "setup": "2026-12-14T02:42:33.629Z",
+    "deposit": "2026-12-14T02:42:34.257Z",
+    "pause": "2026-12-14T02:50:15.172Z",
+    "cancel": "2026-12-14T02:50:17.815Z",
+    "limit": "2026-12-14T02:50:18.559Z",
+    "silentMarket": "2026-12-14T03:32:57.942Z",
+    "open": "2026-12-14T03:33:02.252Z",
+    "withdraw": "2026-12-14T03:33:03.080Z",
+    "margin": "2026-12-14T03:40:18.591Z",
+    "breakerOpen": "2026-12-14T03:45:38.743Z",
+    "partial": "2026-12-14T03:51:02.698Z",
+    "increase": "2026-12-14T03:55:50.114Z",
+    "closeRest": "2026-12-14T04:05:18.471Z",
+    "summary": "2026-12-14T04:15:23.068Z",
+    "spareOpen": "2026-12-14T04:16:12.984Z",
+    "withdrawAgain": "2026-12-14T04:16:13.847Z",
+    "spareRemove": "2026-12-14T04:25:27.569Z",
+    "spareClose": "2026-12-14T04:35:26.234Z"
+  },
+  "checks": {
+    "LP deposit executes at a print": {
+      "ok": true,
+      "detail": "vault funded",
+      "at": "2026-12-14T03:32:36.151Z"
+    },
+    "order above the market cap is refused": {
+      "ok": true,
+      "detail": "CapReached",
+      "at": "2026-12-14T02:50:13.739Z"
+    },
+    "leverage above 2x is refused": {
+      "ok": true,
+      "detail": "BadAmount",
+      "at": "2026-12-14T02:50:13.847Z"
+    },
+    "paused: new positions are refused": {
+      "ok": true,
+      "detail": "MarketClosed",
+      "at": "2026-12-14T02:50:14.639Z"
+    },
+    "cancel returns margin and fee, keeps the execution fee": {
+      "ok": true,
+      "detail": "trader -20000, insurance +20000",
+      "at": "2026-12-14T02:50:17.813Z"
+    },
+    "a withdrawal cannot be cancelled": {
+      "ok": true,
+      "detail": "NotCancellable",
+      "at": "2026-12-14T03:33:03.079Z"
+    },
+    "positions fill at the scripted print": {
+      "ok": true,
+      "detail": "k=0",
+      "at": "2026-12-14T03:40:17.539Z"
+    },
+    "a 40% jump blocks liquidation until the next print": {
+      "ok": true,
+      "detail": "PriceUnavailable",
+      "at": "2026-12-14T03:45:38.085Z"
+    },
+    "a position can be increased": {
+      "ok": true,
+      "detail": "notional 120000000",
+      "at": "2026-12-14T04:05:17.941Z"
+    },
+    "limit price refunds instead of filling": {
+      "ok": true,
+      "detail": "LIMIT,RESERVED,LEVERAGE,BREAKER",
+      "at": "2026-12-14T04:15:23.061Z"
+    },
+    "breaker refunds an open after a jump": {
+      "ok": true,
+      "detail": "LIMIT,RESERVED,LEVERAGE,BREAKER",
+      "at": "2026-12-14T04:15:23.062Z"
+    },
+    "long liquidated after a fall": {
+      "ok": true,
+      "detail": "3 liquidations",
+      "at": "2026-12-14T04:15:23.063Z"
+    },
+    "short liquidated after a rise": {
+      "ok": true,
+      "detail": "3 liquidations",
+      "at": "2026-12-14T04:15:23.064Z"
+    },
+    "liquidation returns the remainder": {
+      "ok": true,
+      "detail": "8780599,3749878,4163093",
+      "at": "2026-12-14T04:15:23.065Z"
+    },
+    "partial close, then the profit cap closes the rest": {
+      "ok": true,
+      "detail": "2 closes, pnl 25982852,77948556",
+      "at": "2026-12-14T04:15:23.066Z"
+    },
+    "profit stops at the position size": {
+      "ok": true,
+      "detail": "payout 116175000",
+      "at": "2026-12-14T04:15:23.066Z"
+    },
+    "LP withdrawal is refused while open positions need the funds": {
+      "ok": true,
+      "detail": "refunded RESERVED; the first version of this check expected a payout",
+      "at": "2026-12-14T04:15:21.078Z"
+    },
+    "quiet oracle: new positions are refused": {
+      "ok": true,
+      "detail": "PriceUnavailable",
+      "at": "2026-12-14T04:16:14.067Z"
+    },
+    "quiet oracle: liquidation is refused": {
+      "ok": true,
+      "detail": "PriceUnavailable",
+      "at": "2026-12-14T04:16:14.190Z"
+    },
+    "margin can be removed while leverage stays within 2x": {
+      "ok": true,
+      "detail": "60000000 to 55000000",
+      "at": "2026-12-14T04:35:25.683Z"
+    },
+    "a full close by order empties the position": {
+      "ok": true,
+      "detail": "units 0",
+      "at": "2026-12-14T04:45:46.107Z"
+    },
+    "settled market returns margin less what is owed, at no price": {
+      "ok": true,
+      "detail": "margin 30000000, received 29999749",
+      "at": "2026-12-14T05:52:10.871Z"
+    },
+    "LP withdrawal pays out after its delay": {
+      "ok": true,
+      "detail": "USDG 197290244",
+      "at": "2026-12-14T05:52:32.619Z"
+    },
+    "books balance after every step": {
+      "ok": true,
+      "detail": "147 checks",
+      "at": "2026-12-14T05:52:36.414Z"
+    }
+  },
+  "prints": {
+    "0:1797215100": 4,
+    "0:1797215400": 4,
+    "0:1797215700": 4,
+    "1:1797215100": 4,
+    "1:1797215400": 4,
+    "1:1797215700": 4,
+    "2:1797215100": 4,
+    "2:1797215400": 4,
+    "2:1797215700": 4,
+    "0:1797216000": 4,
+    "1:1797216000": 4,
+    "2:1797216000": 4,
+    "0:1797216300": 4,
+    "1:1797216300": 4,
+    "2:1797216300": 4,
+    "0:1797216600": 4,
+    "1:1797216600": 4,
+    "2:1797216600": 4,
+    "0:1797216900": 4,
+    "1:1797216900": 4,
+    "2:1797216900": 4,
+    "0:1797217200": 4,
+    "1:1797217200": 4,
+    "2:1797217200": 4,
+    "0:1797217500": 4,
+    "1:1797217500": 4,
+    "2:1797217500": 4,
+    "0:1797217800": 4,
+    "1:1797217800": 4,
+    "2:1797217800": 4,
+    "0:1797218100": 4,
+    "1:1797218100": 4,
+    "2:1797218100": 4,
+    "0:1797218400": 4,
+    "1:1797218400": 4,
+    "2:1797218400": 4,
+    "0:1797218700": 4,
+    "1:1797218700": 4,
+    "2:1797218700": 4,
+    "0:1797219000": 4,
+    "1:1797219000": 4,
+    "2:1797219000": 4,
+    "0:1797219300": 4,
+    "1:1797219300": 4,
+    "2:1797219300": 4,
+    "0:1797219600": 3.28,
+    "1:1797219600": 4.78,
+    "2:1797219600": 5.6,
+    "0:1797219900": 2.69,
+    "1:1797219900": 5.71,
+    "2:1797219900": 5.6,
+    "0:1797220200": 2.21,
+    "1:1797220200": 6.83,
+    "2:1797220200": 5.6,
+    "0:1797220500": 2.21,
+    "1:1797220500": 8.17,
+    "2:1797220500": 5.6,
+    "0:1797220800": 2.21,
+    "1:1797220800": 8.17,
+    "2:1797220800": 5.6,
+    "0:1797221100": 2.21,
+    "1:1797221100": 8.17,
+    "2:1797221100": 5.6,
+    "0:1797221400": 2.21,
+    "1:1797221400": 8.17,
+    "2:1797221400": 5.6,
+    "0:1797221700": 2.21,
+    "1:1797221700": 8.17,
+    "2:1797221700": 5.6,
+    "0:1797222000": 2.21,
+    "1:1797222000": 8.17,
+    "2:1797222000": 5.6,
+    "0:1797222300": 2.21,
+    "1:1797222300": 8.17,
+    "2:1797222300": 5.6,
+    "0:1797222600": 2.21,
+    "1:1797222600": 8.17,
+    "2:1797222600": 5.6,
+    "0:1797222900": 2.21,
+    "1:1797222900": 8.17,
+    "2:1797222900": 5.6,
+    "0:1797223200": 2.21,
+    "1:1797223200": 8.17,
+    "2:1797223200": 5.6,
+    "0:1797223500": 2.21,
+    "1:1797223500": 8.17,
+    "2:1797223500": 5.6,
+    "0:1797223800": 2.21,
+    "1:1797223800": 8.17,
+    "2:1797223800": 5.6,
+    "0:1797224100": 2.21,
+    "1:1797224100": 8.17,
+    "2:1797224100": 5.6,
+    "0:1797224400": 2.21,
+    "1:1797224400": 8.17,
+    "2:1797224400": 5.6,
+    "0:1797224700": 2.21,
+    "1:1797224700": 8.17,
+    "2:1797224700": 5.6,
+    "0:1797225000": 2.21,
+    "1:1797225000": 8.17,
+    "2:1797225000": 5.6,
+    "0:1797225300": 2.21,
+    "1:1797225300": 8.17,
+    "2:1797225300": 5.6,
+    "0:1797225600": 2.21,
+    "1:1797225600": 8.17,
+    "2:1797225600": 5.6,
+    "0:1797225900": 2.21,
+    "1:1797225900": 8.17,
+    "2:1797225900": 5.6,
+    "0:1797226200": 2.21,
+    "1:1797226200": 8.17,
+    "2:1797226200": 5.6,
+    "0:1797226500": 2.21,
+    "1:1797226500": 8.17,
+    "2:1797226500": 5.6,
+    "0:1797226800": 2.21,
+    "1:1797226800": 8.17,
+    "2:1797226800": 5.6,
+    "0:1797227100": 2.21,
+    "1:1797227100": 8.17
+  },
+  "keeper": {
+    "cursor": "164925718",
+    "positions": []
+  },
+  "transactions": [
+    {
+      "at": "2026-12-14T02:42:21.760Z",
+      "label": "print GRI-H100 02:25 $4",
+      "hash": "0xe0b1a5600cef73fcb6a8ad6653a045e8bc27eb13909611b00751371acf11b39a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:22.890Z",
+      "label": "print GRI-H100 02:30 $4",
+      "hash": "0x87ec4ad677b1082051a3bb25de2f5d4aaae36c72c6fe47caeeb7703b13421e1f",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:23.838Z",
+      "label": "print GRI-H100 02:35 $4",
+      "hash": "0xb255037dc1020f9175b92e8b132cd3fa743d0468adf7158e81107c7a4945d261",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:24.481Z",
+      "label": "print GRI-B200 02:25 $4",
+      "hash": "0x8491496509fd8ba8a130d0583532d3e61ce4f57e43e90302311790893cea7327",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:25.447Z",
+      "label": "print GRI-B200 02:30 $4",
+      "hash": "0x53fd50f22802a59c5a2c64b9ef8fd5982959fe7e11212d027cd18cd73faec520",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:26.102Z",
+      "label": "print GRI-B200 02:35 $4",
+      "hash": "0x02cc8d147c1d55625b7e2f2840e529cf9d7f2d5964aaa0258a1c2281a81986b0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:26.885Z",
+      "label": "print GRI-4090 02:25 $4",
+      "hash": "0x3dec98fe0f472aa7ab07ce7d31f1577d44c6c3ffe7b3c8e41337852bc68213a7",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:27.555Z",
+      "label": "print GRI-4090 02:30 $4",
+      "hash": "0xebeabc770b335d082f2768d8e66009c90c767ba0f74f1724332d98a292826e13",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:28.222Z",
+      "label": "print GRI-4090 02:35 $4",
+      "hash": "0xe827424548f730e3897f64fd84481c1c803733794c7f9e22b080f44a90bc52dc",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:30.275Z",
+      "label": "faucet",
+      "hash": "0xe86a1742378e16730f64cb6602470e9710fcbc453a1ee25d84b8c8a98ae89b31",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:30.813Z",
+      "label": "faucet",
+      "hash": "0x6c266848e327ea96a69ee33dc7154e72a7855ad713968922e621849664f9918e",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:31.346Z",
+      "label": "approve",
+      "hash": "0xd639e65a2863c9535ab8afc1b9eabb614183793dd27548f7118af3a1ba13a2b2",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:31.882Z",
+      "label": "faucet",
+      "hash": "0x1f421b919ccd49f21acb49c8fe9b74fc2c885cf8a49854228aa218d262b65afd",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:32.470Z",
+      "label": "faucet",
+      "hash": "0xeefd35d0ff58bf8a206f5db57ac0c771a42884b634f39c3d692071a14ee4b7bc",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:33.014Z",
+      "label": "approve",
+      "hash": "0xb479fc2c6bc0aed1c14fbb6bbca24a17b39369bfcbbf81479e38d363770fe37a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:33.629Z",
+      "label": "approve vault shares",
+      "hash": "0x159f27b678722a75defa290ddc693c77f382db5cb316583ceec86870ab089f75",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:42:34.256Z",
+      "label": "LP deposit 800",
+      "hash": "0xded3719b3f939da3c4212f8af384d60c42d84ee923ad28a8ec5098b7c6b7635b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:45:26.503Z",
+      "label": "print GRI-H100 02:40 $4",
+      "hash": "0x564d5cdfd8789f5a8dc5da500027eda3eb2b7c2f5f3072e145764d02111f2360",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:45:27.377Z",
+      "label": "print GRI-B200 02:40 $4",
+      "hash": "0x63bec4e8eb248e9c09a165e6b14a5960fe852a9e3214ebc581b6874db57d31ca",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:45:28.438Z",
+      "label": "print GRI-4090 02:40 $4",
+      "hash": "0xbae419a6fac5032469c646c13225049fd4f12fd04a004c150d097721bb8b1b5a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:09.551Z",
+      "label": "print GRI-H100 02:45 $4",
+      "hash": "0xba23ea799a483bb9462e984ef6e5f07a3d270a8ef0abba9c76e7b271ec9058da",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:10.422Z",
+      "label": "print GRI-B200 02:45 $4",
+      "hash": "0xd587242d206510c4a8abdab2532b1b4eb6144035903467241eca691baf718f7b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:11.312Z",
+      "label": "print GRI-4090 02:45 $4",
+      "hash": "0x4564e68af229fde3203b5a9a32cd368d6002d359ef25f1b78df64c19e1dc70bd",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:13.493Z",
+      "label": "execute 1",
+      "hash": "0xd1bdc109012539c1bbb058a9580d48953343f458cdad4706f032b01982afe934",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:14.455Z",
+      "label": "guardian pauses new positions",
+      "hash": "0xbbbc8bbcfaea91b3c97903bf45fb50a580c52f0ef96cd95010b60e0b861b6dfb",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:15.171Z",
+      "label": "unpause",
+      "hash": "0x21223915ebd46b9d1d72e992f0665761149fe3f35d0b8fc87848821730db4d71",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:16.585Z",
+      "label": "request to be cancelled",
+      "hash": "0xb6f52ac30a4c765e5fb37bec5f06007d2be0d5ab8bfb3d8348087b74c8094b5a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:17.514Z",
+      "label": "cancel before the slot",
+      "hash": "0x3d16aae3ca80c225d1ef08461dacb4f07452f12edd139b3df41a9c12fd05c271",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:50:18.558Z",
+      "label": "open with a limit far below the print",
+      "hash": "0x87de8287f704fef41c99a4f19bb17b0f8beea7629a0d15a5cd36d461b4121c7d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:55:23.175Z",
+      "label": "print GRI-H100 02:50 $4",
+      "hash": "0xb066283ff6d845b8d7402f41f271bcace805fa977b6efe3c9275a01c0344041a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:55:24.616Z",
+      "label": "print GRI-B200 02:50 $4",
+      "hash": "0x4a743246443f2b42bf43d7fcb66b70f68c6ae0fb0dffa5f7e0538069a84892c5",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T02:55:25.837Z",
+      "label": "print GRI-4090 02:50 $4",
+      "hash": "0x62e00c1e1c1e347844fcc9f21436f3b8d8328fbc9a5baf7b9830987e0204f8de",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:00:34.883Z",
+      "label": "print GRI-H100 02:55 $4",
+      "hash": "0x3ac856837ff98971517c7d13aea556fcfc4540566308d5b777d03a1fa1dcc78d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:00:36.009Z",
+      "label": "print GRI-B200 02:55 $4",
+      "hash": "0x7e03a36edd81197e694b752cf66b05466e6d22c2eddd38f4d917a774e7646d9e",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:00:37.239Z",
+      "label": "print GRI-4090 02:55 $4",
+      "hash": "0xe76da9e763041d74c45d035d5848773481209ed345939670c8b88da5677bd1ca",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:00:40.373Z",
+      "label": "execute 3",
+      "hash": "0x07bb60e9ceb09a4ffcf387a11e98b83d44634a0460c97ceb2205ea3e6e878815",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:05:12.203Z",
+      "label": "print GRI-H100 03:00 $4",
+      "hash": "0x53ea6b75b3711e4a3c6020edec4784755be585e60dfef1460394995093a16949",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:05:13.422Z",
+      "label": "print GRI-B200 03:00 $4",
+      "hash": "0x6b9f01056cbb4ce7c7037597062779f1257943a99da9c4ad22bd867d32a1f9b8",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:05:14.663Z",
+      "label": "print GRI-4090 03:00 $4",
+      "hash": "0xacff1710ad728476e50bdf461f8df73cd5f5ce11abd0765c08ec441628598361",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:10:21.641Z",
+      "label": "print GRI-H100 03:05 $4",
+      "hash": "0x9e4677bc6efa3c77b7e18e100329a212d1ec1167f9028aefea1aecb579dfa669",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:10:22.974Z",
+      "label": "print GRI-B200 03:05 $4",
+      "hash": "0xe659c9854b2e22d0390534cd18f22ad0be925dc67c0181ee1f03c11456868be6",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:10:24.098Z",
+      "label": "print GRI-4090 03:05 $4",
+      "hash": "0x4234616928c7b7cbcf8649d1e69dde49cb8996b6d2bbae95aa687b63d591498f",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:15:28.797Z",
+      "label": "print GRI-H100 03:10 $4",
+      "hash": "0xc78b06811c9466afdf138e336d983437d8ac6656d2f7b37462791b50c6fd1166",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:15:30.175Z",
+      "label": "print GRI-B200 03:10 $4",
+      "hash": "0xad314bfa7cdd7c3363ebff5b6452eb8b89208e278d1392aca1154e29935db0d5",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:15:31.100Z",
+      "label": "print GRI-4090 03:10 $4",
+      "hash": "0xe390182b6f2ebf62ecfa075d5b3981b687d8be04bbe3b1cdbe4b641814a28ab7",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:20:05.955Z",
+      "label": "print GRI-H100 03:15 $4",
+      "hash": "0x16de92250720c6db8e6ffd87af4ab86e4493f63010e8b42ab7e20cf8f09914ee",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:20:06.962Z",
+      "label": "print GRI-B200 03:15 $4",
+      "hash": "0xe776ba33c5d50c86edd43921bfe4b1372980450abed050adf39c7ab7ed8528d0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:20:07.863Z",
+      "label": "print GRI-4090 03:15 $4",
+      "hash": "0x1c8ad07204e799c510f049c9983307062512d345a6e69c4c03ee7a324cd84d2d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:25:12.950Z",
+      "label": "print GRI-H100 03:20 $4",
+      "hash": "0x8b56aac21e0388dabe8b8f6813e97f441e6eff2b1c9871b5bdd287a14509ea44",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:25:14.457Z",
+      "label": "print GRI-B200 03:20 $4",
+      "hash": "0x9b7fe68cd51a29411789ce3e6d41971403cf32ce5881c28324751166aa8581d4",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:25:15.309Z",
+      "label": "print GRI-4090 03:20 $4",
+      "hash": "0x256d7b5d3955f1ac78e0dceb056ca7950e0f990370720672442b1095d47014d3",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:30:17.792Z",
+      "label": "print GRI-H100 03:25 $4",
+      "hash": "0x883f8f5a9a6a57c97e11d0cf63e631f4d5e82404c1f5d6292c464787ee4076e6",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:30:19.020Z",
+      "label": "print GRI-B200 03:25 $4",
+      "hash": "0x4bbec9fde2df4ea004ccb66a64e45b7ca7b7cb47126363cb2ff6e2d68ea4811b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:30:20.147Z",
+      "label": "print GRI-4090 03:25 $4",
+      "hash": "0x927f619f207b60be696c594a21356e27264617d5f9851afcf84dbcea79361148",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:32:57.331Z",
+      "label": "add a fourth market",
+      "hash": "0x1cae1169bee4017c963f6baea08e64cda18d3069577ecb2fed11e143ccf2725d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:32:57.942Z",
+      "label": "first print for the fourth market",
+      "hash": "0x572b0c2016a3d1e1c9d733291f45dac8bbd5e5aeb85cbaa47f155ccb5c52d358",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:32:58.466Z",
+      "label": "open long H100",
+      "hash": "0x58a5ee3781b746510d774ce2b77f4f7d893a19f692947aa9015353a4642a7e0f",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:32:58.982Z",
+      "label": "open long B200",
+      "hash": "0x014ab5800d5e4a8a04f30392748cc35eb241e458f611c76b963c3f6c7124f7d3",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:00.202Z",
+      "label": "open short 4090",
+      "hash": "0x2a7bc3b1c127ee64a3d2cc5d1d784458d6c21c055f432e8b02c43fd6460aff28",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:00.815Z",
+      "label": "open short B200",
+      "hash": "0x607b29c4fbe948076375885b1f3e878456c28146a808d52d77e4b0be5e257c55",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:01.428Z",
+      "label": "open long 4090",
+      "hash": "0x298590a8e67d04b40cac46a8536eec9ca12a61f07379de2387844ffd7fc3b206",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:02.044Z",
+      "label": "open long on the market that will go quiet",
+      "hash": "0x90c74ab7953a097290e6e772eb1f625d07b057f1b8e6dc8fceccff120e684f48",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:02.868Z",
+      "label": "LP withdraws a quarter (10 minute delay in this build)",
+      "hash": "0x58884d90a39e2f0d2cab3182e15d3062d0751fde6c20b48029710963dd6bde0b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:12.305Z",
+      "label": "print GRI-A100 03:15 $2",
+      "hash": "0x2f6d1de513e53ce3c5b7644d6e7a7a3439c06875ce0d87248e46111c99f15ed1",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:33:12.921Z",
+      "label": "print GRI-A100 03:20 $2",
+      "hash": "0x19ca3603c7e51302ce1ebf4636dbceb7c613e182c791289af4211ce1c7c1dc0f",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:35:05.959Z",
+      "label": "print GRI-H100 03:30 $4",
+      "hash": "0xb305c393839b7eb511848a0ecd3bf4c491180099e228ba0f0e40d78779a11c8b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:35:06.834Z",
+      "label": "print GRI-B200 03:30 $4",
+      "hash": "0xb35ba507029eaac34dc76673fa5916c15a63c6ecf9ee08f7b51f1d9d5556b60a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:35:07.731Z",
+      "label": "print GRI-4090 03:30 $4",
+      "hash": "0x06b196371aa89c78e31af8e73606779888a87422ebf9d9fd56f41fbfc524c7f4",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:35:08.815Z",
+      "label": "print GRI-A100 03:30 $2",
+      "hash": "0xd57ed7a72e362b2c0c99234b43e4a48a0ac706ee4fac63a3d35d2421ded320d0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:06.495Z",
+      "label": "print GRI-H100 03:35 $4",
+      "hash": "0x3771d41032b20e0b446f0098029a7846c4320b7d446a70f98d0b87029ef9ec41",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:07.530Z",
+      "label": "print GRI-B200 03:35 $4",
+      "hash": "0xd62db5a723af815d4405557ee137c1357be6cc20f6883c58d39c18bde700360e",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:08.651Z",
+      "label": "print GRI-4090 03:35 $4",
+      "hash": "0x8bfe6ca1d2c272ca268716faa0d3c0340ad09a8da5af8552ff2d6c0f2efc35ca",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:09.516Z",
+      "label": "print GRI-A100 03:35 $2",
+      "hash": "0xd97a65080afb82b4654b1adc105f87658f70113897a89d755aba4040fa0189d4",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:17.100Z",
+      "label": "execute 4",
+      "hash": "0xabd16fb5e7e3dafe6107e0952ee59d8889bbbeacfc85aa7c88ceab0a6479c0df",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:17.100Z",
+      "label": "execute 5",
+      "hash": "0x06261d34cd2f4d38612bec4c84716050c1e542d858561c1f814cfd413d78a8ab",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:17.100Z",
+      "label": "execute 6",
+      "hash": "0x9c884814365a1f0bebf46448084cabc75f81890eac6963832378bc0d084f3043",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:17.100Z",
+      "label": "execute 7",
+      "hash": "0xd0f4b5c5eb6e718790d018215bd45f561b2db603e16c345f9c33f8555038610c",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:17.100Z",
+      "label": "execute 8",
+      "hash": "0x6a350df5180fb81026df838ec8219e65c8c7f45a1fa5f9dd8a392aeff795c34a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:17.100Z",
+      "label": "execute 9",
+      "hash": "0x758169b2445d9d7e590fdc8bf3a51a2b53fda83e3b17b9fd766ee113ffa50796",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:18.077Z",
+      "label": "add 5 margin on B200",
+      "hash": "0x1da714a6332c3bd10c147720e7dbccef4007f135655fa4d6ae24dbf43b553429",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:40:18.591Z",
+      "label": "request margin removal on B200",
+      "hash": "0xe4770891ca0cc069c7d6be395ee2bef0b3c38d876fed0c594af130918e1b45f4",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:45:29.910Z",
+      "label": "print GRI-H100 03:40 $3.28",
+      "hash": "0xf024b304a538a2736bd2f5cce0c9b0a91bca56b688f34cb2aef8f2bdb5bb3233",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:45:30.760Z",
+      "label": "print GRI-B200 03:40 $4.78",
+      "hash": "0xc22610b5d75350b6946a7dbaf4a4c22f31ab2d2ecc7db04a3613103be883e3e6",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:45:31.630Z",
+      "label": "print GRI-4090 03:40 $5.6",
+      "hash": "0x1cfc4ca02d953d601b235ecd12b4da7aa60cd8058c260285611de2c8af3bef4a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:45:32.521Z",
+      "label": "print GRI-A100 03:40 $2",
+      "hash": "0x946a7fc0ee017f687c97fae101b7a583e79c3f7411513c5d9839084b7c363685",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:45:38.742Z",
+      "label": "open during the jump (expected to be refused)",
+      "hash": "0xd06a071d853534b40e2564dc318e5ec9c7d052cc558cdd6e5c011b37da1cb188",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:10.454Z",
+      "label": "print GRI-H100 03:45 $2.69",
+      "hash": "0xe429d90772aa6053f6eb67306847f0652c45183f07e00e2df116838808dc0d63",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:11.684Z",
+      "label": "print GRI-B200 03:45 $5.71",
+      "hash": "0x4b51a23d18346efbb94a30858ca67fed5c01c397669788a55bf2dac2fba7eb9d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:12.811Z",
+      "label": "print GRI-4090 03:45 $5.6",
+      "hash": "0x7800899cecb056ec3519549577728372ef40526a1dc6d101eb66dce1c743ddd0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:13.836Z",
+      "label": "print GRI-A100 03:45 $2",
+      "hash": "0xd460aab87f309e680b87e5568388b2d591e22b03cb93765b892c221134cc1167",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:21.134Z",
+      "label": "execute 10",
+      "hash": "0x36300b1d2aa45e99382cc7ac21fb08306d12876bcd7295452f5dbd24c29f06e1",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:21.134Z",
+      "label": "execute 11",
+      "hash": "0x7759160dc7c3189f8910525dce30f2bd94669220503e04fe0d432a88ee826b27",
+      "status": "reverted"
+    },
+    {
+      "at": "2026-12-14T03:50:21.134Z",
+      "label": "liquidate 0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399:2",
+      "hash": "0x00654b13a179a2d0cdfc140993d92c7b1fa66e6913f2a0ef698ddfc1b2f43b19",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:50:21.134Z",
+      "label": "liquidate 0xf3784048450e72596cd18bF079aED441894176e4:1",
+      "hash": "0x74de3c7f9aa18582e37f311e5818f45dec9a8989b63d593944afae99145f987a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:51:01.459Z",
+      "label": "execute 11",
+      "hash": "0x958fae13ec64710229179c7280df896793d3a169feb78cea77ab754a302e58cb",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:51:02.697Z",
+      "label": "close a quarter of B200",
+      "hash": "0xda236498ee841cdee61ac7b87714d5b204fb258fe9315b4ff544052e179f4dce",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:40.188Z",
+      "label": "print GRI-H100 03:50 $2.21",
+      "hash": "0xebb60fef431350d0e9dfd6a4ca3914e6dd1cd49aad1d439ae767c25f6de945f0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:41.318Z",
+      "label": "print GRI-B200 03:50 $6.83",
+      "hash": "0xe9f6f9d63ba22706e4dd26d0ab59903d3b12dc8799ef1fdcff7be07a2c91f0d9",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:42.310Z",
+      "label": "print GRI-4090 03:50 $5.6",
+      "hash": "0x8b0245da2a1b9b662caea795b68edfdbca4ee094b709fa599869df48e13c573c",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:43.177Z",
+      "label": "print GRI-A100 03:50 $2",
+      "hash": "0x0ae1eb3e17ed4d09a77e055d966fb25d9f65d456b0510870c7481da964af1f03",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:48.807Z",
+      "label": "execute 12",
+      "hash": "0xe60db892ed37a5522322de9e39a2ac720849eda5b881c4bf98adfe72b96b7413",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:48.808Z",
+      "label": "liquidate 0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399:0",
+      "hash": "0xef4c773f2621fe349eb4fe6f9c74da5e33f337e21ef6ece0a25886eef977aef3",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T03:55:50.113Z",
+      "label": "increase long 4090",
+      "hash": "0xeccb2b86e048c112f9df4be78a1adbd957aa7cdb9fa48eae4f96d2e84d269dc4",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:00:27.905Z",
+      "label": "print GRI-H100 03:55 $2.21",
+      "hash": "0x60c9588d4c5ff972654da212457e781c9ef244566b0a3b232054f8ab7dec0608",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:00:28.743Z",
+      "label": "print GRI-B200 03:55 $8.17",
+      "hash": "0x5ca17c5e592b9b72b746aa5724bd79c02f59f1338f1f7faa8e772e713feeb410",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:00:29.573Z",
+      "label": "print GRI-4090 03:55 $5.6",
+      "hash": "0x864baae03de78c53f6bf6a4c2932ada7f635d2378fe73efd210eea25eab21c61",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:00:30.414Z",
+      "label": "print GRI-A100 03:55 $2",
+      "hash": "0x3ea30fb463a68d24f6d3173fc480337bc4305d852fe8bf2c20d6ae94ec8bccc7",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:00:35.830Z",
+      "label": "execute 13",
+      "hash": "0xc2efba4c4b2645b53124c28003c5c3a76e718a208a5cafa3c6823d4d00a77e44",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:00:35.830Z",
+      "label": "close capped 0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399:1",
+      "hash": "0x6f60a2cc277a2b7640ed0a567920a2ef6884fbc804cc3050efb1eb3a2ba9949a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:05:09.736Z",
+      "label": "print GRI-H100 04:00 $2.21",
+      "hash": "0x248b485da4ce61ed1076543d5b32accde06335f666624d318d8ddd5b0e381079",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:05:10.664Z",
+      "label": "print GRI-B200 04:00 $8.17",
+      "hash": "0xecef32f6e927500a2aea995442f9b7e60d51d246eaf63216f22ac45d97b59cde",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:05:11.597Z",
+      "label": "print GRI-4090 04:00 $5.6",
+      "hash": "0xff9481696ff1cb5d92416c94a9e8bb255f88ea797361cf46a7906afc568a7bf0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:05:16.706Z",
+      "label": "execute 14",
+      "hash": "0x111369d8c416684f0ef7ea680e9b5477427d67bda45e355c26bc34589c33f2e0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:05:18.470Z",
+      "label": "close all 4090",
+      "hash": "0x2212d5ca8c5ec2006076cc94c109674aef9bf3b24d69b89ed842df148a87251a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:10:31.346Z",
+      "label": "print GRI-H100 04:05 $2.21",
+      "hash": "0x9a8b99abb5a7197f24874058fd19196a3868aaf16e31110fb89384aa28c36970",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:10:32.184Z",
+      "label": "print GRI-B200 04:05 $8.17",
+      "hash": "0x22b952d7c7e51d0c1ea6191f13fd68d43e7e984c78a7ba280513a02655e6d866",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:10:33.009Z",
+      "label": "print GRI-4090 04:05 $5.6",
+      "hash": "0x36a9632711d1fedd403cca8d264db15cd19adb00cddbaedf09570fb2cbc74f4f",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:15:12.092Z",
+      "label": "print GRI-H100 04:10 $2.21",
+      "hash": "0xc50e1a8c7360dd3941d0b4d50637ff9ff0e5219b982417cfd1101549076d1f86",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:15:13.270Z",
+      "label": "print GRI-B200 04:10 $8.17",
+      "hash": "0x22eb638d95fdaf1722563b47a047e2dd70653bf37e116bfbc193f625d914afde",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:15:14.150Z",
+      "label": "print GRI-4090 04:10 $5.6",
+      "hash": "0x9cebf38075c0028eabf7c127f7b24c87b7c418fb1317bee151d87f100db8ee90",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:15:18.329Z",
+      "label": "execute 15",
+      "hash": "0xb6f1562a4daeeed508680bd751d142e7b22cdec0113d179b24be181ece351e83",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:16:12.980Z",
+      "label": "open H100 with margin to spare",
+      "hash": "0x2fe61816790911f12a6701b2dafdb580b071eeccce783eaa977e52d992ddc85a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:16:13.735Z",
+      "label": "LP withdraws a quarter again",
+      "hash": "0x89a956c69a4602768dea0cffe7e74a400ac334b7206d04a1434f6fff8cf14158",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:20:04.332Z",
+      "label": "print GRI-H100 04:15 $2.21",
+      "hash": "0x2a8441c392445162010fb4dec678866a60bba35eb71de341b93cc3e916453d5e",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:20:05.276Z",
+      "label": "print GRI-B200 04:15 $8.17",
+      "hash": "0xff03a59f82e2eb79e409f16b9bbe1e6982d69ca741139abce9040d3567e88372",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:20:06.491Z",
+      "label": "print GRI-4090 04:15 $5.6",
+      "hash": "0xdcdb01c32e999e5b89a24d3922c556b609e82b5b293003acd402a0fc26abcaa5",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:25:17.800Z",
+      "label": "print GRI-H100 04:20 $2.21",
+      "hash": "0x142f4c843d2b235433a1f7f6ce86aae030463f8118f5e2c055d43368fb9a7a7d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:25:18.825Z",
+      "label": "print GRI-B200 04:20 $8.17",
+      "hash": "0x8f1bbfc8f0d7a90b1eabcda6b69f10de1febb54251de5735de15b0727801fc37",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:25:19.673Z",
+      "label": "print GRI-4090 04:20 $5.6",
+      "hash": "0x32aa2dd679200c092a045bee9622104ed17f6c1fd3367d8125dabd01ac279679",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:25:24.743Z",
+      "label": "execute 16",
+      "hash": "0xebddfe8d1e219cdadd99aed25fac3c13691800b49e900776ecff33f3b186330b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:25:27.568Z",
+      "label": "request margin removal",
+      "hash": "0x82c269fdb202c43c0114bb9435bac6645d1233f4c39748061118dbfa56277ee9",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:30:37.743Z",
+      "label": "print GRI-H100 04:25 $2.21",
+      "hash": "0x5579526c3a0e233f6abbc9209ce8530ad571a4668e0c2c2857aa5b5b19a704cf",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:30:38.746Z",
+      "label": "print GRI-B200 04:25 $8.17",
+      "hash": "0xc0b68ed570bd70fb73e292ff526433f44c2d021c98a8dce6ffc638d2a0dd433c",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:30:39.610Z",
+      "label": "print GRI-4090 04:25 $5.6",
+      "hash": "0x0aca25841996ba673de23d3c168f1f8fc4985b96cf2e2adbd217e3bc52cf6f49",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:35:16.426Z",
+      "label": "print GRI-H100 04:30 $2.21",
+      "hash": "0xcf830d0a1322822c63d217e20e01fdd6d952430058d95ff0dafd257ab7a47f6b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:35:17.652Z",
+      "label": "print GRI-B200 04:30 $8.17",
+      "hash": "0x275ed9da30e3abd78b78e372a3e472a66d1cc78d2fbb23485564bf75d4272661",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:35:18.507Z",
+      "label": "print GRI-4090 04:30 $5.6",
+      "hash": "0x48905e597f29380aaaa86dce20ca2db2af43225d6c26fd97961edf66507e2b85",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:35:24.097Z",
+      "label": "execute 18",
+      "hash": "0x5beb9c2c63b1191bc2fdabe0178bc4ea18378c27ee816c2f0518e84283ac0e02",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:35:26.232Z",
+      "label": "close H100 by order",
+      "hash": "0x662c44397648f8981b69648fe737f6230571824013664a5c3a8ee5226ed010a8",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:40:09.109Z",
+      "label": "print GRI-H100 04:35 $2.21",
+      "hash": "0x8e24290a96e823a01ae7feabdb34e7a9d80ca937a11e9126a64e20f30a330c43",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:40:09.959Z",
+      "label": "print GRI-B200 04:35 $8.17",
+      "hash": "0xeb723cdbdde710bdccdc14a33ed5d9e8b5c8872550f5bdf5495198846c56377d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:40:10.796Z",
+      "label": "print GRI-4090 04:35 $5.6",
+      "hash": "0xf3a2e0647bba9a0ac53b6cd339b6f69e52c07db95fbcd7c98e59d846ce515f32",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:45:33.628Z",
+      "label": "print GRI-H100 04:40 $2.21",
+      "hash": "0x3e968a676fc2a2594aede1aa3cbee688abaa5a2d19360282345862a3a966f982",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:45:34.500Z",
+      "label": "print GRI-B200 04:40 $8.17",
+      "hash": "0xb03126e8db4b478c44a7b22561c5a5c63216cc73618b83efe21a85aceeac83b7",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:45:35.363Z",
+      "label": "print GRI-4090 04:40 $5.6",
+      "hash": "0xa720f70a7e0958698d02304cf034ef9c3aee4ae0d52dba1336d4f8d559605035",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:45:44.549Z",
+      "label": "execute 19",
+      "hash": "0xe902c8d90f0ee161b41da8630b9e8ab3d36ed4b5907c6fbece5d7b40b912bd15",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:50:33.417Z",
+      "label": "print GRI-H100 04:45 $2.21",
+      "hash": "0x97b03a312a26624668921d746dde0d25f0a21ea212a5470442d4d29aa0e0aeb8",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:50:34.510Z",
+      "label": "print GRI-B200 04:45 $8.17",
+      "hash": "0xf0eb9f7986f39722772ba2a16cc048a15ef4cc931ef15e72306171e25671bd2b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:50:35.337Z",
+      "label": "print GRI-4090 04:45 $5.6",
+      "hash": "0x84b2f4c37c02b9eae3290d352e3882e1be9cd17f50bbab2afaf861364871995d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:55:19.464Z",
+      "label": "print GRI-H100 04:50 $2.21",
+      "hash": "0xc4308fa2e61744dd073b659f4167b769db86d6500b63a1132cd53c49a959f895",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:55:20.343Z",
+      "label": "print GRI-B200 04:50 $8.17",
+      "hash": "0x553fd7e3e0a85d399d439a7549cc522e789d74d4ffbbc70523edc9151572e993",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T04:55:21.199Z",
+      "label": "print GRI-4090 04:50 $5.6",
+      "hash": "0xa35772c0d62d7676a2d51f447f5b082b726e1f51b31aeab0042bfe426debc19f",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:00:06.343Z",
+      "label": "print GRI-H100 04:55 $2.21",
+      "hash": "0x636c9002cc0c5d2372cc0020b862b9ed0e279964ce43f7cf19f7513a33fa5fb8",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:00:07.276Z",
+      "label": "print GRI-B200 04:55 $8.17",
+      "hash": "0xc4a6d1bbba59e3a1dca55c71029285231ce1e463e618bd2b5c71a372634cb4a2",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:00:08.392Z",
+      "label": "print GRI-4090 04:55 $5.6",
+      "hash": "0xc3c5278a032d3ec60ae1f25d8ca8a1946c077f6ecde07deeaea51a05b48d147b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:05:21.871Z",
+      "label": "print GRI-H100 05:00 $2.21",
+      "hash": "0xadc1b31091850ffebf30cfe5114e5d31bb4415becbedd89124c4770213172c6a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:05:22.868Z",
+      "label": "print GRI-B200 05:00 $8.17",
+      "hash": "0xdf1c0ae66833b2315a4c9451f6444bc7754aab1bb9c57fc64d253e9c3e8d8207",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:05:23.716Z",
+      "label": "print GRI-4090 05:00 $5.6",
+      "hash": "0x240abb68275c8b84ee712c4c2072a57913b1880b0a5a9ce5270db1502e34132a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:10:27.208Z",
+      "label": "print GRI-H100 05:05 $2.21",
+      "hash": "0x31b6d3291c33e3e1e98f54fa544e25092655f05ff5e3f8b1564d857483a5b729",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:10:28.327Z",
+      "label": "print GRI-B200 05:05 $8.17",
+      "hash": "0xf1334541a6c5438eb11a4a018dafbb4e1b71b171e5e20b6d91462207512d2a6c",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:10:29.330Z",
+      "label": "print GRI-4090 05:05 $5.6",
+      "hash": "0x7ec4ce84c82d8032e233fa4bb73b7057aa28dcc3f8fccd0c7f65d6fa8fef2c47",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:15:36.257Z",
+      "label": "print GRI-H100 05:10 $2.21",
+      "hash": "0x6bf1daea8e8d4e23ee4561da5ae1241a71c1a3778b83b27c6945361a9aaa109d",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:15:37.276Z",
+      "label": "print GRI-B200 05:10 $8.17",
+      "hash": "0x20b09e767817e04d393db1e33e54d32e47cecd90418e578f3b60e2592ae3d00b",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:15:38.297Z",
+      "label": "print GRI-4090 05:10 $5.6",
+      "hash": "0xb1236567f2a13b6656d3bcbdbea9770adbb770027f717eaf7fb0dfb00b9912fc",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:20:08.088Z",
+      "label": "print GRI-H100 05:15 $2.21",
+      "hash": "0x5cb8a0d155661078d3be7d5bca9c5f1d7e6cb95f63d05e21c8584931512bdef7",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:20:08.902Z",
+      "label": "print GRI-B200 05:15 $8.17",
+      "hash": "0x7f31f4948e996653ce1918b4f0a8857b4e78260bdac2ae6bff752d6bf8a5b218",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:20:10.138Z",
+      "label": "print GRI-4090 05:15 $5.6",
+      "hash": "0xe46547ed93dee0c99290748858793a198fa058581713af89fdef30236edb9bf2",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:25:18.000Z",
+      "label": "print GRI-H100 05:20 $2.21",
+      "hash": "0xafd20be232bd94bd1034cea42c0acdc67c06ee8222198bbeff085fdd080db007",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:25:19.046Z",
+      "label": "print GRI-B200 05:20 $8.17",
+      "hash": "0x83ecbfbe7be592bc88d2cbc3131f56d1155495a63cbb4ed23bdc309c80a06788",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:25:20.047Z",
+      "label": "print GRI-4090 05:20 $5.6",
+      "hash": "0x49b7f80ddf82aeaf3777ee36c102a79b3539feb44ec219c714110cc23c674517",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:30:31.439Z",
+      "label": "print GRI-H100 05:25 $2.21",
+      "hash": "0xc5625ff2473cca9a79de026b60c4473f803fef7212ef8c5124f33976d61b9f33",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:30:32.371Z",
+      "label": "print GRI-B200 05:25 $8.17",
+      "hash": "0xddbe8d1bff360df0dcd6c29fbfb8bd430bb39021a9ded4473a7aa58c9d027962",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:30:33.243Z",
+      "label": "print GRI-4090 05:25 $5.6",
+      "hash": "0x40a879e4a408a23d6fd190d515a6e18241e3008b704b5d24e68c0a350e2d5324",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:35:09.576Z",
+      "label": "print GRI-H100 05:30 $2.21",
+      "hash": "0x55a21470f02cca70eaca7434a1efc964033231b08eef67fac6c6a94c436436e9",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:35:10.586Z",
+      "label": "print GRI-B200 05:30 $8.17",
+      "hash": "0x8d3a29ccb504850be512d87c1469f1265f1dc256b5b5ee864079e1a0a7562a78",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:35:11.614Z",
+      "label": "print GRI-4090 05:30 $5.6",
+      "hash": "0x0215ed43892b43906bae4f695dadbe8677d608cabb1ed63126d02b134e3c8eed",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:40:20.255Z",
+      "label": "print GRI-H100 05:35 $2.21",
+      "hash": "0x883c70352aff2efd6c93af86e27084d0b5b0327ce8a5adeea86245cdea457f8e",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:40:21.370Z",
+      "label": "print GRI-B200 05:35 $8.17",
+      "hash": "0xcd635146c8d589ae5235e4bea6ae694c77c9a2e2f0ce215cc904db0a7324fffa",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:40:22.397Z",
+      "label": "print GRI-4090 05:35 $5.6",
+      "hash": "0x75fcab5f321a2c2cdf162a82717639d53ab04dcceaf5a682610755bc096c3983",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:45:33.901Z",
+      "label": "print GRI-H100 05:40 $2.21",
+      "hash": "0x3ab3aaa619bbc771c98e5795035771a4a46136ba864d89d83f1a519c473aca4a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:45:34.926Z",
+      "label": "print GRI-B200 05:40 $8.17",
+      "hash": "0xa46e0a43ed7a8d0a1a6b5abc9c59b870ff5377ef07135480d9a8f28a8eb046f0",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:45:35.763Z",
+      "label": "print GRI-4090 05:40 $5.6",
+      "hash": "0x3c2f0f7a5099fa67c3daa0cb39f5d2dbf3d18b25962706ab43ae3ed8e34bb031",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:50:06.801Z",
+      "label": "print GRI-H100 05:45 $2.21",
+      "hash": "0x1556c9b420d2815f6b5f4d2323a7b0b0062bdd27dc2eb54288b7c5d2313b0acf",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:50:07.730Z",
+      "label": "print GRI-B200 05:45 $8.17",
+      "hash": "0x80c434ab0ea7ba7692b6362bb1d02517765148ef840d37d5c4c43703a75818c7",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:50:08.584Z",
+      "label": "print GRI-4090 05:45 $5.6",
+      "hash": "0x6100b6722c3b0dd8511b46e2dfadd9220f0cd3776213017c43cebcf4a9b89166",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:52:07.633Z",
+      "label": "settle market 3",
+      "hash": "0x79c2277f3586915309a5f2d261938246ca415d53e895d500862ad7898e90ed2a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:52:10.766Z",
+      "label": "close on the settled market",
+      "hash": "0xb1c4b9ae542c311973092bfbc20c83990e1bb977a79265940e746c94405fcd3a",
+      "status": "success"
+    },
+    {
+      "at": "2026-12-14T05:52:28.122Z",
+      "label": "execute 17",
+      "hash": "0xd5855b86c5c85430fff32a09b5bd65e91d42220ee63577598445c4619dc74cc3",
+      "status": "success"
+    }
+  ],
+  "keeperGas": "1011046940000000",
+  "books": {
+    "ok": true,
+    "checks": 147,
+    "at": "2026-12-14T05:52:36.413Z"
+  },
+  "openSlot": 1797219300,
+  "sharesBefore": "800000000000000000000",
+  "withdrawId": "17",
+  "marginBefore": "60000000",
+  "completedAt": "2026-12-14T05:52:36.415Z"
+}

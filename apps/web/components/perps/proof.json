@@ -1,12 +1,12 @@
 [
   { "id": "P1", "status": "TESTNET", "title": "Contracts verified, no proxy", "detail": "All five testnet contracts are Sourcify exact_match. Mainnet is not deployed yet." },
-  { "id": "P2", "status": "TESTED", "title": "Orders fill at a later print", "detail": "An order cannot execute at any print that started before it was placed." },
+  { "id": "P2", "status": "TESTNET", "title": "Orders fill at a later print", "detail": "An order cannot execute at any print that started before it was placed." },
   { "id": "P3", "status": "TESTED", "title": "PnL matches the formula", "detail": "Long and short closes pay out to the wei in the test suite." },
   { "id": "P4", "status": "TESTED", "title": "The crowded side pays funding", "detail": "The lighter side receives it, at no more than 0.10% a day." },
-  { "id": "P5", "status": "TESTED", "title": "Liquidation returns the remainder", "detail": "Proven in tests: a testnet index copied from mainnet cannot be moved on demand." },
-  { "id": "P6", "status": "TESTED", "title": "Profit is capped and reserved", "detail": "A position wins at most its own size, held aside from the moment it is ordered." },
-  { "id": "P7", "status": "TESTED", "title": "A quiet oracle freezes risk", "detail": "No new positions or liquidations on a print older than three hours." },
-  { "id": "P8", "status": "TESTED", "title": "A full vault refuses", "detail": "An order the vault cannot back is rejected at request." },
-  { "id": "P9", "status": "TESTED", "title": "Reserved money cannot leave", "detail": "A withdrawal that would leave positions unbacked returns the shares." },
-  { "id": "P10", "status": "TESTED", "title": "The books always balance", "detail": "Fuzzed over 32,768 random actions, three times, and on the published index history." }
+  { "id": "P5", "status": "TESTNET", "title": "Liquidation returns the remainder", "detail": "A long and two shorts were liquidated on a testnet copy with shorter waits." },
+  { "id": "P6", "status": "TESTNET", "title": "Profit is capped and reserved", "detail": "A winning position closed at its own size on a testnet copy with shorter waits." },
+  { "id": "P7", "status": "TESTNET", "title": "A quiet oracle freezes risk", "detail": "Opening and liquidating were refused once prints stopped, on a testnet copy that goes stale after 15 minutes. Real markets wait three hours." },
+  { "id": "P8", "status": "TESTNET", "title": "A full vault refuses", "detail": "An order above the market limit was refused on a testnet copy with shorter waits." },
+  { "id": "P9", "status": "TESTNET", "title": "Reserved money cannot leave", "detail": "A withdrawal the open positions needed was returned, then paid once they closed." },
+  { "id": "P10", "status": "TESTED", "title": "The books always balance", "detail": "Fuzzed over 32,768 random actions, three times, on the published index history, and checked 147 times on testnet." }
 ]

@@ -1,0 +1,16 @@
+{
+  "chainId": 46630,
+  "deployBlock": 164855852,
+  "slotSeconds": 300,
+  "usdg": "0xe1c712d14493c9c14a78224b602d62a254862ca4",
+  "oracle": "0x7f970d13a606c8f8bf36ba872d2ce17791cc6bf0",
+  "adapter": "0x7b61673ba3f0cbb7c3f389d97b8f5b1aca1181e9",
+  "vault": "0xf77dabdbbb97688bf8d993dbbbc653990fe7af81",
+  "clearinghouse": "0x150e12332a67dabb9b6dff4efaee2f754f4d6753",
+  "markets": [
+    "GRI-H100",
+    "GRI-B200",
+    "GRI-4090"
+  ],
+  "purpose": "Fast test build (scripts/perps/build-fast.mjs): same code with short waits; the test drives the prices."
+}

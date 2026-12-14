@@ -5,6 +5,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 
 export const clearinghouseAbi = parseAbi([
   'function nextOrderId() view returns (uint256)',
+  'function marketCount() view returns (uint256)',
   'function order(uint256) view returns ((address owner, uint8 kind, uint8 marketId, bool isLong, uint64 slot, uint256 amount, uint256 size, uint256 limitPrice, uint256 openFee, uint256 execFee))',
   'function position(address,uint8) view returns ((bool isLong, uint16 maintenanceBps, uint256 units, uint256 notional, uint256 margin, int256 fundingOwed, uint256 borrowOwed, int256 fundingCheckpoint, uint256 borrowCheckpoint))',
   'function executeOrder(uint256)',
@@ -45,6 +46,8 @@ export async function runKeeper({ deployment, rpc, logRpc, mainnetRpc, privateKe
   const wallet = createWalletClient({ account, chain, transport: http(rpc) });
   const log = [];
   const now = (await client.getBlock()).timestamp;
+  // Hourly on every real deployment; a test build may print faster.
+  const slotSeconds = BigInt(deployment.slotSeconds ?? 3600);
 
   // Sends only what a simulation says would succeed.
   async function attempt(label, address, abi, functionName, args) {
@@ -62,12 +65,12 @@ export async function runKeeper({ deployment, rpc, logRpc, mainnetRpc, privateKe
 
   if (mainnetRpc) {
     const source = createPublicClient({ transport: http(mainnetRpc) });
-    const currentSlot = now - (now % 3600n);
+    const currentSlot = now - (now % slotSeconds);
     for (const name of deployment.markets) {
       const indexId = keccak256(toHex(name));
       // The mirror accepts a slot from its end until three hours later.
       for (let back = 3n; back >= 1n; back -= 1n) {
-        const slot = currentSlot - back * 3600n;
+        const slot = currentSlot - back * slotSeconds;
         const args = [indexId, slot];
         const mine = await client.readContract({ address: deployment.oracle, abi: oracleAbi, functionName: 'getSlot', args });
         if (mine[0]) continue;
@@ -82,7 +85,7 @@ export async function runKeeper({ deployment, rpc, logRpc, mainnetRpc, privateKe
   const next = await client.readContract({ address: ch, abi: clearinghouseAbi, functionName: 'nextOrderId' });
   for (let id = next > ORDER_LOOKBACK ? next - ORDER_LOOKBACK : 1n; id < next; id += 1n) {
     const order = await client.readContract({ address: ch, abi: clearinghouseAbi, functionName: 'order', args: [id] });
-    if (/^0x0{40}$/i.test(order.owner) || now < order.slot + 3600n) continue;
+    if (/^0x0{40}$/i.test(order.owner) || now < order.slot + slotSeconds) continue;
     if (!(await attempt(`execute ${id}`, ch, clearinghouseAbi, 'executeOrder', [id]))) {
       await attempt(`expire ${id}`, ch, clearinghouseAbi, 'expireOrder', [id]);
     }
@@ -113,7 +116,9 @@ export async function runKeeper({ deployment, rpc, logRpc, mainnetRpc, privateKe
     }
   }
 
-  for (let market = 0; market < deployment.markets.length; market += 1) {
+  // Asked from the chain, so a market added later is settled without redeploying the keeper.
+  const marketCount = Number(await client.readContract({ address: ch, abi: clearinghouseAbi, functionName: 'marketCount' }));
+  for (let market = 0; market < marketCount; market += 1) {
     await attempt(`settle market ${market}`, ch, clearinghouseAbi, 'triggerSettlement', [market]);
   }
 

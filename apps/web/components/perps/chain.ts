@@ -51,6 +51,7 @@ export const chAbi = parseAbi([
   'function requestOpen(uint8,bool,uint256,uint256,uint256) returns (uint256)',
   'function requestClose(uint8,uint256) returns (uint256)',
   'function addMargin(uint8,uint256)',
+  'function requestRemoveMargin(uint8,uint256) returns (uint256)',
   'function cancelOrder(uint256)',
   'function requestDeposit(uint256) returns (uint256)',
   'function requestWithdraw(uint256) returns (uint256)',

@@ -4,10 +4,12 @@
     "prepare short": true,
     "deposit": true,
     "open long": true,
-    "open short": true
+    "open short": true,
+    "close long": true,
+    "close short": true
   },
   "keeper": {
-    "cursor": "164607343",
+    "cursor": "164688186",
     "positions": []
   },
   "transactions": [
@@ -117,6 +119,59 @@
       "hash": "0x2c289e96af0ba1ec423fc724196797534b4ec5621897897464580dea6bd3726b",
       "status": "success",
       "from": "0xf3784048450e72596cd18bF079aED441894176e4"
+    },
+    {
+      "label": "mirror GRI-H100 1797163200",
+      "hash": "0xa6c2c3b1efca369aa1831f11b84525738256448b18db0db067f3bf3c90112665",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-B200 1797163200",
+      "hash": "0xf031396d540d468f69e272f834308e5f493ddbaa65e6ae501a02edd5acd473f1",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-4090 1797163200",
+      "hash": "0x3ac5909ac772f1a2dbfd6468ccaa8351d5bafe2989b0db4b771b46d444a61ce0",
+      "status": "success"
+    },
+    {
+      "label": "close long",
+      "hash": "0x99a89777852249ee1d181b737efb90909d778dca38dfcd526f23aac6d0d36fd2",
+      "status": "success",
+      "from": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399"
+    },
+    {
+      "label": "close short",
+      "hash": "0xe34e43f23337e7e2b8be6af6cd53d25897559771963ba02888e7ddab00d92ee8",
+      "status": "success",
+      "from": "0xf3784048450e72596cd18bF079aED441894176e4"
+    },
+    {
+      "label": "mirror GRI-H100 1797174000",
+      "hash": "0xace5fcc865f6fc05735d46976e834006f3000ce86dd1f97b7cf316053b090e56",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-B200 1797174000",
+      "hash": "0x9bec3827a566647e1dada4e6c06c608b704b7a8ae9c5a1f5a891835d9d7b2b65",
+      "status": "success"
+    },
+    {
+      "label": "mirror GRI-4090 1797174000",
+      "hash": "0x6207dfe0748f51630c18603cefdc2a0b2c6a357adfe76e90398b21c8aafad1a4",
+      "status": "success"
+    },
+    {
+      "label": "execute 4",
+      "hash": "0xb66886b49b418a130ea278130795d27b031260ecbf486025ba339f3599802cfb",
+      "status": "success"
+    },
+    {
+      "label": "execute 5",
+      "hash": "0xcd6a1344f1235393ee3ae82771104b1484e7931ae2c6b498d6a839862e40a2d9",
+      "status": "reverted"
     }
-  ]
+  ],
+  "completedAt": "2026-12-13T16:16:03.010Z"
 }

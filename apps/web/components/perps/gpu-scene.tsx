@@ -299,13 +299,14 @@ function buildCard(kit: Kit) {
   box(8.5, 0.05, 0.1, kit.red, 0, 1.6, -0.82);
 
   // I/O bracket with its ports.
-  const io = add(kit.bracket, kit.aluminium, -4.5, 0, -0.1);
+  // Dark steel: bright metal here fills the view with white from the side.
+  const io = add(kit.bracket, kit.gunmetal, -4.5, 0, -0.1);
   io.rotation.y = -Math.PI / 2;
   for (const y of [-1.04, -0.34, 0.36, 1.06]) {
     box(0.16, 0.34, 0.4, kit.plastic, -4.4, y, -0.3);
     box(0.02, 0.2, 0.26, kit.gold, -4.47, y, -0.3);
   }
-  box(0.62, 0.07, 1.1, kit.aluminium, -4.3, 2.0, -0.1);
+  box(0.62, 0.07, 1.1, kit.gunmetal, -4.3, 2.0, -0.1);
 
   // Two eight-pin power plugs and their sleeved cables.
   for (const [k, x] of [1.9, 2.95].entries()) {

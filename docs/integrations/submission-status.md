@@ -36,3 +36,4 @@ Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/lat
 - 13 Dec 2026 · DefiLlama fees and revenue: PR https://github.com/DefiLlama/dimension-adapters/pull/11921 (open, not merged).
 - 13 Dec 2026 · 0x · Custom Uniswap v4 Hook Request form (https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request): sent, page confirmed the ticket. No reply yet.
 - 13 Dec 2026 · 1inch · email to support@1inch.com asking for Pathfinder support: sent. No reply yet.
+- 1inch: support replied on 13 December asking for the NVDA/USDG pool id and depth; answered on 14 December, awaiting their reply.
