@@ -1,1 +1,1 @@
-h100: opens=2 vaultAssets=10016698 insurance=1200 tradersPaid=97898 tradersWon=0
+h100: opens=42 vaultAssets=10367821 insurance=5400 tradersPaid=2053221 tradersWon=0

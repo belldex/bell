@@ -6,7 +6,7 @@ import { createWalletClient, custom, keccak256, parseUnits, toHex, type EIP1193P
 import { useWallet } from '@/lib/wallet';
 import {
   ADAPTER, CH, USDG, VAULT, adapterAbi, chAbi, chain, client, deployment,
-  hourUtc, nextFill, price, switchNetwork, usd, usdgAbi, vaultAbi, MAINNET, NETWORK, TOKEN,
+  hourUtc, nextFill, price, switchNetwork, usd, usdgAbi, vaultAbi, FAST, MAINNET, NETWORK, SLOT, TOKEN,
 } from './chain';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { NAMES, type Print } from './board';
@@ -86,7 +86,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
           client.readContract({ address: ADAPTER, abi: adapterAbi, functionName: 'latest', args: [indexId] }),
           client.readContract({ address: CH, abi: chAbi, functionName: 'market', args: [id] }),
         ]);
-        const stale = !ok || Date.now() / 1000 > Number(slot) + 3600 + 3 * 3600;
+        const stale = !ok || Date.now() / 1000 > Number(slot) + SLOT + 3 * 3600;
         const jumped = ok && !stale && (await client.readContract({ address: ADAPTER, abi: adapterAbi, functionName: 'jumped', args: [indexId, slot, 2_000n, 3n] }));
         return {
           id, name, price: value, slot: Number(slot),
@@ -271,7 +271,9 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
               {!MAINNET && <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Faucet', { address: USDG, abi: usdgAbi, functionName: 'faucet' })}><Droplets size={16} aria-hidden="true" />Get 1,000 test tUSDG</button>}
             </>
           )}
-          <p className="gx-note">The price you get is the {now ? hourUtc(nextFill(now)) : 'next'} print, published after that hour ends. Expect 1 to 2 hours. You can cancel until the hour starts.</p>
+          <p className="gx-note">{FAST
+            ? `You get the value Siliqua’s operators sign from ${now ? hourUtc(nextFill(now)) : 'the next slot'}, ten minutes later. Expect 10 to 25 minutes. You can cancel until then.`
+            : `The price you get is the ${now ? hourUtc(nextFill(now)) : 'next'} print, published after that hour ends. Expect 1 to 2 hours. You can cancel until the hour starts.`}</p>
           {message && <p className="gx-message" role="status">{message}</p>}
         </div>
 

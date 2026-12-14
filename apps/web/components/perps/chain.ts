@@ -106,5 +106,8 @@ export const price = (v: bigint | number) => {
   return `$${n.toFixed(n < 1 ? 4 : 2)}`;
 };
 export const hourUtc = (seconds: number) => `${new Date(seconds * 1000).toISOString().slice(11, 16)} UTC`;
-/** The first hourly print that starts at least a minute from now: where a new order fills. */
-export const nextFill = (nowSeconds: number) => Math.ceil((nowSeconds + 60) / 3600) * 3600;
+/** Length of a price slot on the deployed contracts: an hour on the first version, ten minutes since. */
+export const SLOT = (deployment as { slotSeconds?: number }).slotSeconds ?? 3600;
+export const FAST = SLOT < 3600;
+/** The first slot that starts at least a minute from now: where a new order fills. */
+export const nextFill = (nowSeconds: number) => Math.ceil((nowSeconds + 60) / SLOT) * SLOT;

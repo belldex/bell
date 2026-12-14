@@ -6,19 +6,19 @@ import {TimelockController} from "@openzeppelin/contracts/governance/TimelockCon
 import {PerpsClearinghouse as CH} from "../src/perps/PerpsClearinghouse.sol";
 import {PerpsVault} from "../src/perps/PerpsVault.sol";
 import {SiliquaAdapter} from "../src/perps/SiliquaAdapter.sol";
-import {ISiliquaOracle} from "../src/perps/ISiliquaOracle.sol";
-import {MockSiliquaOracle} from "../src/perps/testnet/MockSiliquaOracle.sol";
+import {SiliquaFastOracle, ISiliquaOperators} from "../src/perps/SiliquaFastOracle.sol";
+import {OperatorList} from "../src/perps/testnet/OperatorList.sol";
 import {PerpsTestUSDG} from "../src/perps/testnet/PerpsTestUSDG.sol";
 
 interface Vm {
     function envUint(string calldata) external view returns (uint256);
-    function envOr(string calldata, address) external view returns (address);
     function addr(uint256) external pure returns (address);
     function startBroadcast(uint256) external;
     function stopBroadcast() external;
 }
 
-/// @notice Deploys BELL Perps. On testnet it also deploys the mirror oracle and the faucet token.
+/// @notice Deploys BELL Perps on Siliqua's fast values. On testnet it also deploys a copy of the operator
+/// list and the faucet token; the reports themselves are the same ones mainnet accepts.
 contract DeployPerps {
     Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
@@ -33,8 +33,9 @@ contract DeployPerps {
 
         vm.startBroadcast(key);
         address usdg = mainnet ? MAINNET_USDG : address(new PerpsTestUSDG());
-        address oracle = mainnet ? MAINNET_ORACLE : address(new MockSiliquaOracle(vm.envOr("PERPS_FEEDER", deployer)));
-        SiliquaAdapter adapter = new SiliquaAdapter(ISiliquaOracle(oracle));
+        address operators = mainnet ? MAINNET_ORACLE : address(new OperatorList(_operators()));
+        SiliquaFastOracle oracle = new SiliquaFastOracle(ISiliquaOperators(operators), _siliquaDomain());
+        SiliquaAdapter adapter = new SiliquaAdapter(oracle);
         PerpsVault vault = new PerpsVault(IERC20(usdg), 8_000);
         CH ch = new CH(IERC20(usdg), vault, adapter, deployer, deployer);
         vault.bind(address(ch));
@@ -52,6 +53,26 @@ contract DeployPerps {
             ch.setRoles(address(timelock), deployer);
         }
         vm.stopBroadcast();
+    }
+
+    function _operators() private pure returns (address[] memory list) {
+        list = new address[](3);
+        list[0] = 0x1DEFE68b4b385D0d1b49363842fA2289cAFdFFEE;
+        list[1] = 0x410885b7d802D0823a0391da7F9A5609F01851aF;
+        list[2] = 0x7a324b340da9ea8c3EcF8F40e2E057CE4c7C9D62;
+    }
+
+    /// @dev Operators sign fast values in the domain of Siliqua's mainnet oracle.
+    function _siliquaDomain() private pure returns (bytes32) {
+        return keccak256(
+            abi.encode(
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256("SiliquaOracle"),
+                keccak256("1"),
+                uint256(4663),
+                MAINNET_ORACLE
+            )
+        );
     }
 
     function _market(string memory name, uint96 perAccount) private pure returns (CH.MarketConfig memory) {

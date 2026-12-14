@@ -1,5 +1,5 @@
 [
-  { "id": "P1", "status": "MAINNET", "title": "Contracts verified, no proxy", "detail": "The mainnet contracts are Sourcify exact_match. The other lit points were shown on testnet." },
+  { "id": "P1", "status": "MAINNET", "title": "Contracts verified, no proxy", "detail": "The mainnet contracts are Sourcify exact_match. The other lit points were shown on testnet with the same position logic." },
   { "id": "P2", "status": "TESTNET", "title": "Orders fill at a later print", "detail": "An order cannot execute at any print that started before it was placed." },
   { "id": "P3", "status": "TESTED", "title": "PnL matches the formula", "detail": "Long and short closes pay out to the wei in the test suite." },
   { "id": "P4", "status": "TESTED", "title": "The crowded side pays funding", "detail": "The lighter side receives it, at no more than 0.10% a day." },

@@ -4,9 +4,9 @@ pragma solidity 0.8.26;
 import {ISiliquaOracle} from "./ISiliquaOracle.sol";
 
 /// @title SiliquaAdapter
-/// @notice Turns the hourly GRI slots into the few questions BELL Perps asks. Holds no state.
+/// @notice Turns ten minute GRI slots into the few questions BELL Perps asks. Holds no state.
 /// A slot is usable only when it is finalized with at least 2 kept operator values and at least
-/// 5 price sources. `timestamp` is the start of the hour the value describes.
+/// 5 price sources. `timestamp` is the start of the ten minutes the value was observed in.
 contract SiliquaAdapter {
     enum Found {
         FOUND,
@@ -14,9 +14,9 @@ contract SiliquaAdapter {
         NONE
     }
 
-    uint64 public constant SLOT = 3600;
+    uint64 public constant SLOT = 600;
     /// @dev The oracle accepts reports until this long after a slot ends.
-    uint64 public constant LATE_WINDOW = 3 hours;
+    uint64 public constant LATE_WINDOW = 600;
     uint256 public constant SCAN_SLOTS = 24;
     uint8 public constant MIN_SOURCES = 5;
     uint8 public constant MIN_KEPT = 2;

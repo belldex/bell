@@ -85,7 +85,7 @@ contract PerpsHandler is PerpsBase {
         if (price < 1e5) price = 1e5;
         if (price > 1e9) price = 1e9;
         uint64 slot = slotNow();
-        vm.warp(slot + HOUR + 60);
+        vm.warp(slot + SLOT + 60);
         oracle.publish(H100, slot, price, 8, 3);
     }
 

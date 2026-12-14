@@ -1,16 +1,15 @@
 {
   "chainId": 46630,
-  "deployBlock": 164586018,
-  "usdg": "0xa1da8191c69368210872ff19cd986d4deda51a6b",
-  "oracle": "0x2119ddb8587b4848c4088c4bbd85fff555076691",
-  "adapter": "0xbdda3451789c8f6ca2e31771d760c2bd706731b7",
-  "vault": "0x174e8aad5194dcc79651617324c76499367cbded",
-  "clearinghouse": "0xf0369135b1bf23707f3a02706a8e91a0badf3bf1",
+  "deployBlock": 164985005,
+  "slotSeconds": 600,
+  "usdg": "0x331284d6ee8d8284499c712444b74c701201e50b",
+  "oracle": "0x076713d5a5b7a6adeca38e889453a2baef70fa2c",
+  "adapter": "0xb51960ee6e661202090b141b4fc7dc6947d2126d",
+  "vault": "0x7544b50ac0599b23c588a1eb2d086ec9672904fd",
+  "clearinghouse": "0xf01b3e3c1d339f3fea93153c25ee0e259e210006",
   "markets": [
     "GRI-H100",
     "GRI-B200",
     "GRI-4090"
-  ],
-  "mainnetOracle": "0xB42CeA618e0fF2B964ED7919aef71B4ac8CA4f35",
-  "note": "Testnet: the oracle is a mirror of mainnet Siliqua prints and the collateral is a faucet token."
+  ]
 }

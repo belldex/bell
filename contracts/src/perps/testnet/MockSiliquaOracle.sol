@@ -28,8 +28,8 @@ contract MockSiliquaOracle is ISiliquaOracle {
 
     function publish(bytes32 indexId, uint64 timestamp, uint256 value, uint8 sources, uint8 kept) external {
         if (msg.sender != feeder) revert NotFeeder();
-        uint256 opens = uint256(timestamp) + 3600;
-        if (timestamp % 3600 != 0 || value == 0 || block.timestamp < opens || block.timestamp > opens + 3 hours) {
+        uint256 opens = uint256(timestamp) + 600;
+        if (timestamp % 600 != 0 || value == 0 || block.timestamp < opens || block.timestamp > opens + 10 minutes) {
             revert BadSlot();
         }
         if (_slots[indexId][timestamp].finalizedAt != 0) revert BadSlot();

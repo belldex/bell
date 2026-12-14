@@ -18,7 +18,7 @@ const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168';
 const made = Object.fromEntries(
   run.transactions.filter((tx) => tx.transactionType === 'CREATE').map((tx) => [tx.contractName, tx.contractAddress.toLowerCase()]),
 );
-const { SiliquaAdapter: adapter, PerpsVault: vault, PerpsClearinghouse: clearinghouse, TimelockController: timelock } = made;
+const { SiliquaFastOracle: fast, SiliquaAdapter: adapter, PerpsVault: vault, PerpsClearinghouse: clearinghouse, TimelockController: timelock } = made;
 const deployer = run.transactions[0].transaction.from.toLowerCase();
 
 const abi = parseAbi([
@@ -35,6 +35,8 @@ const abi = parseAbi([
   'function adapter() view returns (address)',
   'function clearinghouse() view returns (address)',
   'function oracle() view returns (address)',
+  'function operators() view returns (address)',
+  'function domainSeparator() view returns (bytes32)',
   'function getMinDelay() view returns (uint256)',
   'function latest(bytes32) view returns (bool, uint256, uint64)',
 ]);
@@ -56,7 +58,9 @@ expect('collateral is USDG', await lower(clearinghouse, 'usdg'), USDG);
 expect('vault', await lower(clearinghouse, 'vault'), vault);
 expect('vault points back', await lower(vault, 'clearinghouse'), clearinghouse);
 expect('adapter', await lower(clearinghouse, 'adapter'), adapter);
-expect('oracle is Siliqua', await lower(adapter, 'oracle'), ORACLE);
+expect('adapter reads the fast oracle', await lower(adapter, 'oracle'), fast);
+expect('signers are Siliqua operators', await lower(fast, 'operators'), ORACLE);
+expect('signature domain is Siliqua', await read(fast, 'domainSeparator'), await read(ORACLE, 'domainSeparator'));
 expect('execution fee', await read(clearinghouse, 'execFee'), 20_000n);
 expect('vault cap', await read(clearinghouse, 'maxVaultAssets'), 100_000_000n);
 expect('markets', await read(clearinghouse, 'marketCount'), 3n);
@@ -64,7 +68,8 @@ for (let id = 0; id < 3; id += 1) {
   const [config] = await read(clearinghouse, 'market', [id]);
   expect(`market ${id} position limit`, config.maxAccountNotional, 4_000_000n);
   const [ok, price] = await read(adapter, 'latest', [config.indexId]);
-  expect(`market ${id} has a price (${Number(price) / 1e6})`, ok, true);
+  // Prices arrive once the keeper delivers them, so there may be none yet.
+  console.log('     price', ok ? Number(price) / 1e6 : 'none yet');
 }
 if (failed) throw new Error(`${failed} setting(s) wrong: do not point anything at this deployment`);
 
@@ -73,7 +78,8 @@ const deployment = {
   chainId: 4663,
   deployBlock: Math.min(...receipts),
   usdg: USDG,
-  oracle: ORACLE,
+  oracle: fast,
+  slotSeconds: 600,
   adapter,
   vault,
   clearinghouse,

@@ -1,11 +1,12 @@
 {
   "chainId": 4663,
-  "deployBlock": 137678776,
+  "deployBlock": 137833467,
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "oracle": "0xb42cea618e0ff2b964ed7919aef71b4ac8ca4f35",
-  "adapter": "0x41fe4bbc2b5995693856f53fce14598236935ef3",
-  "vault": "0x145a8e81cfb7c351f02db7e62aa7b0dd92c492f8",
-  "clearinghouse": "0xb8e7386c35c3e600724f83616fcef957ce658c6f",
+  "oracle": "0x297e64e6d94a94630ba25a901e33c1b0945cae2b",
+  "slotSeconds": 600,
+  "adapter": "0x338bd98a9a1a357fe55216baf36bf3170d793fd1",
+  "vault": "0x4f0d188391dcfcc40906fcc7e8375606774aaf70",
+  "clearinghouse": "0xf1d93a2b2a87a869dc371e692f982242d01faa66",
   "markets": [
     "GRI-H100",
     "GRI-B200",

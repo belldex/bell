@@ -12,7 +12,7 @@ import { BrandLogo } from '@/components/landing/gyevo/bell-mark';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { WalletProvider } from '@/lib/wallet';
 import { MemoryBank, NAMES, change24, countdown, usePrints } from './board';
-import { EXPLORER, MAINNET, NETWORK, deployment, hourUtc, nextFill, price } from './chain';
+import { EXPLORER, FAST, MAINNET, NETWORK, SLOT, deployment, hourUtc, nextFill, price } from './chain';
 import './perps.css';
 import { PerpsDesk } from './perps-desk';
 import proof from './proof.json';
@@ -26,16 +26,16 @@ const SHEET_ICONS = { Position: Gauge, Costs: Receipt, Vault: Landmark } as Reco
 const RISK_ICONS = [TrendingDown, Coins, TriangleAlert, PowerOff];
 
 const SHEET: [string, [string, string][]][] = [
-  ['Position', [['Markets', 'H100, B200, RTX 4090'], ['Leverage', 'up to 2x, isolated'], ['Maintenance margin', '10% of position value'], ['Profit cap', '100% of position size'], ['Liquidation', 'full, 1% penalty, remainder returned']]],
+  ['Position', [['Markets', 'H100, B200, RTX 4090'], ['Fills', FAST ? 'next ten minute signed value' : 'next hourly print'], ['Leverage', 'up to 2x, isolated'], ['Maintenance margin', '10% of position value'], ['Profit cap', '100% of position size'], ['Liquidation', 'full, 1% penalty, remainder returned']]],
   ['Costs', [['Trading fee', '0.10% open, 0.10% close'], ['Execution', '0.02 USDG to whoever fills'], ['Borrow', '0.01% to 0.05% a day'], ['Funding', 'crowded side pays, up to 0.10% a day'], ['Price impact', 'up to 0.5%, only when widening the gap']]],
-  ['Vault', [['Role', 'other side of every trade'], ['Reservable', '80% of vault plus insurance'], ['Per market', 'half of that'], ['Insurance', '30% of trading fees, paid out first'], ['Withdrawals', '24 hours, then the next print']]],
+  ['Vault', [['Role', 'other side of every trade'], ['Reservable', '80% of vault plus insurance'], ['Per market', 'half of that'], ['Insurance', '30% of trading fees, paid out first'], ['Withdrawals', '24 hours, then the next price']]],
 ];
 
 const RISKS = [
   ['You can lose all your margin', 'A liquidation price is an estimate. Borrow and funding costs move it while a position is open.'],
   ['Depositors can lose money', 'When traders win, the vault pays. Insurance pays first and guarantees nothing.'],
   ['The index is advertised rates', 'It can sit still for hours and then jump, and someone watching providers may guess the next move.'],
-  ['The oracle can stop', 'After 3 quiet hours new positions and liquidations stop. After 7 days positions leave with their margin and no profit or loss.'],
+  ['The oracle can stop', 'Orders wait while Siliqua’s feed is down. After 3 quiet hours new positions and liquidations stop, and after 7 days positions leave with their margin and no profit or loss.'],
 ];
 
 /** Where a request placed right now would land, on the real clock. */
@@ -45,9 +45,9 @@ function Timeline({ now }: { now: number }) {
   const icons = [MousePointerClick, Clock3, Hourglass, Zap];
   const stops: [string, string, string][] = [
     [now ? hourUtc(now) : '--:--', 'You request', 'Margin locks and the vault money that could pay you is reserved.'],
-    [at(0), 'The hour starts', 'Your order is pinned to this hour. Cancelling closes here.'],
-    [at(3600), 'The hour ends', 'Siliqua signs the print and writes it on chain, usually within minutes.'],
-    [start ? `${at(3600)}+` : '--:--', 'Anyone fills it', 'At that print and no other. Closing a position works the same way.'],
+    [at(0), FAST ? 'The window opens' : 'The hour starts', FAST ? 'Your order is pinned to the value observed from now on. Cancelling closes here.' : 'Your order is pinned to this hour. Cancelling closes here.'],
+    [at(SLOT), FAST ? 'Ten minutes later' : 'The hour ends', FAST ? 'Siliqua’s operators have signed the value and the keeper has written it on chain.' : 'Siliqua signs the print and writes it on chain, usually within minutes.'],
+    [start ? `${at(SLOT)}+` : '--:--', 'Anyone fills it', 'At that print and no other. Closing a position works the same way.'],
   ];
   return (
     <ol className="gx-time">
@@ -122,7 +122,7 @@ function Page() {
             <dl className="gx-hud">
               <div><dt><Activity size={14} aria-hidden="true" />USD per GPU hour</dt><dd className="gx-hud__price">{last ? price(last.value) : '—'}</dd></div>
               <div><dt>{change >= 0 ? <TrendingUp size={14} aria-hidden="true" /> : <TrendingDown size={14} aria-hidden="true" />}24 hours</dt><dd data-up={change >= 0}>{change >= 0 ? '+' : ''}{change.toFixed(2)}%</dd></div>
-              <div><dt><Hourglass size={14} aria-hidden="true" />Fill print {fill ? hourUtc(fill) : ''}</dt><dd>{fill ? countdown(fill - now) : '--:--'}</dd></div>
+              <div><dt><Hourglass size={14} aria-hidden="true" />Fills from {fill ? hourUtc(fill) : ''}</dt><dd>{fill ? countdown(fill - now) : '--:--'}</dd></div>
             </dl>
             <p className="gx-hint">Drag to turn the stack to any side. Tap a card to pick its market. Fans speed up when its index moves.</p>
           </div>
@@ -137,13 +137,13 @@ function Page() {
           <h2>Trade</h2>
           <p className="gx-lede">{MAINNET
             ? 'Launch limits: a position of up to 4 USDG per market and 100 USDG in the vault.'
-            : 'Testnet prices are copied hour by hour from Siliqua\u2019s mainnet oracle. The faucet hands out the collateral.'}</p>
+            : 'Testnet takes the same fast values Siliqua\u2019s operators sign for mainnet. The faucet hands out the collateral.'}</p>
           <PerpsDesk prints={prints} selected={selected} onSelect={setSelected} />
         </section>
 
         <section className="gx-sec" id="fill">
           <h2>If you ordered now</h2>
-          <p className="gx-lede">Rental price lists are public before the index prints. Filling at the last print would pay whoever saw a change first, out of the vault.</p>
+          <p className="gx-lede">Rental price lists are public before the index prints. Filling at the last price would pay whoever saw a change first, out of the vault.</p>
           <Timeline now={now} />
         </section>
 

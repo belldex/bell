@@ -132,7 +132,7 @@ contract PerpsClearinghouse is ReentrancyGuard {
 
     uint256 private constant ONE = 1e18;
     uint256 private constant BPS = 10_000;
-    uint64 private constant SLOT = 3600;
+    uint64 private constant SLOT = 600;
     uint64 private constant MIN_LEAD = 60;
     uint64 private constant WITHDRAW_DELAY = 24 hours;
     uint64 private constant STALE_AFTER = 3 hours;

@@ -71,11 +71,12 @@ contract PerpsTest is PerpsBase {
         vm.prank(ALICE);
         uint256 id = ch.requestOpen(0, true, 10e6, 20e6, 0);
         uint64 slot = ch.order(id).slot;
-        publish(slot + HOUR, P);
+        vm.warp(slot + 2 * SLOT);
+        oracle.publish(H100, slot + SLOT, P, 8, 3);
         // The order's own slot can still be published.
         vm.expectRevert(CH.PriceUnavailable.selector);
         ch.executeOrder(id);
-        vm.warp(slot + 4 * HOUR + 1);
+        vm.warp(slot + 2 * SLOT + 1);
         ch.executeOrder(id);
         assertTrue(ch.position(ALICE, 0).units != 0, "filled at the next print");
     }
@@ -84,11 +85,11 @@ contract PerpsTest is PerpsBase {
         vm.prank(ALICE);
         uint256 id = ch.requestOpen(0, true, 10e6, 20e6, 0);
         uint64 slot = ch.order(id).slot;
-        vm.warp(slot + 10 * HOUR);
+        vm.warp(slot + 10 * SLOT);
         vm.expectRevert(CH.NotYet.selector);
         ch.expireOrder(id);
         uint256 before = usdg.balanceOf(ALICE);
-        vm.warp(slot + 30 * HOUR);
+        vm.warp(slot + 30 * SLOT);
         vm.prank(KEEPER);
         ch.expireOrder(id);
         assertEq(usdg.balanceOf(ALICE), before + 10e6 + 0.02e6, "margin and fee returned");
@@ -233,7 +234,7 @@ contract PerpsTest is PerpsBase {
         open(BOB, false, 10e6, 20e6, P);
         (, CH.MarketState memory a) = ch.market(0);
         vm.warp(block.timestamp + 1 hours);
-        publish(slotNow() - HOUR, P);
+        publish(slotNow() - SLOT, P);
         ch.accrue(0);
         (, CH.MarketState memory b) = ch.market(0);
         assertTrue(b.cumFundingLong > a.cumFundingLong, "long pays");
@@ -345,7 +346,7 @@ contract PerpsTest is PerpsBase {
         vm.prank(LP);
         vm.expectRevert(CH.NotCancellable.selector);
         ch.cancelOrder(id);
-        vm.warp(ch.order(id).slot + HOUR + 1);
+        vm.warp(ch.order(id).slot + SLOT + 1);
         uint256 before = usdg.balanceOf(LP);
         ch.executeOrder(id);
         assertEq(usdg.balanceOf(LP) - before, 500e6, "half back");

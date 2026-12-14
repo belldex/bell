@@ -40,8 +40,8 @@ abstract contract PerpsBase {
     Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
     bytes32 internal constant H100 = keccak256("GRI-H100");
-    uint64 internal constant HOUR = 3600;
-    uint256 internal constant T0 = 1_797_100_000 - (1_797_100_000 % 3600);
+    uint64 internal constant SLOT = 600;
+    uint256 internal constant T0 = 1_797_100_000 - (1_797_100_000 % 600);
 
     FreezableUSDG internal usdg;
     MockSiliquaOracle internal oracle;
@@ -102,16 +102,16 @@ abstract contract PerpsBase {
 
     /// @dev A first print, so the market is live.
     function seedPrint() internal virtual {
-        oracle.publish(H100, uint64(T0 - HOUR), 4e6, 8, 3);
+        oracle.publish(H100, uint64(T0 - SLOT), 4e6, 8, 3);
     }
 
     function slotNow() internal view returns (uint64) {
-        return uint64(block.timestamp - (block.timestamp % HOUR));
+        return uint64(block.timestamp - (block.timestamp % SLOT));
     }
 
     /// @dev Moves to the end of `slot` and publishes it.
     function publish(uint64 slot, uint256 price) internal {
-        if (block.timestamp < slot + HOUR) vm.warp(slot + HOUR + 60);
+        if (block.timestamp < slot + SLOT) vm.warp(slot + SLOT + 60);
         oracle.publish(H100, slot, price, 8, 3);
     }
 
@@ -126,7 +126,7 @@ abstract contract PerpsBase {
     function fundVault(uint256 amount) internal {
         vm.prank(LP);
         uint256 id = ch.requestDeposit(amount);
-        vm.warp(ch.order(id).slot + HOUR + 60);
+        vm.warp(ch.order(id).slot + SLOT + 60);
         ch.executeOrder(id);
     }
 

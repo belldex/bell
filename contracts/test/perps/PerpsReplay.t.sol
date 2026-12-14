@@ -18,9 +18,16 @@ contract PerpsReplayTest is PerpsBase {
         uint256[] memory hoursAt = vm.parseJsonUintArray(json, ".hours");
         uint256[] memory prices = vm.parseJsonUintArray(json, ".prices");
 
+        // The history is hourly and slots are ten minutes, so time runs six times faster here.
+        // It is also moved to after the deployment, since a chain's clock never runs backwards.
+        uint256 first = hoursAt[0];
+        for (uint256 i; i < hoursAt.length; ++i) {
+            hoursAt[i] = T0 + 1 days + (hoursAt[i] - first) / 6;
+        }
+
         deploy();
         // Start the clock just before the first recorded hour.
-        vm.warp(hoursAt[0] - 2 * HOUR);
+        vm.warp(hoursAt[0] - 2 * SLOT);
         fundVault(10e6);
         address[] memory holders = new address[](2);
         holders[0] = ALICE;
@@ -30,7 +37,7 @@ contract PerpsReplayTest is PerpsBase {
         uint256 trades;
         for (uint256 i; i < prices.length; ++i) {
             uint64 slot = uint64(hoursAt[i]);
-            vm.warp(slot + HOUR + 60);
+            vm.warp(slot + SLOT + 60);
             oracle.publish(H100, slot, prices[i], 8, 3);
 
             _executeDue(ALICE);
@@ -50,13 +57,13 @@ contract PerpsReplayTest is PerpsBase {
         }
 
         uint64 last = uint64(hoursAt[prices.length - 1]);
-        for (uint256 n; n < 3; ++n) {
+        for (uint256 n; n < 8; ++n) {
             _executeDue(ALICE);
             _executeDue(BOB);
             _tryClose(ALICE);
             _tryClose(BOB);
-            last += HOUR;
-            vm.warp(last + HOUR + 60);
+            last += SLOT;
+            vm.warp(last + SLOT + 60);
             oracle.publish(H100, last, prices[prices.length - 1], 8, 3);
         }
         _executeDue(ALICE);
@@ -83,8 +90,12 @@ contract PerpsReplayTest is PerpsBase {
 
     function _executeDue(address who) private {
         uint256 id = ch.pendingOrder(who, 0);
-        if (id != 0 && block.timestamp >= ch.order(id).slot + HOUR) {
-            try ch.executeOrder(id) {} catch {}
+        if (id != 0 && block.timestamp >= ch.order(id).slot + SLOT) {
+            // An order whose print never came is returned, as the keeper would do.
+            try ch.executeOrder(id) {}
+            catch {
+                try ch.expireOrder(id) {} catch {}
+            }
         }
     }
 

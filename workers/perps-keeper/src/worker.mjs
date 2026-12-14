@@ -3,10 +3,10 @@ import { DurableObject } from 'cloudflare:workers';
 import { formatEther } from 'viem';
 import { runKeeper } from './keeper.mjs';
 
-const PERIOD = 5 * 60_000;
+const PERIOD = 2 * 60_000; // a fast value is only offered until the next one
 const LOW_GAS = 200_000_000_000_000n; // 0.0002 ETH
 
-/** One keeper per deployment. `MAINNET_RPC_URL` is set only where prices are mirrored (testnet). */
+/** One keeper per deployment. */
 export function keeperWorker(deployment, network) {
   class PerpsKeeper extends DurableObject {
     async ensure() {
@@ -22,7 +22,6 @@ export function keeperWorker(deployment, network) {
         deployment,
         rpc: this.env.RPC_URL,
         logRpc: this.env.LOG_RPC_URL,
-        mainnetRpc: this.env.MAINNET_RPC_URL,
         privateKey: this.env.PERPS_KEEPER_PRIVATE_KEY,
         state,
       });
