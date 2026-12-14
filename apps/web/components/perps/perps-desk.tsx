@@ -71,9 +71,9 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
   const [vault, setVault] = useState<Vault | null>(null);
   const [me, setMe] = useState<Account | null>(null);
   const [isLong, setIsLong] = useState(true);
-  const [margin, setMargin] = useState(MAINNET ? '2' : '50');
+  const [margin, setMargin] = useState(MAINNET ? '1' : '50');
   const [leverage, setLeverage] = useState(2);
-  const [liquidity, setLiquidity] = useState(MAINNET ? '10' : '100');
+  const [liquidity, setLiquidity] = useState(MAINNET ? '6' : '100');
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [now, setNow] = useState(0);
