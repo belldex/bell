@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bell-perps-mainnet",
+  "main": "src/mainnet.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // RPC_URL, LOG_RPC_URL and PERPS_KEEPER_PRIVATE_KEY are secrets (no MAINNET_RPC_URL: nothing is mirrored): the public RPC
+  // rate-limits Workers.
+  "durable_objects": { "bindings": [{ "name": "KEEPER", "class_name": "PerpsKeeper" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PerpsKeeper"] }],
+  "observability": { "enabled": true }
+}

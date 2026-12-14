@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import deployment from "@/components/perps/deployment.json";
 import { useEffect, useState } from "react";
 
 /* The landing's grouped navigation. An item with `id` is a chapter of the homepage; one with `href`
@@ -27,7 +28,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/upstairs/", name: "Upstairs", desc: "Block trades between two wallets." },
   ] },
   { label: "Products", items: [
-    { href: "/perps/", name: "BELL Perps", desc: "GPU rent perpetuals, on testnet." },
+    { href: "/perps/", name: "BELL Perps", desc: deployment.chainId === 4663 ? "GPU rent perpetuals." : "GPU rent perpetuals, on testnet." },
     { href: "/nest/", name: "Nest", desc: "Long-term accounts at the close." },
     { href: "/vault/", name: "Einstein Vault", desc: "Post-quantum LP positions." },
     { href: "/einstein/ant/", name: "Einstein Hooks", desc: "Halt and event aware pools." },

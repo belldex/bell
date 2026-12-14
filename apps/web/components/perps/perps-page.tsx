@@ -12,7 +12,7 @@ import { BrandLogo } from '@/components/landing/gyevo/bell-mark';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { WalletProvider } from '@/lib/wallet';
 import { MemoryBank, NAMES, change24, countdown, usePrints } from './board';
-import { EXPLORER, TESTNET, deployment, hourUtc, nextFill, price } from './chain';
+import { EXPLORER, MAINNET, NETWORK, deployment, hourUtc, nextFill, price } from './chain';
 import './perps.css';
 import { PerpsDesk } from './perps-desk';
 import proof from './proof.json';
@@ -80,8 +80,8 @@ function Page() {
           <a href="#sheet"><CircuitBoard size={14} aria-hidden="true" />Datasheet</a>
           <a href="#proof"><FileCheck2 size={14} aria-hidden="true" />Test points</a>
         </nav>
-        <span className="gx-net">Testnet</span>
-        <WalletButton network={TESTNET} />
+        <span className="gx-net">{MAINNET ? 'Mainnet' : 'Testnet'}</span>
+        <WalletButton network={NETWORK} />
       </header>
 
       <main>
@@ -90,7 +90,7 @@ function Page() {
             <h1>Long or short a <span>GPU hour.</span></h1>
             <p>Perpetuals on what it costs to rent an H100, a B200 or an RTX 4090, settled against Siliqua&apos;s on-chain index. What you can win is set aside before your position opens.</p>
             <div className="gx-actions">
-              <a className="gx-btn gx-btn--solid" href="#trade">Trade on testnet<ChartCandlestick size={17} aria-hidden="true" /></a>
+              <a className="gx-btn gx-btn--solid" href="#trade">{MAINNET ? 'Trade' : 'Trade on testnet'}<ChartCandlestick size={17} aria-hidden="true" /></a>
               <a className="gx-btn" href="https://siliqua.tech" target="_blank" rel="noreferrer">See the index<ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
             <ul className="gx-partners" aria-label="Built with">
@@ -98,7 +98,7 @@ function Page() {
               <li><span>Runs on</span><b><img src="/landing/partners/robinhood.svg" alt="Robinhood" height={20} />Chain</b></li>
               <li><span>Settles in</span><b><img src="/assets/tokens/usdg.png" alt="" width={24} height={24} />USDG</b></li>
             </ul>
-            <p className="gx-silk">Test tUSDG, no real money · Sourcify exact match</p>
+            <p className="gx-silk">{MAINNET ? 'Real USDG, small launch limits' : 'Test tUSDG, no real money'} · Sourcify exact match</p>
           </div>
 
           <div className="gx-stage">
@@ -135,7 +135,9 @@ function Page() {
 
         <section className="gx-sec" id="trade">
           <h2>Trade</h2>
-          <p className="gx-lede">Testnet prices are copied hour by hour from Siliqua&apos;s mainnet oracle. The faucet hands out the collateral.</p>
+          <p className="gx-lede">{MAINNET
+            ? 'Launch limits: a position of up to 4 USDG per market and 100 USDG in the vault.'
+            : 'Testnet prices are copied hour by hour from Siliqua\u2019s mainnet oracle. The faucet hands out the collateral.'}</p>
           <PerpsDesk prints={prints} selected={selected} onSelect={setSelected} />
         </section>
 
@@ -184,7 +186,7 @@ function Page() {
       <footer className="gx-foot">
         {(['clearinghouse', 'vault', 'adapter', 'oracle', 'usdg'] as const).map((key) => (
           <a key={key} href={`${EXPLORER}/address/${deployment[key]}`} target="_blank" rel="noreferrer">
-            <span>{key === 'oracle' ? 'oracle mirror' : key === 'usdg' ? 'test tUSDG' : key}</span>
+            <span>{key === 'oracle' ? (MAINNET ? 'Siliqua oracle' : 'oracle mirror') : key === 'usdg' ? (MAINNET ? 'USDG' : 'test tUSDG') : key}</span>
             {deployment[key].slice(0, 10)}…{deployment[key].slice(-6)}
           </a>
         ))}

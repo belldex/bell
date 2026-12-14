@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { change24, NAMES, usePrints } from "@/components/perps/board";
-import { price } from "@/components/perps/chain";
+import { MAINNET, price } from "@/components/perps/chain";
 
 // three.js is only fetched once this chapter is close to the screen.
 const GpuScene = dynamic(() => import("@/components/perps/gpu-scene").then((m) => m.GpuScene), { ssr: false, loading: () => <div className="gx-gpu" /> });
@@ -33,7 +33,7 @@ export function PerpsTile() {
   return (
     <div ref={tile} className="ct-perps" data-lp-reveal>
       <div className="ct-perps__copy">
-        <span className="ct-badge" data-status="testnet">Testnet</span>
+        <span className="ct-badge" data-status={MAINNET ? "mainnet" : "testnet"}>{MAINNET ? "Mainnet" : "Testnet"}</span>
         <h3><Cpu aria-hidden="true" />BELL Perps</h3>
         <p>Long or short what it costs to rent a GPU for an hour, settled against Siliqua&apos;s onchain index. Every payout is reserved before the position opens.</p>
         <div className="ct-markets" role="group" aria-label="Market shown on the cards">

@@ -2,13 +2,17 @@ import { createPublicClient, defineChain, formatUnits, http, parseAbi, type EIP1
 import deployment from './deployment.json';
 
 export { deployment };
-export const EXPLORER = 'https://explorer.testnet.chain.robinhood.com';
+// deployment.json alone decides which network the page serves.
+export const MAINNET = deployment.chainId === 4663;
+export const TOKEN = MAINNET ? 'USDG' : 'tUSDG';
+export const EXPLORER = MAINNET ? 'https://robinhoodchain.blockscout.com' : 'https://explorer.testnet.chain.robinhood.com';
 export const API = 'https://api.siliqua.tech/v1/indexes';
-const RPC = process.env.NEXT_PUBLIC_PERPS_RPC || 'https://rpc.testnet.chain.robinhood.com';
+const PUBLIC_RPC = MAINNET ? 'https://rpc.mainnet.chain.robinhood.com' : 'https://rpc.testnet.chain.robinhood.com';
+const RPC = process.env.NEXT_PUBLIC_PERPS_RPC || PUBLIC_RPC;
 
 export const chain = defineChain({
-  id: 46630,
-  name: 'Robinhood Chain Testnet',
+  id: deployment.chainId,
+  name: MAINNET ? 'Robinhood Chain' : 'Robinhood Chain Testnet',
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: { default: { http: [RPC] } },
   blockExplorers: { default: { name: 'Explorer', url: EXPLORER } },
@@ -16,20 +20,20 @@ export const chain = defineChain({
 
 export const client = createPublicClient({ chain, transport: http(RPC), batch: { multicall: false } });
 
-/** Moves a wallet to the testnet, adding the network first when the wallet does not know it. */
-export async function switchToTestnet(provider: EIP1193Provider) {
+/** Moves a wallet to the page's network, adding the network first when the wallet does not know it. */
+export async function switchNetwork(provider: EIP1193Provider) {
   const chainId = `0x${chain.id.toString(16)}` as const;
   try {
     await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
   } catch {
     await provider.request({
       method: 'wallet_addEthereumChain',
-      params: [{ chainId, chainName: chain.name, nativeCurrency: chain.nativeCurrency, rpcUrls: ['https://rpc.testnet.chain.robinhood.com'], blockExplorerUrls: [EXPLORER] }],
+      params: [{ chainId, chainName: chain.name, nativeCurrency: chain.nativeCurrency, rpcUrls: [PUBLIC_RPC], blockExplorerUrls: [EXPLORER] }],
     });
   }
 }
 
-export const TESTNET = { id: chain.id, name: chain.name, switchTo: switchToTestnet };
+export const NETWORK = { id: chain.id, name: chain.name, switchTo: switchNetwork };
 
 export const CH = deployment.clearinghouse as `0x${string}`;
 export const VAULT = deployment.vault as `0x${string}`;
