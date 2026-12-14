@@ -1,17 +1,23 @@
 'use client';
 
-import { Briefcase, Droplets, Landmark, Ticket, TrendingDown, TrendingUp } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Briefcase, CircleCheck, Droplets, Landmark, LoaderCircle, Ticket, TrendingDown, TrendingUp, TriangleAlert, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createWalletClient, custom, keccak256, parseUnits, toHex, type EIP1193Provider } from 'viem';
 import { useWallet } from '@/lib/wallet';
 import {
-  ADAPTER, CH, USDG, VAULT, adapterAbi, chAbi, chain, client, deployment,
+  ADAPTER, CH, EXPLORER, USDG, VAULT, adapterAbi, chAbi, chain, client, deployment,
   hourUtc, nextFill, price, switchNetwork, usd, usdgAbi, vaultAbi, FAST, MAINNET, NETWORK, SLOT, TOKEN,
 } from './chain';
 import { WalletButton } from '@/components/wallet/WalletButton';
-import { NAMES, type Print } from './board';
+import { NAMES, countdown, type Print } from './board';
 
 const ONE = 10n ** 18n;
+/** What the last action is doing, shown in a corner until the next one or until dismissed. */
+type Notice = { tone: 'wait' | 'done' | 'error'; title: string; detail: string; hash?: `0x${string}` };
+/** The visitor's own clock, since that is what they will wait against. */
+const localTime = (seconds: number) => new Date(seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+/** When an order placed now should be filled: its slot ends, then the keeper delivers the price. */
+const filledBy = () => localTime(nextFill(Math.floor(Date.now() / 1000)) + SLOT + 120);
 const KINDS = ['Open', 'Close', 'Remove margin', 'Deposit', 'Withdraw'];
 const REASONS: Record<string, string> = {
   CapReached: 'The vault or this market is full. Try a smaller size.',
@@ -21,6 +27,8 @@ const REASONS: Record<string, string> = {
   BadAmount: 'Amount is below the minimum or above 2x leverage.',
   MarketClosed: 'New positions are closed on this market.',
   NotCancellable: 'The print for this order has started.',
+  'User rejected': 'You declined it in the wallet.',
+  '0x356680b7': 'Not enough USDG in your wallet.',
 };
 
 type Market = {
@@ -76,6 +84,10 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
   const [liquidity, setLiquidity] = useState(MAINNET ? '6' : '100');
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [clock, setClock] = useState(0);
+  const seen = useRef<{ account: string; me: Account } | null>(null);
+  const cancelled = useRef(new Set<bigint>());
   const [now, setNow] = useState(0);
 
   const load = useCallback(async () => {
@@ -144,6 +156,43 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
     return () => window.clearInterval(timer);
   }, [load]);
 
+  useEffect(() => {
+    setClock(Math.floor(Date.now() / 1000));
+    const timer = window.setInterval(() => setClock(Math.floor(Date.now() / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // While an order is due, look more often than the usual half minute.
+  const due = !!me?.orders.some((o) => clock >= o.slot + SLOT);
+  useEffect(() => {
+    if (!due) return;
+    const timer = window.setInterval(() => load().catch(() => undefined), 8_000);
+    return () => window.clearInterval(timer);
+  }, [due, load]);
+
+  // Tell the visitor when something they were waiting for has happened.
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = me && account ? { account, me } : null;
+    if (!me || !before || before.account !== account) return;
+    const gone = before.me.orders.find((o) => !me.orders.some((now_) => now_.id === o.id) && !cancelled.current.has(o.id));
+    if (!gone) return;
+    const name = gone.kind <= 2 ? NAMES[gone.marketId] : 'vault';
+    // The chain can refuse an order when it fills, so each outcome is read from what actually changed.
+    const was = before.me.positions[gone.marketId] ?? null;
+    const is = me.positions[gone.marketId] ?? null;
+    const opened = !!is && (!was || is.notional > was.notional);
+    const closed = !!was && (!is || is.notional < was.notional);
+    const trimmed = !!was && !!is && is.margin < was.margin;
+    const [title, detail, tone]: [string, string, Notice['tone']] =
+      gone.kind === 0 ? (opened ? [`Your ${name} position is open`, 'It is live on chain now.', 'done'] : [`${name} order returned`, 'It was not filled and your margin came back.', 'error'])
+      : gone.kind === 1 ? (closed ? [`${name} close filled`, 'The payout is in your wallet.', 'done'] : [`${name} close not filled`, 'Your position is unchanged.', 'error'])
+      : gone.kind === 2 ? (trimmed ? [`${name} margin removed`, 'It is back in your wallet.', 'done'] : [`${name} margin not removed`, 'What would be left is too little: leverage may not go above 2x.', 'error'])
+      : gone.kind === 3 ? (me.shares > before.me.shares ? ['You are in the vault', 'Your share now earns from the trades it backs.', 'done'] : ['Deposit returned', 'The vault did not take it and your money came back.', 'error'])
+      : me.shares > before.me.shares ? ['Withdrawal returned', 'Open positions still need that money, so your vault share came back.', 'error'] : ['Withdrawal paid', 'The money is in your wallet.', 'done'];
+    setNotice({ tone, title, detail });
+  }, [me, account]);
+
   const market = markets[selected];
   const marginUnits = amountOf(margin);
   const notional = (marginUnits * BigInt(Math.round(leverage * 100))) / 100n;
@@ -152,56 +201,90 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
   const position = me?.positions[selected] ?? null;
   const pending = me?.orders ?? [];
 
-  async function send(label: string, request: { address: `0x${string}`; abi: readonly unknown[]; functionName: string; args?: readonly unknown[] }) {
-    if (!account || !wallet.provider) return;
-    setBusy(label);
+  type Request = { address: `0x${string}`; abi: readonly unknown[]; functionName: string; args?: readonly unknown[] };
+
+  /** Signs one transaction and reports it. Returns whether it went through. */
+  async function send(title: string, request: Request, detail: string) {
+    if (!account || !wallet.provider) return false;
+    setBusy(title);
     setMessage('');
+    setNotice({ tone: 'wait', title, detail: 'Confirm it in your wallet.' });
+    let hash: `0x${string}` | undefined;
     try {
       const provider = wallet.provider as EIP1193Provider;
       await switchNetwork(provider);
-      const { request: prepared } = await client.simulateContract({ account, ...request } as Parameters<typeof client.simulateContract>[0]);
+      // A node can lag a block behind the approval that just confirmed, so a refusal is asked again.
+      let prepared: unknown;
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          ({ request: prepared } = await client.simulateContract({ account, ...request } as Parameters<typeof client.simulateContract>[0]));
+          break;
+        } catch (error) {
+          if (attempt === 2) throw error;
+          await new Promise((done) => setTimeout(done, 1500));
+        }
+      }
       const signer = createWalletClient({ account, chain, transport: custom(provider) });
-      const hash = await signer.writeContract(prepared as Parameters<typeof signer.writeContract>[0]);
-      await client.waitForTransactionReceipt({ hash });
-      setMessage(`${label}: done.`);
-      await load();
+      hash = await signer.writeContract(prepared as Parameters<typeof signer.writeContract>[0]);
+      setNotice({ tone: 'wait', title, detail: 'Sent. Waiting for the chain.', hash });
+      const receipt = await client.waitForTransactionReceipt({ hash });
+      if (receipt.status !== 'success') throw new Error('reverted');
+      setNotice({ tone: 'done', title, detail, hash });
+      await load().catch(() => undefined);
+      return true;
     } catch (error) {
       const text = error instanceof Error ? error.message : String(error);
       const reason = Object.keys(REASONS).find((name) => text.includes(name));
-      setMessage(reason ? REASONS[reason] : `${label} did not go through.`);
+      setNotice({ tone: 'error', title: `${title}: not done`, detail: reason ? REASONS[reason] : 'The transaction did not go through. Nothing was taken.', hash });
+      return false;
     } finally {
       setBusy('');
     }
   }
 
-  const approveIfNeeded = async (needed: bigint) => {
-    if (me && me.allowance >= needed) return false;
-    // Real money is approved one amount at a time; the faucet token once.
-    await send(`Approve ${TOKEN}`, { address: USDG, abi: usdgAbi, functionName: 'approve', args: [CH, MAINNET ? needed : 2n ** 256n - 1n] });
-    return true;
-  };
+  /** Lets the contract pull `needed`, asking the wallet only when it cannot already. */
+  async function allow(token: `0x${string}`, needed: bigint) {
+    if (!account) return false;
+    const abi = token === VAULT ? vaultAbi : usdgAbi;
+    const allowed = await client.readContract({ address: token, abi, functionName: 'allowance', args: [account, CH] });
+    if (allowed >= needed) return true;
+    // Real money is approved one amount at a time; the faucet token and vault shares once.
+    const amount = MAINNET && token === USDG ? needed : 2n ** 256n - 1n;
+    return send(`Approve ${token === VAULT ? 'vault shares' : TOKEN}`, { address: token, abi, functionName: 'approve', args: [CH, amount] }, 'Approved. Your order comes next: confirm once more.');
+  }
+
+  const execFee = () => vault?.execFee ?? 0n;
 
   async function open() {
-    if (!vault) return;
-    if (await approveIfNeeded(marginUnits + fee + vault.execFee)) return;
-    await send('Order placed', { address: CH, abi: chAbi, functionName: 'requestOpen', args: [selected, isLong, marginUnits, notional, 0n] });
+    if (!vault || !(await allow(USDG, marginUnits + fee + execFee()))) return;
+    await send(`${isLong ? 'Long' : 'Short'} ${NAMES[selected]} ordered`, { address: CH, abi: chAbi, functionName: 'requestOpen', args: [selected, isLong, marginUnits, notional, 0n] }, `Your position should appear by about ${filledBy()}.`);
+  }
+
+  async function close(fraction: bigint) {
+    if (!vault || !(await allow(USDG, execFee()))) return;
+    await send('Close ordered', { address: CH, abi: chAbi, functionName: 'requestClose', args: [selected, fraction] }, `Payout should reach your wallet by about ${filledBy()}.`);
+  }
+
+  async function addMargin() {
+    if (!(await allow(USDG, marginUnits))) return;
+    await send('Margin added', { address: CH, abi: chAbi, functionName: 'addMargin', args: [selected, marginUnits] }, 'It counts from now.');
+  }
+
+  async function removeMargin() {
+    if (!vault || !(await allow(USDG, execFee()))) return;
+    await send('Margin removal ordered', { address: CH, abi: chAbi, functionName: 'requestRemoveMargin', args: [selected, marginUnits] }, `It should reach your wallet by about ${filledBy()}.`);
   }
 
   async function deposit() {
     const value = amountOf(liquidity);
-    if (!vault || value === 0n) return;
-    if (await approveIfNeeded(value + vault.execFee)) return;
-    await send('Deposit requested', { address: CH, abi: chAbi, functionName: 'requestDeposit', args: [value] });
+    if (!vault || value === 0n || !(await allow(USDG, value + execFee()))) return;
+    await send('Deposit ordered', { address: CH, abi: chAbi, functionName: 'requestDeposit', args: [value] }, `Your vault share should appear by about ${filledBy()}.`);
   }
 
   async function withdrawAll() {
     if (!me || me.shares === 0n || !vault) return;
-    if (await approveIfNeeded(vault.execFee)) return;
-    if (me.shareAllowance < me.shares) {
-      await send('Approve vault shares', { address: VAULT, abi: vaultAbi, functionName: 'approve', args: [CH, 2n ** 256n - 1n] });
-      return;
-    }
-    await send('Withdrawal requested', { address: CH, abi: chAbi, functionName: 'requestWithdraw', args: [me.shares] });
+    if (!(await allow(USDG, execFee())) || !(await allow(VAULT, me.shares))) return;
+    await send('Withdrawal ordered', { address: CH, abi: chAbi, functionName: 'requestWithdraw', args: [me.shares] }, 'Paid out about 24 hours from now. It cannot be cancelled.');
   }
 
   const chart = useMemo(() => {
@@ -226,6 +309,17 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
 
   return (
     <div className="gx-desk">
+      {notice && (
+        <aside key={`${notice.tone}${notice.title}`} className="gx-toast" data-tone={notice.tone} role="status">
+          {notice.tone === 'done' ? <CircleCheck size={28} aria-hidden="true" /> : notice.tone === 'error' ? <TriangleAlert size={28} aria-hidden="true" /> : <LoaderCircle size={28} className="gx-spin" aria-hidden="true" />}
+          <div>
+            <h4>{notice.title}</h4>
+            <p>{notice.detail}</p>
+            {notice.hash && <a href={`${EXPLORER}/tx/${notice.hash}`} target="_blank" rel="noreferrer">View transaction<ArrowUpRight size={15} aria-hidden="true" /></a>}
+          </div>
+          <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)}><X size={16} aria-hidden="true" /></button>
+        </aside>
+      )}
       {chart && (
         <figure className="gx-scope">
           <figcaption>
@@ -265,10 +359,10 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
             <WalletButton network={NETWORK} />
           ) : (
             <>
-              <button type="button" className="gx-btn gx-btn--solid" disabled={!!busy || marginUnits === 0n} onClick={open}>
-                {busy || (me && me.allowance < marginUnits + fee ? `Approve ${TOKEN} first` : `Request ${isLong ? 'long' : 'short'}`)}
+              <button type="button" className="gx-btn gx-btn--solid" disabled={!!busy || !vault || !market || marginUnits === 0n} onClick={open}>
+                {busy || !vault ? <><LoaderCircle size={17} className="gx-spin" aria-hidden="true" />{busy ? 'Working…' : 'Loading…'}</> : `Request ${isLong ? 'long' : 'short'}`}
               </button>
-              {!MAINNET && <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Faucet', { address: USDG, abi: usdgAbi, functionName: 'faucet' })}><Droplets size={16} aria-hidden="true" />Get 1,000 test tUSDG</button>}
+              {!MAINNET && <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Test tUSDG', { address: USDG, abi: usdgAbi, functionName: 'faucet' }, '1,000 test tUSDG are in your wallet.')}><Droplets size={16} aria-hidden="true" />Get 1,000 test tUSDG</button>}
             </>
           )}
           <p className="gx-note">{FAST
@@ -293,28 +387,38 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
                 <div><dt>Liquidation near</dt><dd>{position.isLong && position.margin >= position.notional ? 'none' : price(liquidationPrice(position.isLong, position.units, position.notional, position.margin - position.owed, market.maintenanceBps))}</dd></div>
               </dl>
               <div className="gx-row">
-                <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Close requested', { address: CH, abi: chAbi, functionName: 'requestClose', args: [selected, ONE / 2n] })}>Close half</button>
-                <button type="button" className="gx-btn" disabled={!!busy} onClick={() => send('Close requested', { address: CH, abi: chAbi, functionName: 'requestClose', args: [selected, ONE] })}>Close all</button>
-                <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n} onClick={async () => { if (!(await approveIfNeeded(marginUnits))) await send('Margin added', { address: CH, abi: chAbi, functionName: 'addMargin', args: [selected, marginUnits] }); }}>Add {margin || 0} margin</button>
+                <button type="button" className="gx-btn" disabled={!!busy} onClick={() => close(ONE / 2n)}>Close half</button>
+                <button type="button" className="gx-btn" disabled={!!busy} onClick={() => close(ONE)}>Close all</button>
+                <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n} onClick={addMargin}>Add {margin || 0} margin</button>
                 {/* Executes at a print, and is refused if it would push leverage above 2x. */}
-                <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n || marginUnits >= position.margin} onClick={() => send('Margin removal requested', { address: CH, abi: chAbi, functionName: 'requestRemoveMargin', args: [selected, marginUnits] })}>Remove {margin || 0} margin</button>
+                <button type="button" className="gx-btn" disabled={!!busy || marginUnits === 0n || marginUnits >= position.margin} onClick={removeMargin}>Remove {margin || 0} margin</button>
               </div>
             </>
           )}
           {account && !position && <p className="gx-empty">No position on {deployment.markets[selected]}.</p>}
           {pending.length > 0 && (
             <ul className="gx-orders">
-              {pending.map((o) => (
-                <li key={String(o.id)}>
-                  <span>
-                    #{String(o.id)} {o.kind === 0 ? `${o.isLong ? 'Long' : 'Short'} ${NAMES[o.marketId]}` : o.kind <= 2 ? `${KINDS[o.kind]} ${NAMES[o.marketId]}` : `${KINDS[o.kind]} (vault)`} · {hourUtc(o.slot)} print
-                  </span>
-                  {/* A withdrawal cannot be taken back. */}
-                  {now < o.slot && o.kind !== 4
-                    ? <button type="button" onClick={() => send('Order cancelled', { address: CH, abi: chAbi, functionName: 'cancelOrder', args: [o.id] })}>Cancel</button>
-                    : <em>waiting for the print</em>}
-                </li>
-              ))}
+              {pending.map((o) => {
+                const from = o.kind === 4 ? o.slot - 86_400 : o.slot - SLOT;
+                const to = o.slot + SLOT + 120;
+                const done = Math.min(Math.max((clock - from) / (to - from), 0.04), 0.97);
+                const left = to - clock;
+                return (
+                  <li key={String(o.id)}>
+                    <span>
+                      #{String(o.id)} {o.kind === 0 ? `${o.isLong ? 'Long' : 'Short'} ${NAMES[o.marketId]}` : o.kind <= 2 ? `${KINDS[o.kind]} ${NAMES[o.marketId]}` : `${KINDS[o.kind]} (vault)`}
+                    </span>
+                    {/* A withdrawal cannot be taken back. */}
+                    {clock < o.slot && o.kind !== 4 && (
+                      <button type="button" disabled={!!busy} onClick={async () => { cancelled.current.add(o.id); if (!(await send('Order cancelled', { address: CH, abi: chAbi, functionName: 'cancelOrder', args: [o.id] }, 'Your money is back, less the execution fee.'))) cancelled.current.delete(o.id); }}>Cancel</button>
+                    )}
+                    <i className="gx-progress" aria-hidden="true"><b style={{ width: `${done * 100}%` }} /></i>
+                    <em>
+                      {left <= 0 ? 'Filling any moment now' : left > 3600 ? `Fills around ${localTime(to)}` : `Fills in about ${countdown(left)}`}
+                    </em>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
@@ -334,7 +438,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
             <>
               <label className="gx-field"><span>Provide liquidity ({TOKEN})</span><input inputMode="decimal" value={liquidity} onChange={(e) => setLiquidity(e.target.value)} /></label>
               <div className="gx-row">
-                <button type="button" className="gx-btn" disabled={!!busy} onClick={deposit}>Deposit</button>
+                <button type="button" className="gx-btn" disabled={!!busy || !vault} onClick={deposit}>Deposit</button>
                 <button type="button" className="gx-btn" disabled={!!busy || !me || me.shares === 0n} onClick={withdrawAll}>Withdraw all</button>
               </div>
             </>
