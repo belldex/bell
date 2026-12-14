@@ -8,6 +8,26 @@ export type Print = { hour: number; value: number };
 
 export const NAMES = ['H100', 'B200', 'RTX 4090'] as const;
 
+/** What Siliqua's operators are signing right now: the value an order placed now is heading for. */
+export function useFast() {
+  const [values, setValues] = useState<(number | null)[]>([null, null, null]);
+  useEffect(() => {
+    const load = () =>
+      Promise.all(
+        deployment.markets.map((name) =>
+          fetch(`${API}/${name.slice(4).toLowerCase()}/fast`)
+            .then((r) => r.json())
+            .then((d: { status?: string; valueMicroUsd?: string }) => (d.status === 'live' && d.valueMicroUsd ? Number(d.valueMicroUsd) / 1e6 : null))
+            .catch(() => null),
+        ),
+      ).then(setValues);
+    load();
+    const timer = window.setInterval(load, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return values;
+}
+
 /** Every published hour of each launch index, from Siliqua's mainnet history. */
 export function usePrints() {
   const [prints, setPrints] = useState<Print[][]>([[], [], []]);

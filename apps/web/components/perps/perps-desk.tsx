@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpRight, Briefcase, CircleCheck, Droplets, Landmark, LoaderCircle, Ticket, TrendingDown, TrendingUp, TriangleAlert, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createWalletClient, custom, keccak256, parseUnits, toHex, type EIP1193Provider } from 'viem';
 import { useWallet } from '@/lib/wallet';
 import {
@@ -9,7 +9,8 @@ import {
   hourUtc, nextFill, price, switchNetwork, usd, usdgAbi, vaultAbi, FAST, MAINNET, NETWORK, SLOT, TOKEN,
 } from './chain';
 import { WalletButton } from '@/components/wallet/WalletButton';
-import { NAMES, countdown, type Print } from './board';
+import { NAMES, countdown, useFast, type Print } from './board';
+import { CandleChart, type Level } from './candles';
 
 const ONE = 10n ** 18n;
 /** What the last action is doing, shown in a corner until the next one or until dismissed. */
@@ -194,9 +195,12 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
   }, [me, account]);
 
   const market = markets[selected];
+  const fast = useFast()[selected];
+  // The newest signed value, or the last one on chain when the feed cannot be read.
+  const indexNow = fast ? BigInt(Math.round(fast * 1e6)) : (market?.price ?? 0n);
   const marginUnits = amountOf(margin);
   const notional = (marginUnits * BigInt(Math.round(leverage * 100))) / 100n;
-  const units = market && market.price > 0n ? (notional * ONE) / market.price : 0n;
+  const units = indexNow > 0n ? (notional * ONE) / indexNow : 0n;
   const fee = market ? (notional * BigInt(market.feeBps)) / 10_000n : 0n;
   const position = me?.positions[selected] ?? null;
   const pending = me?.orders ?? [];
@@ -287,23 +291,13 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
     await send('Withdrawal ordered', { address: CH, abi: chAbi, functionName: 'requestWithdraw', args: [me.shares] }, 'Paid out about 24 hours from now. It cannot be cancelled.');
   }
 
-  const chart = useMemo(() => {
-    const series = prints[selected];
-    if (series.length < 2) return null;
-    const values = series.map((p) => p.value);
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const span = high - low || high * 0.02 || 1;
-    const from = series[0].hour;
-    const width = series.at(-1)!.hour - from || 1;
-    const x = (hour: number) => ((hour - from) / width) * 1000;
-    const y = (value: number) => 186 - ((value - low) / span) * 160;
-    // A missing hour breaks the line: nothing is carried forward.
-    const path = series
-      .map((p, i) => (i && p.hour - series[i - 1].hour === 3600 ? `H${x(p.hour)}V${y(p.value)}` : `M${x(p.hour)} ${y(p.value)}`))
-      .join('');
-    return { low, high, path, hours: series.length };
-  }, [prints, selected]);
+  // The open position, drawn on the chart where it matters.
+  const levels: Level[] = position && position.units > 0n
+    ? [
+        { label: 'Entry', value: Number((position.notional * ONE) / position.units) / 1e6, tone: 'entry' as const },
+        ...(position.isLong && position.margin >= position.notional ? [] : [{ label: 'Liquidation', value: Number(liquidationPrice(position.isLong, position.units, position.notional, position.margin - position.owed, market?.maintenanceBps ?? 1000)) / 1e6, tone: 'liq' as const }]),
+      ]
+    : [];
 
   const used = vault && vault.capacity > 0n ? Number((vault.reserved * 1000n) / vault.capacity) / 10 : 0;
 
@@ -320,18 +314,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
           <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)}><X size={16} aria-hidden="true" /></button>
         </aside>
       )}
-      {chart && (
-        <figure className="gx-scope">
-          <figcaption>
-            <span>GRI-{NAMES[selected].replace('RTX ', '')} · {chart.hours} published hours</span>
-            <span>low {price(chart.low)} · high {price(chart.high)}</span>
-          </figcaption>
-          <svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label={`${NAMES[selected]} hourly index history`}>
-            <path d={chart.path} fill="none" stroke="var(--gx-gold)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <p>Advertised rental rates from Siliqua mainnet, not trades. Gaps are hours nothing was published.</p>
-        </figure>
-      )}
+      <CandleChart series={prints[selected]} name={NAMES[selected].replace('RTX ', '')} live={indexNow > 0n ? Number(indexNow) / 1e6 : null} levels={levels} />
 
       <div className="gx-grid">
         <div className="gx-card">
@@ -350,8 +333,8 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
           <label className="gx-field"><span>Leverage {leverage.toFixed(1)}x</span><input type="range" min="1" max="2" step="0.1" value={leverage} onChange={(e) => setLeverage(Number(e.target.value))} /></label>
           <dl className="gx-facts">
             <div><dt>Position size</dt><dd>{usd(notional)} {TOKEN}</dd></div>
-            <div><dt>Index now</dt><dd>{market ? price(market.price) : '—'}</dd></div>
-            <div><dt>Liquidation near</dt><dd>{units ? price(liquidationPrice(isLong, units, notional, marginUnits, market!.maintenanceBps)) : '—'}</dd></div>
+            <div><dt>Index now</dt><dd>{indexNow > 0n ? price(indexNow) : '—'}</dd></div>
+            <div><dt>Liquidation near</dt><dd>{units && market ? price(liquidationPrice(isLong, units, notional, marginUnits, market.maintenanceBps)) : '—'}</dd></div>
             <div><dt>Fee + execution</dt><dd>{usd(fee + (vault?.execFee ?? 0n))} {TOKEN}</dd></div>
             <div><dt>Fills at</dt><dd>{now ? `${hourUtc(nextFill(now))} print` : '—'}</dd></div>
           </dl>
@@ -382,7 +365,7 @@ export function PerpsDesk({ prints, selected, onSelect }: { prints: Print[][]; s
               <dl className="gx-facts">
                 <div><dt>Side</dt><dd>{position.isLong ? 'Long' : 'Short'} {usd(position.notional)}</dd></div>
                 <div><dt>Entry</dt><dd>{price((position.notional * ONE) / position.units)}</dd></div>
-                <div><dt>PnL at index</dt><dd>{usd(pnlOf(position, market.price))}</dd></div>
+                <div><dt>PnL at index</dt><dd>{usd(pnlOf(position, indexNow))}</dd></div>
                 <div><dt>Margin</dt><dd>{usd(position.margin)}</dd></div>
                 <div><dt>Liquidation near</dt><dd>{position.isLong && position.margin >= position.notional ? 'none' : price(liquidationPrice(position.isLong, position.units, position.notional, position.margin - position.owed, market.maintenanceBps))}</dd></div>
               </dl>
