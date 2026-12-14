@@ -13,6 +13,9 @@ const READS = new Set([
 const refuse = (status, message) => Response.json({ error: message }, { status });
 
 export async function onRequestPost({ request, env }) {
+  // Other sites may not spend our upstream quota from a visitor's browser.
+  const origin = request.headers.get('origin');
+  if (origin && new URL(origin).host !== new URL(request.url).host) return refuse(403, 'this door is for our own pages');
   const text = await request.text();
   if (text.length > MAX_BYTES) return refuse(413, 'request too large');
   let body;

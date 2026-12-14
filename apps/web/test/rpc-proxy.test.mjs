@@ -19,6 +19,8 @@ test('the RPC door refuses anything that is not a read', async (t) => {
   assert.equal((await post('not json')).status, 400);
   assert.equal((await post([])).status, 400);
   assert.equal((await post(Array.from({ length: 101 }, () => call('eth_call')))).status, 400);
+  const foreign = new Request('https://bellstocks.tech/rpc', { method: 'POST', headers: { origin: 'https://elsewhere.example' }, body: JSON.stringify(call('eth_call')) });
+  assert.equal((await onRequestPost({ request: foreign, env: {} })).status, 403);
   assert.equal(forwarded.length, 0);
 
   const answer = await post([call('eth_chainId'), call('eth_call')], { PERPS_RPC_UPSTREAM: 'https://upstream.example' });
