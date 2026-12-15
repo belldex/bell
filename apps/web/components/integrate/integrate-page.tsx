@@ -8,6 +8,7 @@ import '../v5/v5.css';
 import '../nest/nest.css';
 import './integrate.css';
 import { LensDesk } from './lens-desk';
+import { DepthPanel } from './depth-panel';
 import directory from './pools.json';
 import lens from './lens.json';
 import fork from './lens-fork-summary.json';
@@ -23,6 +24,7 @@ const SECTIONS = [
   { id: 'try', label: 'Ask the Lens', desc: 'A live quote, straight from the chain.' },
   { id: 'sdk', label: 'SDK', desc: 'One file, needs viem.' },
   { id: 'why', label: 'Refusals', desc: 'Why a swap can be refused.' },
+  { id: 'depth', label: 'Depth', desc: 'How much it takes to move each price.' },
   { id: 'pools', label: 'Pools', desc: 'Every pool the Lens lists.' },
   { id: 'proof', label: 'Test result', desc: 'Quotes compared with real swaps.' },
 ] as const;
@@ -135,6 +137,8 @@ export function IntegratePage() {
             </div>
           </div>
         </section>
+
+        <DepthPanel />
 
         <section className="up-sec" id="pools">
           <div className="up-wrap">

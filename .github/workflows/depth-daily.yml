@@ -1,0 +1,54 @@
+name: Depth daily snapshot
+
+# Reads how deep the BELL stock pools are (USDG to move the price 1 and 5 percent) from the public RPC, commits the reading and deploys the page.
+# No keys: the script reads public chain state only.
+
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: "Only rebuild the committed reading and compare"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: depth-daily
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.15.0
+
+      - name: Rebuild the committed reading
+        if: ${{ inputs.verify_only }}
+        run: node scripts/integrations/depth-snapshot.mjs --verify
+
+      - name: Take a new reading, commit and deploy
+        if: ${{ !inputs.verify_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/integrations/depth-snapshot.mjs --write
+          node scripts/integrations/depth-snapshot.mjs --verify
+          files="evidence/integrations/depth.json evidence/integrations/depth-history.json apps/web/components/integrate/depth.json apps/web/components/integrate/depth-history.json"
+          if [ -z "$(git status --porcelain -- $files)" ]; then echo "nothing new"; exit 0; fi
+          git config user.name "bell-keeper"
+          git config user.email "bell-keeper@users.noreply.github.com"
+          git add -- $files
+          git commit -m "chore(integrate): daily depth reading"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY"

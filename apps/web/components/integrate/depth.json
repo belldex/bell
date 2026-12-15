@@ -1,0 +1,80 @@
+{
+  "chainId": 4663,
+  "block": 138491867,
+  "time": "2026-12-15T07:13:11.000Z",
+  "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
+  "stateView": "0x840da6739baebfe1bd3a6dfb2f8544883828d463",
+  "method": "USDG needed to move the pool price by 1 and 5 percent, from the pool's initialized ticks and active liquidity at one block. Before fees. The selling side is the stock amount valued in USDG at the current pool price.",
+  "pools": [
+    {
+      "pair": "NVDA/USDG",
+      "poolId": "0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef",
+      "hook": "0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0",
+      "stock": "NVDA",
+      "token1": "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec",
+      "tickSpacing": 60,
+      "tick": 224759,
+      "activeLiquidity": "422079790868",
+      "priceUsdgPerStock": 173.49554,
+      "initializedTicksInWindow": 0,
+      "perTradeCapUsdg": "0.089",
+      "depth": {
+        "buy1": {
+          "raw": "27728",
+          "usdg": "0.027728",
+          "reachable": true
+        },
+        "sell1": {
+          "raw": "28007",
+          "usdg": "0.028007",
+          "reachable": true
+        },
+        "buy5": {
+          "raw": "137293",
+          "usdg": "0.137293",
+          "reachable": true
+        },
+        "sell5": {
+          "raw": "144427",
+          "usdg": "0.144427",
+          "reachable": true
+        }
+      }
+    },
+    {
+      "pair": "ANT/USDG",
+      "poolId": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
+      "hook": "0x5839006Fdb458b81e50d9d393A775c1B5F406cc0",
+      "stock": "ANT",
+      "token1": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+      "tickSpacing": 60,
+      "tick": 231631,
+      "activeLiquidity": "0",
+      "priceUsdgPerStock": 87.273588,
+      "initializedTicksInWindow": 0,
+      "perTradeCapUsdg": "0.24",
+      "depth": {
+        "buy1": {
+          "raw": "0",
+          "usdg": "0",
+          "reachable": false
+        },
+        "sell1": {
+          "raw": "0",
+          "usdg": "0",
+          "reachable": false
+        },
+        "buy5": {
+          "raw": "0",
+          "usdg": "0",
+          "reachable": false
+        },
+        "sell5": {
+          "raw": "0",
+          "usdg": "0",
+          "reachable": false
+        }
+      }
+    }
+  ]
+}
