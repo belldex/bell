@@ -1,49 +1,48 @@
 {
-  "updated": "2026-12-13",
-  "network": "Robinhood Chain testnet (46630)",
-  "mainnet": "not deployed",
+  "updated": "2026-12-15",
+  "network": "Robinhood Chain (4663)",
   "deployment": {
-    "chainId": 46630,
-    "deployBlock": 164586018,
-    "usdg": "0xa1da8191c69368210872ff19cd986d4deda51a6b",
-    "oracle": "0x2119ddb8587b4848c4088c4bbd85fff555076691",
-    "adapter": "0xbdda3451789c8f6ca2e31771d760c2bd706731b7",
-    "vault": "0x174e8aad5194dcc79651617324c76499367cbded",
-    "clearinghouse": "0xf0369135b1bf23707f3a02706a8e91a0badf3bf1",
+    "chainId": 4663,
+    "deployBlock": 137833467,
+    "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+    "oracle": "0x297e64e6d94a94630ba25a901e33c1b0945cae2b",
+    "slotSeconds": 600,
+    "adapter": "0x338bd98a9a1a357fe55216baf36bf3170d793fd1",
+    "vault": "0x4f0d188391dcfcc40906fcc7e8375606774aaf70",
+    "clearinghouse": "0xf1d93a2b2a87a869dc371e692f982242d01faa66",
     "markets": [
       "GRI-H100",
       "GRI-B200",
       "GRI-4090"
     ],
-    "mainnetOracle": "0xB42CeA618e0fF2B964ED7919aef71B4ac8CA4f35",
-    "note": "Testnet: the oracle is a mirror of mainnet Siliqua prints and the collateral is a faucet token."
+    "timelock": "0x87bd716f55ea609ae66b8754812f617c06eb5919"
   },
   "tests": {
     "command": "FOUNDRY_PROFILE=perps forge test",
-    "count": 34,
-    "invariant": "256 runs x 128 depth, three seeds",
-    "fork": "set BELL_FORK_RPC"
+    "count": 38,
+    "invariant": "256 runs x 128 depth, three seeds"
   },
-  "sourcify": "all five testnet contracts exact_match",
-  "lifecycle": "evidence/perps/testnet-lifecycle.json",
+  "sourcify": "all five mainnet contracts exact_match",
+  "firstCycle": "evidence/perps/mainnet-first-cycle.json",
+  "testnet": "evidence/perps/e2e-status.md (edge cases, on the hourly version with shorter waits)",
   "claims": [
     {
       "id": "P1",
-      "status": "TESTNET",
+      "status": "MAINNET",
       "title": "Contracts verified, no proxy",
-      "detail": "All five testnet contracts are Sourcify exact_match. Mainnet is not deployed yet."
+      "detail": "All five contracts are Sourcify exact_match."
     },
     {
       "id": "P2",
-      "status": "TESTED",
-      "title": "Orders fill at a later print",
-      "detail": "An order cannot execute at any print that started before it was placed."
+      "status": "MAINNET",
+      "title": "Orders fill at a later price",
+      "detail": "The first mainnet long was ordered at 13:43 UTC and filled with the value of the 13:50 window."
     },
     {
       "id": "P3",
-      "status": "TESTED",
-      "title": "PnL matches the formula",
-      "detail": "Long and short closes pay out to the wei in the test suite."
+      "status": "MAINNET",
+      "title": "A close pays what the formula says",
+      "detail": "The first mainnet close returned 0.989655 USDG on 1 USDG of margin: price move, fee and borrow cost."
     },
     {
       "id": "P4",
@@ -55,7 +54,7 @@
       "id": "P5",
       "status": "TESTED",
       "title": "Liquidation returns the remainder",
-      "detail": "Proven in tests: a testnet index copied from mainnet cannot be moved on demand."
+      "detail": "A liquidated position keeps what is left after the 1% penalty."
     },
     {
       "id": "P6",
@@ -67,7 +66,7 @@
       "id": "P7",
       "status": "TESTED",
       "title": "A quiet oracle freezes risk",
-      "detail": "No new positions or liquidations on a print older than three hours."
+      "detail": "No new positions or liquidations on a price older than three hours."
     },
     {
       "id": "P8",
