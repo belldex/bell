@@ -25,22 +25,22 @@
   "exactBalanceProof": true,
   "liveBalances": {
     "USDG": {
-      "live": "0.181345",
-      "replayed": "0.181345",
+      "live": "0.131345",
+      "replayed": "0.131345",
       "exact": true
     },
     "NVDA": {
-      "live": "0.00034374232127751",
-      "replayed": "0.00034374232127751",
+      "live": "0.000477077558367132",
+      "replayed": "0.000477077558367132",
       "exact": true
     },
     "ANT": {
-      "live": "0.000200229915522997",
-      "replayed": "0.000200229915522997",
+      "live": "0.000458664436648339",
+      "replayed": "0.000458664436648339",
       "exact": true
     }
   },
-  "totalFeesUsdg": "0.000036",
+  "totalFeesUsdg": "0.000061",
   "dailyStatements": [
     {
       "tradingDay": 20261209,
@@ -235,6 +235,64 @@
       ],
       "feesUsdg": "0.000016",
       "skipped": []
+    },
+    {
+      "tradingDay": 20261215,
+      "date": "2026-12-15",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "0.131345",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "0.131345"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0.000477077558367132",
+          "closePriceUsdg": "120.067697999999999995",
+          "closeSource": "AUCTION",
+          "valueUsdg": "0.057281"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0.000458664436648339",
+          "closePriceUsdg": "131.429999999999999988",
+          "closeSource": "AUCTION",
+          "valueUsdg": "0.060282"
+        }
+      ],
+      "totalValueUsdg": "0.248908",
+      "changeUsdg": "-0.000377",
+      "fills": [
+        {
+          "type": "REBALANCE_BUY",
+          "asset": "NVDA",
+          "spent": "0.016017 USDG",
+          "received": "0.000133335237089622 NVDA",
+          "clearingPriceUsdg": "120.067697999999999995",
+          "feeUsdg": "0.000008",
+          "tx": "0xb95deed624615552f0185d69644c36d98af647e1572ac91962be23b3778e2786",
+          "closeTx": "0xf58fe9a322c7d0b8e09ed8349e7404c445e00247d746226b1bac863afda87dce",
+          "block": 138970865
+        },
+        {
+          "type": "REBALANCE_BUY",
+          "asset": "ANT",
+          "spent": "0.033983 USDG",
+          "received": "0.000258434521125342 ANT",
+          "clearingPriceUsdg": "131.429999999999999988",
+          "feeUsdg": "0.000017",
+          "tx": "0x46502b0c90c73273d91fcf99909599c3d0ac9bcde8237692accfbbc4f851ccd2",
+          "closeTx": "0x4053ba3bb12a7742ba236e8af38160cf1a9fef80e98b4348327c09d0ac4190e5",
+          "block": 138970873
+        }
+      ],
+      "feesUsdg": "0.000025",
+      "skipped": []
     }
   ],
   "activity": [
@@ -300,7 +358,31 @@
       "closeTx": "0x8f96ef752b4178c221bf6ba35af638d49cfdfa5406cbc49d3fd359879ddcf5ef",
       "block": 138148277,
       "tradingDay": 20261214
+    },
+    {
+      "type": "REBALANCE_BUY",
+      "asset": "NVDA",
+      "spent": "0.016017 USDG",
+      "received": "0.000133335237089622 NVDA",
+      "clearingPriceUsdg": "120.067697999999999995",
+      "feeUsdg": "0.000008",
+      "tx": "0xb95deed624615552f0185d69644c36d98af647e1572ac91962be23b3778e2786",
+      "closeTx": "0xf58fe9a322c7d0b8e09ed8349e7404c445e00247d746226b1bac863afda87dce",
+      "block": 138970865,
+      "tradingDay": 20261215
+    },
+    {
+      "type": "REBALANCE_BUY",
+      "asset": "ANT",
+      "spent": "0.033983 USDG",
+      "received": "0.000258434521125342 ANT",
+      "clearingPriceUsdg": "131.429999999999999988",
+      "feeUsdg": "0.000017",
+      "tx": "0x46502b0c90c73273d91fcf99909599c3d0ac9bcde8237692accfbbc4f851ccd2",
+      "closeTx": "0x4053ba3bb12a7742ba236e8af38160cf1a9fef80e98b4348327c09d0ac4190e5",
+      "block": 138970873,
+      "tradingDay": 20261215
     }
   ],
-  "generatedAt": "2026-12-15T01:35:04.409Z"
+  "generatedAt": "2026-12-15T22:03:04.072Z"
 }
