@@ -1,0 +1,51 @@
+name: BELL v7 shared hook
+
+# Builds the v7 stack with the v7 Foundry profile (ipfs metadata, so Sourcify can report an exact match), runs the unit,
+# isolation-invariant and mainnet-fork tests, and checks sizes, profile settings and source hashes. Nothing is broadcast and no
+# key is used; the fork reads chain state through a read-only RPC secret. The exact-match gate against Sourcify
+# (packages/v7 verify-exact) runs only after a deployment has filled deployments/v7/mainnet-4663.json.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "v7/**"
+  pull_request:
+    paths:
+      - "contracts/src/v7/**"
+      - "contracts/test/shared/**"
+      - "packages/v7/**"
+      - ".github/workflows/v7-shared-hook.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - run: pnpm install --frozen-lockfile
+      - name: Build with the v7 profile
+        run: node packages/v7/scripts/build.mjs
+      - name: Source hashes reproduce, no CRLF surprises
+        run: node packages/v7/scripts/check-sources.mjs --strict
+      - name: Unit and isolation tests
+        run: forge test --root contracts --match-path "test/shared/*.t.sol" --no-match-path "test/shared/fork/*" -vv
+        env:
+          FOUNDRY_PROFILE: v7
+      - name: Fork tests on Uniswap's PoolManager
+        env:
+          FOUNDRY_PROFILE: v7
+          RH_MAINNET_RPC_SECONDARY: ${{ secrets.RH_MAINNET_RPC_SECONDARY }}
+        run: forge test --root contracts --match-path "test/shared/fork/*" -vv

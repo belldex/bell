@@ -167,3 +167,35 @@ runs = 512
 runs = 128
 depth = 64
 fail_on_revert = true
+
+# BELL v7 (shared hook on Uniswap's PoolManager): its own build output, metadata hash kept so Sourcify reports an
+# exact match. Select with --profile v7; no other profile is changed.
+[profile.v7]
+src = "src/v7"
+test = "test/shared"
+script = "script/v7"
+out = "out-v7"
+cache_path = "cache-v7"
+libs = ["lib"]
+auto_detect_remappings = false
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 1
+via_ir = true
+evm_version = "cancun"
+bytecode_hash = "ipfs"
+cbor_metadata = true
+remappings = [
+  "@uniswap/v4-core/=lib/v4-core/",
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+  "permit2/=lib/permit2/",
+  "solmate/=lib/solmate/"
+]
+fs_permissions = [{ access = "read", path = "out-v7" }, { access = "read-write", path = "../deployments/v7" }, { access = "read", path = "../evidence" }]
+[profile.v7.fuzz]
+runs = 512
+[profile.v7.invariant]
+runs = 64
+depth = 50
+fail_on_revert = false

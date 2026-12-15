@@ -45,3 +45,6 @@ contracts/cache-nest/
 contracts/out-perps/
 contracts/cache-perps/
 evidence/perps/*.log
+
+contracts/out-v7/
+contracts/cache-v7/

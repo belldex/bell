@@ -1,0 +1,11 @@
+{
+  "name": "@bell/v7",
+  "private": true,
+  "type": "module",
+  "description": "Build, source-freeze and Sourcify exact-match checks for the BELL v7 shared-hook stack (profile v7).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check-sources.mjs --strict",
+    "verify-exact": "node scripts/verify-exact.mjs"
+  }
+}

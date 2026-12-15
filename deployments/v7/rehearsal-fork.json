@@ -1,0 +1,18 @@
+{
+  "chainId": 4663,
+  "deployer": "0xD4DB3d720ccf76bB16D9c6fa2cfd037192D39fB2",
+  "hookSalt": "0x0000000000000000000000000000000000000000000000000000000000001957",
+  "create2Deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+  "entries": [
+    { "name": "BellPolicyOracleV3", "artifact": "BellPolicyOracleV3", "address": "0xDEd87FE86fff55ab10b3166a310CBfD312f83458", "kind": "create" },
+    { "name": "BellPolicyDependencyReader", "artifact": "BellPolicyDependencyReader", "address": "0xcaA0345080515A6Fc868d79E9CD2A3fFA8D6ea37", "kind": "created-by-contract" },
+    { "name": "BellModeEvaluator", "artifact": "BellModeEvaluator", "address": "0x9Dc243EcB7a6D178b385F6894C0ad267D01794Ec", "kind": "create" },
+    { "name": "BellSharedValidator", "artifact": "BellSharedValidator", "address": "0x1e9dEF81cb69E598Bc634dd9380e0E470232E389", "kind": "create" },
+    { "name": "BellSharedAuctionRegistry", "artifact": "BellSharedAuctionRegistry", "address": "0xeBbabeCcC6f1DD4587882aC3aC824C83152C7c28", "kind": "create" },
+    { "name": "BellSharedAuctionModule", "artifact": "BellSharedAuctionModule", "address": "0xF616Ac8877bB665Ff6aaFbE944215A5f33B13341", "kind": "create" },
+    { "name": "BellSharedHook", "artifact": "BellSharedHook", "address": "0x0580184CE8CB624cAbcFD956b76636FC0f412cc0", "kind": "create2" },
+    { "name": "BellSharedFactory", "artifact": "BellSharedFactory", "address": "0x775b9E24600142C861fA40b4b422240bf0C5DADf", "kind": "create" },
+    { "name": "BellSharedRouter", "artifact": "BellSharedRouter", "address": "0x0b794AAED2194AeD666Ce0CF84D2268421E73C54", "kind": "create" },
+    { "name": "BellSharedLens", "artifact": "BellSharedLens", "address": "0xD0F315b0ce68b9a943E264F7790c48052A1Cfe0c", "kind": "create" }
+  ]
+}
