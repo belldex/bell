@@ -33,6 +33,7 @@ interface Vm {
     function load(address target, bytes32 slot) external view returns (bytes32);
     function getNonce(address account) external view returns (uint64);
     function setNonce(address account, uint64 nonce) external;
+    function setNonceUnsafe(address account, uint64 nonce) external;
     function computeCreateAddress(address deployer, uint256 nonce) external pure returns (address);
     function expectRevert() external;
     function expectRevert(bytes calldata revertData) external;
@@ -378,7 +379,11 @@ abstract contract SharedFixture {
         while (uint160(vm.computeCreateAddress(address(this), nonce)) & HOOK_FLAG_MASK != EXPECTED_HOOK_FLAGS) ++nonce;
         vm.setNonce(address(this), nonce);
         if (predictFactory) deps.factory = vm.computeCreateAddress(address(this), nonce + 1);
-        return new BellSharedHook(deps);
+        BellSharedHook created = new BellSharedHook(deps);
+        // The factory address was predicted as the CREATE address at nonce + 1. Do not rely on how a given Foundry version
+        // counts the nonce around `new` (CI runs a different forge than a laptop): pin it, so the next creation is that address.
+        if (predictFactory) vm.setNonceUnsafe(address(this), nonce + 1);
+        return created;
     }
 
     function _setSession(bytes32 assetId, uint8 phase) internal {

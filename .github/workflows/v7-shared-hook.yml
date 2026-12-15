@@ -26,9 +26,13 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # Pinned, not `stable`: the unit tests are the same on every Foundry, but CI should not change under us (the first run on
+      # `stable` = 1.10.1 failed a factory setUp that passes on 1.6.0-nightly and 1.7.1). 1.7.1 is the forge the repo already
+      # pins in package.json (@foundry-rs/forge-*). The compiler is pinned by the v7 profile (solc 0.8.26), so the bytecode
+      # does not depend on this version. Raise it deliberately, after running the v7 suite on the new version.
       - uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: stable
+          version: v1.7.1
       - uses: actions/setup-node@v4
         with:
           node-version: 24

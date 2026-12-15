@@ -12,6 +12,13 @@ contract BellSharedFactoryTest is SharedFixture {
     function setUp() external {
         predictFactory = true;
         _baseSetup(false);
+        // the factory's constructor reverts with one error for every precondition; check them here so a failure names itself
+        require(vm.getNonce(address(this)) > 0, "nonce");
+        address next = vm.computeCreateAddress(address(this), vm.getNonce(address(this)));
+        require(hook.factory() == next, "the hook was built for a different factory address than the next CREATE address");
+        require(address(pm.poolManager()) == address(hook.poolManager()), "position manager and hook disagree on the pool manager");
+        require(hook.positionManager() == address(pm), "hook position manager");
+        require(address(usdg).code.length != 0 && address(safety).code.length != 0, "dependencies have code");
         factory = new BellSharedFactory(hook, address(pm), address(usdg), recipient, address(safety), address(0));
         require(address(factory) == hook.factory(), "factory prediction");
     }
