@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { parseUnits } from 'viem';
 import { AlertTriangle, ArrowDownUp, CheckCircle2, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
 import { makeClients, useWallet } from '@/lib/wallet';
-import { MAINNET, displayAmount, fetchAntUpdate, hookAbi, readLivePools, routerAbi, tokenAbi, type LivePool } from '@/lib/mainnet-live';
+import { EINSTEIN_HOOK, MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, type LivePool } from '@/lib/mainnet-live';
 import { LogoSelect } from '@/components/ui/LogoSelect';
 import { AppLoadingState } from '@/components/app/AppLoadingState';
 import { SwapProgressModal, type SwapActionType } from '@/components/swap/SwapProgressModal';
@@ -42,7 +42,7 @@ function SwapInner() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    readLivePools().then((items) => {
+    readSwapPools().then((items) => {
       if (!active) return;
       setPools(items);
       const requested = params.get('hook')?.toLowerCase();
@@ -228,6 +228,7 @@ function SwapInner() {
       <section className="border border-line bg-surface p-5 sm:p-7">
         <label id="swap-live-pool-label" className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Live pool</label>
         <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.hook} className="mt-2" options={pools.map((item) => ({ value: item.hook, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}`, detail: `${item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={(hook) => { setPool(pools.find((item) => item.hook === hook) ?? null); setQuote(null); setError(''); }}/>
+        {pool.hook === EINSTEIN_HOOK && <p className="mt-4 border border-line bg-bg-1 p-3 text-sm text-muted">This pool is very thin. Swap about 0.01 to 0.02 USDG; much larger amounts are rejected. You also need a little ETH on Robinhood Chain for gas.</p>}
         {pool.lifecycle === 3 && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">Pool is staged and not tradable yet. Refresh its policy state to check whether the factory has activated it.</p>}
         {pool.funded === false && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">This pool has no liquidity, so there is nothing to trade against. Add liquidity from Positions, or pick another pool.</p>}
         {protectionFallback && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">External price protection is currently unavailable. This pool is using its AMM price with a 1% fee and the strictest flow caps. The pool price can diverge from the stock price.</p>}

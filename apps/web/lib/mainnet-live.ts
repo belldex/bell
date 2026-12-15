@@ -1,5 +1,5 @@
 import {
-  formatUnits, parseAbi, parseAbiItem,
+  createPublicClient, custom, fallback, formatUnits, http, parseAbi, parseAbiItem,
   type Abi, type Address,
 } from 'viem';
 import { makeClients } from './wallet';
@@ -7,6 +7,7 @@ import { getActiveWalletProvider, getInjectedWalletProvider } from './wallet-opt
 import manifest from '../../../packages/protocol/generated/abi-manifest.json';
 import deployment from '../../../evidence/deploy/mainnet-4663.json';
 import verification from '../../../evidence/deploy/mainnet-4663-verification.json';
+import einsteinPool from '../../../evidence/einstein/first-pool-1794682147060.json';
 
 export const MAINNET = {
   chainId: deployment.chainId,
@@ -86,6 +87,28 @@ function orderPools(pools: LivePool[]): LivePool[] {
   });
 }
 
+async function readHookPool(client: any, hook: Address, poolId: `0x${string}`): Promise<LivePool> {
+  const [config, policy, state] = await Promise.all([
+    client.readContract({ address: hook, abi: hookAbi, functionName: 'config' }) as Promise<any>,
+    client.readContract({ address: hook, abi: hookAbi, functionName: 'getPolicy' }) as Promise<any>,
+    client.readContract({ address: hook, abi: hookAbi, functionName: 'state' }) as Promise<any>,
+  ]);
+  const [symbol0, symbol1, decimals0, decimals1] = await Promise.all([
+    client.readContract({ address: config.token0, abi: erc20, functionName: 'symbol' }),
+    client.readContract({ address: config.token1, abi: erc20, functionName: 'symbol' }),
+    client.readContract({ address: config.token0, abi: erc20, functionName: 'decimals' }),
+    client.readContract({ address: config.token1, abi: erc20, functionName: 'decimals' }),
+  ]);
+  return {
+    hook, poolId, lifecycle: Number(state.lifecycle), token0: config.token0, token1: config.token1,
+    asset0: config.asset0, asset1: config.asset1, configHash: policy.configHash,
+    poolClass: Number(config.poolClass), liquidityMode: Number(config.liquidityMode), tickSpacing: Number(config.tickSpacing),
+    tradeCap: config.tradeCap, windowCap: config.windowCap,
+    policy: { ...policy, canSwap: Boolean(policy.canSwap), mode: Number(policy.mode), phase: Number(policy.phase), lpFeeUnits: Number(policy.lpFeeUnits), reasonBits: BigInt(policy.reasonBits), validUntil: BigInt(policy.validUntil) },
+    legs: [{ address: config.token0 as Address, symbol: String(symbol0), decimals: Number(decimals0) }, { address: config.token1 as Address, symbol: String(symbol1), decimals: Number(decimals1) }],
+  } as LivePool;
+}
+
 export async function readLivePools(): Promise<LivePool[]> {
   const url = MAINNET.quoteUrl.replace(/\/quote$/, '/pools');
   try {
@@ -123,28 +146,9 @@ export async function readLivePools(): Promise<LivePool[]> {
     const logs = await client.getLogs({ address: MAINNET.factory, event: poolCreated, fromBlock: MAINNET.deploymentBlock, toBlock: 'latest' });
     const unique = [...new Map(logs.map((log) => [String(log.args.hook).toLowerCase(), log])).values()];
     const directoryBlockNumber = await client.getBlockNumber();
-    return orderPools(await Promise.all(unique.map(async (log) => {
-      const hook = log.args.hook as Address;
-      const [config, policy, state] = await Promise.all([
-        client.readContract({ address: hook, abi: hookAbi, functionName: 'config' }) as Promise<any>,
-        client.readContract({ address: hook, abi: hookAbi, functionName: 'getPolicy' }) as Promise<any>,
-        client.readContract({ address: hook, abi: hookAbi, functionName: 'state' }) as Promise<any>,
-      ]);
-      const [symbol0, symbol1, decimals0, decimals1] = await Promise.all([
-        client.readContract({ address: config.token0, abi: erc20, functionName: 'symbol' }),
-        client.readContract({ address: config.token1, abi: erc20, functionName: 'symbol' }),
-        client.readContract({ address: config.token0, abi: erc20, functionName: 'decimals' }),
-        client.readContract({ address: config.token1, abi: erc20, functionName: 'decimals' }),
-      ]);
-      return {
-        hook, poolId: log.args.poolId as `0x${string}`, lifecycle: Number(state.lifecycle), createdAtBlock: log.blockNumber, directoryBlockNumber, token0: config.token0, token1: config.token1,
-        asset0: config.asset0, asset1: config.asset1, configHash: policy.configHash,
-        poolClass: Number(config.poolClass), liquidityMode: Number(config.liquidityMode), tickSpacing: Number(config.tickSpacing),
-        tradeCap: config.tradeCap, windowCap: config.windowCap,
-        policy: { ...policy, canSwap: Boolean(policy.canSwap), mode: Number(policy.mode), phase: Number(policy.phase), lpFeeUnits: Number(policy.lpFeeUnits), reasonBits: BigInt(policy.reasonBits), validUntil: BigInt(policy.validUntil) },
-        legs: [{ address: config.token0 as Address, symbol: String(symbol0), decimals: Number(decimals0) }, { address: config.token1 as Address, symbol: String(symbol1), decimals: Number(decimals1) }],
-      } as LivePool;
-    })));
+    return orderPools(await Promise.all(unique.map(async (log) => (
+      { ...await readHookPool(client, log.args.hook as Address, log.args.poolId as `0x${string}`), createdAtBlock: log.blockNumber, directoryBlockNumber }
+    ))));
   }
 }
 
@@ -177,3 +181,32 @@ export function displayAmount(amount: bigint, decimals: number, digits = 6) {
   return parts.length === 1 ? parts[0] : `${parts[0]}.${parts[1].slice(0, digits).replace(/0+$/, '')}`;
 }
 
+/**
+ * The swap page also trades the first Einstein pool (NVDA / USDG). It comes from the Einstein factory, so the directory above
+ * does not list it; it is read straight from its hook. Reads go through our own /rpc first, so no wallet is needed to see it.
+ */
+const STATE_VIEW: Address = '0x840da6739baebfe1bd3a6dfb2f8544883828d463';
+const stateViewAbi = parseAbi(['function getLiquidity(bytes32) view returns (uint128)']);
+
+async function readEinsteinPool(): Promise<LivePool> {
+  const wallet = getActiveWalletProvider() ?? getInjectedWalletProvider();
+  const transports = [http('/rpc', { retryCount: 1 }), http(MAINNET.publicRpc), ...(wallet ? [custom(wallet)] : [])];
+  const client = createPublicClient({ transport: fallback(transports) });
+  const poolId = einsteinPool.poolId as `0x${string}`;
+  const [pool, liquidity] = await Promise.all([
+    readHookPool(client, einsteinPool.hook as Address, poolId),
+    client.readContract({ address: STATE_VIEW, abi: stateViewAbi, functionName: 'getLiquidity', args: [poolId] }),
+  ]);
+  return { ...pool, poolLiquidity: liquidity, funded: liquidity > 0n };
+}
+
+export const EINSTEIN_HOOK = einsteinPool.hook;
+
+export async function readSwapPools(): Promise<LivePool[]> {
+  const [listed, einstein] = await Promise.allSettled([readLivePools(), readEinsteinPool()]);
+  if (listed.status === 'rejected' && einstein.status === 'rejected') throw listed.reason;
+  return orderPools([
+    ...(einstein.status === 'fulfilled' ? [einstein.value] : []),
+    ...(listed.status === 'fulfilled' ? listed.value : []),
+  ]);
+}
