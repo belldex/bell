@@ -34,6 +34,7 @@ function SwapInner() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [walletError, setWalletError] = useState('');
   const [txHash, setTxHash] = useState<`0x${string}` | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [actionType, setActionType] = useState<SwapActionType>('swap');
@@ -74,7 +75,7 @@ function SwapInner() {
       || (pool.policy.phase === 5 && pool.policy.mode === 2)));
 
   const loadWalletState = useCallback(async () => {
-    if (!account || !input) { setBalance(null); setAllowance(null); return; }
+    if (!account || !input || wrongChain) { setBalance(null); setAllowance(null); setWalletError(''); return; }
     try {
       if (!provider) throw new Error('Wallet provider is not available');
       const { publicClient: connectedClient } = makeClients(provider);
@@ -82,9 +83,9 @@ function SwapInner() {
         connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'balanceOf', args: [account] }),
         connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'allowance', args: [account, MAINNET.router] }),
       ]);
-      setBalance(b); setAllowance(a);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not read wallet token balance'); }
-  }, [account, input, provider]);
+      setBalance(b); setAllowance(a); setWalletError('');
+    } catch { setBalance(null); setAllowance(null); setWalletError('Could not read your balance. Check that your wallet is on Robinhood Chain, then press Refresh.'); }
+  }, [account, input, provider, wrongChain, refreshKey]);
   useEffect(() => { void loadWalletState(); }, [loadWalletState]);
 
   const buildUpdates = async () => {
@@ -275,6 +276,7 @@ function SwapInner() {
         {busy && <p className="mt-4 flex items-center gap-2 text-sm text-muted"><LoaderCircle className="animate-spin" size={16}/>{message}</p>}
         {!busy && message && <p className="mt-4 flex items-center gap-2 text-sm text-ion"><CheckCircle2 size={16}/>{message}</p>}
         {error && <p role="alert" className="mt-4 flex items-start gap-2 border border-down/30 bg-down/5 p-3 text-sm text-down"><AlertTriangle size={16} className="mt-0.5 shrink-0"/>{error}</p>}
+        {walletError && <p role="alert" className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">{walletError}</p>}
         {txHash && <a className="mt-4 inline-flex items-center gap-2 text-sm text-ion underline" href={`https://robinhoodchain.blockscout.com/tx/${txHash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={14}/></a>}
 
         {/* Swap Action Progress Modal */}
