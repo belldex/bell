@@ -7,8 +7,8 @@
   },
   "BellSharedFactory": {
     "runtimeBytes": 14153,
-    "runtimeHash": "0xf64dc275ab7b666f41c46f36599a86ac2f226a7fbe5e52201697adae78052df9",
-    "creationHash": "0xd2dad6efa690489146415e2414217b5b05051edfaa7b6310c1c5858ebaa700c0",
+    "runtimeHash": "0xa8144b865ad9c347b06f3b69e61fecfccdad5b3c35b29a3bb85e3f95492e2d92",
+    "creationHash": "0xa0ba2163a81895307a17ef184b015d012258745c5dcd2c7f593310bf6c64be06",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedValidator": {
@@ -18,9 +18,15 @@
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedRouter": {
-    "runtimeBytes": 5923,
-    "runtimeHash": "0x1814f8b517acf76e47c255811999efdbf9dac951765d9f196a38f8920c93bb14",
-    "creationHash": "0xf53168507a6dace155d93660fe3d3a671d840f3969dc2d391e91a7207c361ac0",
+    "runtimeBytes": 6307,
+    "runtimeHash": "0xaaad07bf751cd35b78c5112545b586d72ffd55be5c7b3ddcf35b6e1fd2834e2a",
+    "creationHash": "0x185e46cb1cf3485959c255ee3ee86d0e5e4836ee60ad4d3f8ee5958c2e8cc16b",
+    "solc": "0.8.26+commit.8a97fa7a"
+  },
+  "BellSharedLens": {
+    "runtimeBytes": 23439,
+    "runtimeHash": "0x7e3dc68bf93a79f89118e5165069891648f0726e9f825631f2e07e55d9a595d6",
+    "creationHash": "0xe418a6f008290a809456bd4a9bdde4a89e7faf5f8633809f4270539b1b6fff27",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedAuctionRegistry": {
@@ -30,15 +36,15 @@
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedAuctionModule": {
-    "runtimeBytes": 17100,
-    "runtimeHash": "0x2ffc8a86387a3eafb0ce290abfe697ee8e5909ab397348b56be30f6281d86fc3",
-    "creationHash": "0xb46ebe120181e3fafb5972a3eca3f35500e6b8395289b850108c5b281cc64666",
+    "runtimeBytes": 18900,
+    "runtimeHash": "0x845a09eb31d2e6d20bab445999679d846290e2c13ebe50bfa558d80061b03466",
+    "creationHash": "0xba773b390d2a2932ef40def8045ef35925be5c3635828d7afa20c3884e759e52",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedOpeningAuction": {
-    "runtimeBytes": 13667,
-    "runtimeHash": "0x78447edff593236926e960c6b142c309ad1599465cb2bd2039cd65436c64a8fc",
-    "creationHash": "0x4fe05f708b0b56005eb784b4996baeab6f1d9189bcecb8e3d51e4d468509b15e",
+    "runtimeBytes": 15102,
+    "runtimeHash": "0x415516a71fb1bd91f61f80835d98aa3ec686fd1918a13ec2a99f4c4ee5a35eec",
+    "creationHash": "0xc916abfa0f476ed831d6a414e56fbcea698af7b62bd641956cdee4d8897bd626",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellPolicyOracleV3": {
