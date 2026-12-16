@@ -61,8 +61,10 @@ async function auctionEntries() {
   if (!client) throw new Error('--auctions needs an RPC (RH_MAINNET_RPC_PRIMARY or --rpc)');
   const factory = manifest.entries.find((e) => e.name === 'BellSharedFactory')?.address;
   const registry = manifest.entries.find((e) => e.name === 'BellSharedAuctionRegistry')?.address;
+  if (!factory || !registry) throw new Error('--auctions requires BellSharedFactory and BellSharedAuctionRegistry in manifest');
   const created = parseAbiItem('event PoolCreated(address indexed hook, bytes32 indexed poolId, bytes32 configHash, address indexed creator, address recipient)');
-  const logs = await client.getLogs({ address: factory, event: created, fromBlock: 0n });
+  const fromBlock = manifest.deployBlock != null ? BigInt(manifest.deployBlock) : 0n;
+  const logs = await client.getLogs({ address: factory, event: created, fromBlock });
   const out = [];
   for (const l of logs) {
     const a = await client.readContract({ address: registry, abi: [{ type: 'function', name: 'auctionFor', stateMutability: 'view', inputs: [{ type: 'bytes32' }], outputs: [{ type: 'address' }] }], functionName: 'auctionFor', args: [l.args.poolId] });
@@ -80,7 +82,10 @@ async function submit(entry, meta) {
   try { id = JSON.parse(body).verificationId; } catch { /* keep the raw body for the log */ }
   for (let i = 0; id && i < 30; i += 1) {
     await sleep(4000);
-    const job = await (await fetch(`${API}/v2/verify/${id}`)).json();
+    const poll = await fetch(`${API}/v2/verify/${id}`);
+    if (!poll.ok) continue;
+    let job;
+    try { job = await poll.json(); } catch { continue; }
     if (job.isJobCompleted) return job.error?.message ?? null;
   }
   return res.ok ? null : `HTTP ${res.status} ${body.slice(0, 160)}`;
@@ -95,13 +100,22 @@ async function matchOf(address) {
 
 const entries = [...manifest.entries, ...(flag('auctions') ? await auctionEntries() : [])];
 
-// 1. preflight on chain: code present and equal to the build
+// 1. preflight on chain: code present and equal to the build, and all source hashes match before submitting anything
 const problems = [];
 const plan = [];
+if (!dryRun && !checkOnly && !client) {
+  problems.push('an RPC (RH_MAINNET_RPC_PRIMARY or --rpc) is required for on-chain preflight before submitting to Sourcify');
+}
 for (const e of entries) {
   const art = artifact(e.artifact ?? e.name);
   const meta = metadataOf(art);
-  const bytes = Object.keys(meta.sources).reduce((n, k) => n + Buffer.byteLength(readFileSync(resolve(CONTRACTS, k), 'utf8').replace(/\r\n/g, '\n')), 0);
+  let bytes = 0;
+  try {
+    const files = sourcesFor(meta);
+    bytes = Object.values(files).reduce((n, text) => n + Buffer.byteLength(text), 0);
+  } catch (err) {
+    problems.push(`${e.name}: ${err.message}`);
+  }
   let state = 'chain not checked (no RPC)';
   if (client) {
     const code = await client.getCode({ address: e.address });

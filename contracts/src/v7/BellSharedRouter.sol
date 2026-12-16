@@ -86,12 +86,18 @@ contract BellSharedRouter is IUnlockCallback {
         if (_entered) revert ReentrantCall();
         _entered = true;
 
-        (PoolKey memory key, bytes32 requestHash) = _validateRequest(request);
+        PoolKey memory key = _validateRequest(request);
+        Currency inCurrency = request.zeroForOne ? key.currency0 : key.currency1;
+        Currency outCurrency = request.zeroForOne ? key.currency1 : key.currency0;
+        uint256 beforeEth = address(this).balance - msg.value;
+        uint256 beforeIn = IERC20(Currency.unwrap(inCurrency)).balanceOf(address(this));
+        uint256 beforeOut = IERC20(Currency.unwrap(outCurrency)).balanceOf(address(this));
 
-        bytes memory result = poolManager.unlock(abi.encode(msg.sender, requestHash, request, key));
+        bytes memory result = poolManager.unlock(abi.encode(msg.sender, msg.value, request, key));
         (amountIn, amountOut) = abi.decode(result, (uint128, uint128));
 
         if (request.wrapInput) {
+            if (msg.value < amountIn) revert SettlementMismatch();
             if (msg.value > amountIn) {
                 _sendNative(msg.sender, msg.value - amountIn);
             }
@@ -99,7 +105,7 @@ contract BellSharedRouter is IUnlockCallback {
             if (msg.value != 0) revert SettlementMismatch();
         }
 
-        _verifyClean(key, request.zeroForOne);
+        _verifyClean(key, request.zeroForOne, beforeEth, beforeIn, beforeOut);
 
         nonces[msg.sender] = request.nonce + 1;
         emit SwapExecuted(
@@ -120,8 +126,8 @@ contract BellSharedRouter is IUnlockCallback {
     function unlockCallback(bytes calldata data) external override returns (bytes memory) {
         if (msg.sender != address(poolManager)) revert Unauthorized();
 
-        (address payer, bytes32 requestHash, SwapRequestV7 memory r, PoolKey memory key) =
-            abi.decode(data, (address, bytes32, SwapRequestV7, PoolKey));
+        (address payer, uint256 msgValue, SwapRequestV7 memory r, PoolKey memory key) =
+            abi.decode(data, (address, uint256, SwapRequestV7, PoolKey));
 
         int256 specified = r.exactInput
             ? -int256(uint256(r.amountSpecified))
@@ -142,7 +148,7 @@ contract BellSharedRouter is IUnlockCallback {
         Currency inCurrency = r.zeroForOne ? key.currency0 : key.currency1;
         Currency outCurrency = r.zeroForOne ? key.currency1 : key.currency0;
 
-        _settleInput(inCurrency, payer, amountIn, r.wrapInput);
+        _settleInput(inCurrency, payer, msgValue, amountIn, r.wrapInput);
         _deliverOutput(outCurrency, r.recipient, amountOut, r.unwrapOutput);
 
         return abi.encode(amountIn, amountOut);
@@ -151,28 +157,22 @@ contract BellSharedRouter is IUnlockCallback {
     function _validateRequest(SwapRequestV7 calldata request)
         private
         view
-        returns (PoolKey memory key, bytes32 requestHash)
+        returns (PoolKey memory key)
     {
+        if (request.hook == address(0)) revert InvalidConfiguration();
         if (request.recipient == address(0) || request.recipient == address(this)) revert InvalidRecipient();
         if (block.timestamp > request.deadline) revert DeadlineExpired(request.deadline);
         if (request.nonce != nonces[msg.sender]) revert InvalidNonce(nonces[msg.sender], request.nonce);
         if (request.amountSpecified == 0 || request.limitAmount == 0) revert SettlementMismatch();
 
         key = BellSharedHook(request.hook).poolKey(request.poolId);
+        if (address(key.hooks) != request.hook || PoolId.unwrap(key.toId()) != request.poolId) {
+            revert InvalidConfiguration();
+        }
         bytes32 actualConfigHash = BellSharedHook(request.hook).configHash(request.poolId);
         if (actualConfigHash != request.expectedConfigHash) {
             revert ConfigMismatch(request.expectedConfigHash, actualConfigHash);
         }
-
-        requestHash = keccak256(abi.encode(
-            block.chainid,
-            address(this),
-            msg.sender,
-            request.nonce,
-            request.deadline,
-            request.expectedConfigHash,
-            request
-        ));
     }
 
     function _processDelta(BalanceDelta delta, bool zeroForOne, bool exactInput, uint128 limitAmount)
@@ -194,11 +194,11 @@ contract BellSharedRouter is IUnlockCallback {
         }
     }
 
-    function _settleInput(Currency inCurrency, address payer, uint128 amountIn, bool wrapInput) private {
+    function _settleInput(Currency inCurrency, address payer, uint256 msgValue, uint128 amountIn, bool wrapInput) private {
         address inToken = Currency.unwrap(inCurrency);
         if (wrapInput) {
             if (inToken != canonicalWeth) revert InvalidConfiguration();
-            if (address(this).balance < amountIn) revert SettlementMismatch();
+            if (msgValue < amountIn || address(this).balance < amountIn) revert SettlementMismatch();
             IWETH(canonicalWeth).deposit{value: amountIn}();
         } else {
             uint256 beforeIn = IERC20(inToken).balanceOf(address(this));
@@ -225,12 +225,18 @@ contract BellSharedRouter is IUnlockCallback {
         }
     }
 
-    function _verifyClean(PoolKey memory key, bool zeroForOne) private view {
+    function _verifyClean(
+        PoolKey memory key,
+        bool zeroForOne,
+        uint256 beforeEth,
+        uint256 beforeIn,
+        uint256 beforeOut
+    ) private view {
         Currency inCurrency = zeroForOne ? key.currency0 : key.currency1;
         Currency outCurrency = zeroForOne ? key.currency1 : key.currency0;
-        if (address(this).balance != 0
-            || IERC20(Currency.unwrap(inCurrency)).balanceOf(address(this)) != 0
-            || IERC20(Currency.unwrap(outCurrency)).balanceOf(address(this)) != 0)
+        if (address(this).balance != beforeEth
+            || IERC20(Currency.unwrap(inCurrency)).balanceOf(address(this)) != beforeIn
+            || IERC20(Currency.unwrap(outCurrency)).balanceOf(address(this)) != beforeOut)
         {
             revert SettlementMismatch();
         }

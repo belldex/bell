@@ -11,8 +11,9 @@ export const FROZEN = resolve(ROOT, 'deployments/v7/frozen-sources.json');
 
 /** Contracts the v7 stack deploys (artifact name = contract name). Per-pool auctions are added from the registry at verify time. */
 export const CONTRACT_NAMES = [
-  'BellSharedHook', 'BellSharedFactory', 'BellSharedValidator', 'BellSharedRouter', 'BellSharedAuctionRegistry',
-  'BellSharedAuctionModule', 'BellSharedOpeningAuction', 'BellPolicyOracleV3', 'BellPolicyDependencyReader', 'BellModeEvaluator',
+  'BellSharedHook', 'BellSharedFactory', 'BellSharedValidator', 'BellSharedRouter', 'BellSharedLens',
+  'BellSharedAuctionRegistry', 'BellSharedAuctionModule', 'BellSharedOpeningAuction',
+  'BellPolicyOracleV3', 'BellPolicyDependencyReader', 'BellModeEvaluator',
 ];
 
 /** The runtime limit is 24,576 bytes (EIP-170); the project gate is 24,000, measured with the metadata included. */

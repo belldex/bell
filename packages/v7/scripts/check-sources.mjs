@@ -19,6 +19,9 @@ for (const name of CONTRACT_NAMES) {
     if (s.missing) { problems.push(`${name}: source ${s.key} is missing`); continue; }
     if (s.hash !== s.expected) problems.push(`${name}: ${s.key} no longer hashes to its recorded value (edited since the build)`);
     if (strict && s.crlf && !s.normalised) problems.push(`${name}: ${s.key} has CRLF line endings that the recorded hash does not account for`);
+    if (s.key in frozen && frozen[s.key] !== s.expected) {
+      problems.push(`${name}: ${s.key} hash conflicts across artifacts`);
+    }
     frozen[s.key] = s.expected;
   }
 }

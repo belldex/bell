@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ICalendarRegistry} from "../interfaces/IBellProtocol.sol";
+import {HaltRegistry} from "../registries/HaltRegistry.sol";
 import {CalendarLeaf} from "../types/ProtocolTypes.sol";
 import {FullMath} from "@uniswap/v4-core/src/libraries/FullMath.sol";
 
@@ -84,6 +85,7 @@ contract BellSharedOpeningAuction {
     /// @notice The pool of the shared hook this auction is bound to.
     bytes32 public immutable poolId;
     address public immutable calendarRegistry;
+    address public immutable haltRegistry;
     bytes32 public immutable assetId;
     address public immutable quoteToken;
     address public immutable baseToken;
@@ -144,7 +146,8 @@ contract BellSharedOpeningAuction {
         uint32 auctionMaximumCycles_,
         uint128 minOrderSizeQuote_,
         uint128 minOrderSizeBase_,
-        uint8 maxOrders_
+        uint8 maxOrders_,
+        address haltRegistry_
     ) {
         if (
             factory_ == address(0) || hook_ == address(0) || poolId_ == bytes32(0) || calendarRegistry_.code.length == 0
@@ -152,10 +155,16 @@ contract BellSharedOpeningAuction {
                 || quoteToken_ == baseToken_ || auctionLead_ == 0 || settleTimeout_ == 0 || auctionMaximumCycles_ == 0
                 || minOrderSizeQuote_ == 0 || minOrderSizeBase_ == 0 || maxOrders_ == 0 || maxOrders_ > 25
         ) revert BadConfig();
+        if (haltRegistry_ != address(0)) {
+            if (haltRegistry_.code.length == 0 || auctionLead_ < HaltRegistry(haltRegistry_).RESUME_AUCTION_SECONDS()) {
+                revert BadConfig();
+            }
+        }
         factory = factory_;
         hook = hook_;
         poolId = poolId_;
         calendarRegistry = calendarRegistry_;
+        haltRegistry = haltRegistry_;
         assetId = assetId_;
         quoteToken = quoteToken_;
         baseToken = baseToken_;
@@ -205,6 +214,22 @@ contract BellSharedOpeningAuction {
         return true;
     }
 
+    /// @notice Arms a resume auction cycle when the halt registry records RESUME_AUCTION for this stock (Einstein v3 parity).
+    function armResume() external nonReentrant returns (bool) {
+        address regAddr = haltRegistry;
+        if (regAddr == address(0)) return false;
+        HaltRegistry reg = HaltRegistry(regAddr);
+        if (reg.phase(assetId) != HaltRegistry.Phase.RESUME_AUCTION) return false;
+        HaltRegistry.Halt memory h = reg.current(assetId);
+        uint64 openAt = h.resumedAt + reg.RESUME_AUCTION_SECONDS();
+        return _arm(
+            keccak256(abi.encode("BELL_RESUME", regAddr, assetId, h.haltId)),
+            keccak256(abi.encode("BELL_HALT", assetId, h.haltId, h.startTs, h.reason)),
+            keccak256(abi.encode("BELL_RESUME", assetId, h.haltId, h.resumeTs, h.resumedAt)),
+            openAt
+        );
+    }
+
     /// @notice Current cycle stage, projected from timestamp and the stored calendar boundary.
     function currentStage() public view returns (uint8) {
         if (cycleId == 0 || stage == uint8(Stage.IDLE)) return uint8(Stage.IDLE);
@@ -222,7 +247,7 @@ contract BellSharedOpeningAuction {
         cycleOpenTime = cycleOpenTimeById[cycle];
         deadline = cycleDeadlineById[cycle];
         finalized = _finalized[cycle];
-        if (_refunded[cycle] || (!finalized && cycle != 0 && block.timestamp >= deadline)) cycleStage = uint8(Stage.REFUNDED);
+        if (_refunded[cycle] || (!finalized && cycle != 0 && deadline != 0 && block.timestamp >= deadline)) cycleStage = uint8(Stage.REFUNDED);
         else if (finalized) cycleStage = uint8(Stage.SETTLED);
         else if (cycle == cycleId) cycleStage = currentStage();
         else cycleStage = uint8(Stage.IDLE);
@@ -296,6 +321,15 @@ contract BellSharedOpeningAuction {
         if (o.cancelled || o.claimed) revert AlreadyCancelled();
         if (o.cycleId != cycleId || currentStage() != uint8(Stage.OPEN)) revert AuctionNotOpen();
         o.cancelled = true;
+        uint32[] storage ids = _cycleOrders[cycleId];
+        uint256 len = ids.length;
+        for (uint256 i; i < len; ++i) {
+            if (ids[i] == id) {
+                ids[i] = ids[len - 1];
+                ids.pop();
+                break;
+            }
+        }
         if (o.isBuyer) quoteEscrowByCycle[cycleId] -= o.amountIn;
         else baseEscrowByCycle[cycleId] -= o.amountIn;
         IERC20(o.isBuyer ? quoteToken : baseToken).safeTransfer(o.owner, o.amountIn);
@@ -356,10 +390,16 @@ contract BellSharedOpeningAuction {
             else baseRefund = o.amountIn;
         } else if (o.isBuyer) {
             quoteRefund = _quoteRefunds[cycle][id];
-            if (a.baseFill != 0) IERC20(baseToken).safeTransfer(o.owner, a.baseFill);
+            if (a.baseFill != 0) {
+                baseEscrowByCycle[cycle] -= a.baseFill;
+                IERC20(baseToken).safeTransfer(o.owner, a.baseFill);
+            }
         } else {
             baseRefund = o.amountIn - a.baseFill;
-            if (a.quotePayout != 0) IERC20(quoteToken).safeTransfer(o.owner, a.quotePayout);
+            if (a.quotePayout != 0) {
+                quoteEscrowByCycle[cycle] -= a.quotePayout;
+                IERC20(quoteToken).safeTransfer(o.owner, a.quotePayout);
+            }
         }
         if (quoteRefund != 0) {
             quoteEscrowByCycle[cycle] -= quoteRefund;

@@ -119,7 +119,9 @@ contract BellSharedForkTest {
         while (uint160(vm.computeCreateAddress(address(this), n)) & 0x3fff != 0x2cc0) ++n;
         address factoryAddress = vm.computeCreateAddress(address(this), n + 1);
         auctionRegistry = new BellSharedAuctionRegistry(factoryAddress);
-        BellSharedAuctionModule module = new BellSharedAuctionModule(factoryAddress, address(auctionRegistry), USDG, 600, 900, 512, 25, 100);
+        BellSharedAuctionModule module = new BellSharedAuctionModule(
+            factoryAddress, address(auctionRegistry), USDG, 600, 900, 512, 25, 100, 0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B
+        );
         vm.setNonce(address(this), n);
         hook = new BellSharedHook(
             SharedDeps({
@@ -248,8 +250,11 @@ contract BellSharedForkTest {
             sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1, recipient: creatorA, nonce: router.nonces(creatorA),
             deadline: uint64(block.timestamp + 90), expectedConfigHash: p.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false
         });
+        // Dust griefing regression: 1 wei of USDG sitting on the router must never brick swaps.
+        IERC20(USDG).transfer(address(router), 1);
         (uint128 amountIn, uint128 amountOut) = router.swap(s);
         require(amountIn > 0 && amountOut > 0, "router moved nothing");
+        require(IERC20(USDG).balanceOf(address(router)) == 1, "router dust balance preserved");
         // a generic router with empty hookData: the property Uniswap's allowlisting asks for
         IERC20(USDG).approve(address(plain), type(uint256).max);
         BalanceDelta d = plain.swap(key, true, -int256(uint256(0.5e6)), "");

@@ -24,6 +24,7 @@ contract BellSharedAuctionModule {
     address public immutable factory;
     address public immutable auctionRegistry;
     address public immutable quoteToken;
+    address public immutable haltRegistry;
     uint32 public immutable auctionLead;
     uint32 public immutable settleTimeout;
     uint32 public immutable maximumCycles;
@@ -38,16 +39,19 @@ contract BellSharedAuctionModule {
         uint32 settleTimeout_,
         uint32 maximumCycles_,
         uint8 maxOrders_,
-        uint128 minOrderDivisor_
+        uint128 minOrderDivisor_,
+        address haltRegistry_
     ) {
         if (
             factory_ == address(0) || auctionRegistry_.code.length == 0 || quoteToken_.code.length == 0
                 || auctionLead_ == 0 || settleTimeout_ == 0 || maximumCycles_ == 0 || maxOrders_ == 0
                 || maxOrders_ > 25 || minOrderDivisor_ == 0
+                || (haltRegistry_ != address(0) && haltRegistry_.code.length == 0)
         ) revert BadPool();
         factory = factory_;
         auctionRegistry = auctionRegistry_;
         quoteToken = quoteToken_;
+        haltRegistry = haltRegistry_;
         auctionLead = auctionLead_;
         settleTimeout = settleTimeout_;
         maximumCycles = maximumCycles_;
@@ -82,7 +86,8 @@ contract BellSharedAuctionModule {
                 maximumCycles,
                 minQuote,
                 minBase,
-                maxOrders
+                maxOrders,
+                haltRegistry
             )
         );
         ISharedAuctionRegistry(auctionRegistry).setAuction(poolId, auction);

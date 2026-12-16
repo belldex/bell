@@ -196,7 +196,15 @@ contract DeployV7 {
         d.validator = new BellSharedValidator(ASSET_REGISTRY, SAFETY);
         d.registry = new BellSharedAuctionRegistry(factoryAddress);
         d.module = new BellSharedAuctionModule(
-            factoryAddress, address(d.registry), USDG, AUCTION_LEAD, SETTLE_TIMEOUT, MAX_CYCLES, MAX_ORDERS, MIN_ORDER_DIVISOR
+            factoryAddress,
+            address(d.registry),
+            USDG,
+            AUCTION_LEAD,
+            SETTLE_TIMEOUT,
+            MAX_CYCLES,
+            MAX_ORDERS,
+            MIN_ORDER_DIVISOR,
+            HALT_REGISTRY
         );
 
         SharedDeps memory deps = SharedDeps({
@@ -230,6 +238,7 @@ contract DeployV7 {
         require(d.hook.factory() == address(d.factory) && address(d.factory.hook()) == address(d.hook), "hook and factory disagree");
         require(address(d.hook.poolManager()) == POOL_MANAGER && d.hook.positionManager() == POSITION_MANAGER, "managers");
         require(d.hook.auctionRegistry() == address(d.registry) && d.registry.auctionFactoryModule() == address(d.module), "auction wiring");
+        require(d.module.haltRegistry() == HALT_REGISTRY, "halt registry on auction module");
         require(address(d.hook.policyOracle()) == address(d.oracle) && address(d.hook.modeEvaluator()) == address(d.evaluator), "oracle wiring");
         require(d.factory.serviceRecipient() == SERVICE_RECIPIENT && d.factory.serviceToken() == USDG, "fee wiring");
         require(d.factory.serviceFee() == 49e6 && d.factory.minSeedUsdg() == 20e6, "fee and minimum seed constants");
