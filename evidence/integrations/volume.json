@@ -1,0 +1,74 @@
+{
+  "chainId": 4663,
+  "headBlock": 138505813,
+  "from": {
+    "block": 114666946
+  },
+  "days": 30,
+  "time": "2026-12-15T07:38:55.000Z",
+  "pools": [
+    "NVDA/USDG",
+    "ANT/USDG"
+  ],
+  "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
+  "totals": {
+    "team": {
+      "swaps": 14,
+      "usdg": "0.23"
+    },
+    "linked": {
+      "swaps": 0,
+      "usdg": "0"
+    },
+    "outside": {
+      "swaps": 1,
+      "usdg": "0.02"
+    }
+  },
+  "uniqueOutsideWallets": 1,
+  "wallets": [
+    {
+      "wallet": "0xef4ae5048cdf3c2251bd7250d73e1d5830e21f33",
+      "kind": "team",
+      "swaps": 6,
+      "usdg": "0.12",
+      "firstBlock": 121965268,
+      "lastBlock": 123384637,
+      "tiedTo": [
+        "prover wallet"
+      ]
+    },
+    {
+      "wallet": "0xf3784048450e72596cd18bf079aed441894176e4",
+      "kind": "team",
+      "swaps": 7,
+      "usdg": "0.09",
+      "firstBlock": 115430878,
+      "lastBlock": 121947474,
+      "tiedTo": [
+        "test wallet (pool creator)"
+      ]
+    },
+    {
+      "wallet": "0x9dd870c897eed485dd030e5c2082437354d15fb0",
+      "kind": "team",
+      "swaps": 1,
+      "usdg": "0.02",
+      "firstBlock": 138376580,
+      "lastBlock": 138376580,
+      "tiedTo": [
+        "linked: received fee-address funds and sent funds to the deployer"
+      ]
+    },
+    {
+      "wallet": "0xe3efff3cd56cef20f032be6d2c463d31daafc202",
+      "kind": "outside",
+      "swaps": 1,
+      "usdg": "0.02",
+      "firstBlock": 138388566,
+      "lastBlock": 138388566,
+      "tiedTo": []
+    }
+  ],
+  "caveat": "Volume is the USDG leg of each swap, before fees. \"Outside\" means: not on the team list and no direct USDG or stock-token transfer with a team wallet. Where a wallet got its ETH is not traced, so outside is not proof of independence."
+}

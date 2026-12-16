@@ -14,10 +14,20 @@ import lens from './lens.json';
 import fork from './lens-fork-summary.json';
 
 const EXPLORER = 'https://robinhoodchain.blockscout.com';
-const SOURCE = `https://sourcify.dev/server/v2/contract/4663/${lens.address}?fields=all`;
+const SOURCIFY = 'https://sourcify.dev/server/v2/contract/4663';
+const SOURCE = `${SOURCIFY}/${lens.address}?fields=all`;
+const DEFILLAMA = 'https://defillama.com/protocol/bell-pools';
 const POOL_MANAGER = '0x8b26FEfa276860592D45114Cb30B335DdDd87B56';
-const CANONICAL = '0x8366a39cC670b4001A1121B8F6A443A643e40951';
+const CANONICAL = '0x8366a39CC670B4001A1121B8F6A443A643e40951';
 const short = (v: string) => `${v.slice(0, 10)}…${v.slice(-6)}`;
+
+const V7_STACK = [
+  { name: 'PoolManager (canonical)', role: 'Canonical Uniswap v4 PoolManager on chain 4663', address: CANONICAL, sourcify: false },
+  { name: 'BellSharedHook', role: 'Shared market-hours hook with 24h dynamic depth-scaled caps', address: '0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0', sourcify: true },
+  { name: 'BellSharedFactory', role: 'Creates v7.1 pools on canonical PoolManager (49 USDG fee)', address: '0x1564ebA555b7a55FFd9A475bdB609fCf21065C84', sourcify: true },
+  { name: 'BellSharedRouter', role: 'Exact-in / exact-out router wired to canonical WETH9', address: '0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5', sourcify: true },
+  { name: 'BellSharedLens', role: 'Read-only quote, maxIn, and depth-cap status for v7.1 pools', address: '0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853', sourcify: true },
+] as const;
 
 const SECTIONS = [
   { id: 'top', label: 'Integrate', desc: 'One Lens for every BELL pool.' },
@@ -26,6 +36,7 @@ const SECTIONS = [
   { id: 'why', label: 'Refusals', desc: 'Why a swap can be refused.' },
   { id: 'depth', label: 'Depth', desc: 'How much it takes to move each price.' },
   { id: 'pools', label: 'Pools', desc: 'Every pool the Lens lists.' },
+  { id: 'v7', label: 'v7.1 stack', desc: 'Shared hook on canonical Uniswap v4.' },
   { id: 'proof', label: 'Test result', desc: 'Quotes compared with real swaps.' },
 ] as const;
 
@@ -65,6 +76,7 @@ export function IntegratePage() {
                 <a className="up-btn up-btn--solid" href="#try">Ask it now</a>
                 <a className="up-btn" href="/integrate/bell-lens.mjs" download>Download SDK</a>
                 <a className="up-btn" href={SOURCE} target="_blank" rel="noreferrer">Verified source</a>
+                <a className="up-btn" href={DEFILLAMA} target="_blank" rel="noreferrer">DefiLlama</a>
               </div>
               <div className="up-chips">
                 <span className="up-chip"><i />LIVE ON ROBINHOOD CHAIN</span>
@@ -93,7 +105,7 @@ export function IntegratePage() {
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Read this first</h2></div>
             <div className="up-limits">
-              <article className="up-limit"><i>1</i><div><h3>Its own PoolManager</h3><p>BELL pools run Uniswap v4 code at <code>{POOL_MANAGER}</code>, not the canonical <code>{CANONICAL}</code>. A router that only indexes the canonical one will not see them.</p></div></article>
+              <article className="up-limit"><i>1</i><div><h3>Two PoolManagers: legacy &amp; v7.1</h3><p>Existing legacy pools run on BELL&apos;s own Uniswap v4 PoolManager at <code>{POOL_MANAGER}</code>, which routers indexing only the canonical manager will not see. <strong>BELL v7.1</strong> is now deployed on the canonical Uniswap v4 PoolManager at <code>{CANONICAL}</code> behind shared hook <code>0xD43D…eCC0</code> (10/10 Sourcify exact match); no v7.1 pools have been created yet.</p></div></article>
               <article className="up-limit"><i>2</i><div><h3>Liquidity is small</h3><p>On 12 December 2026 only the NVDA pool <code>0x745a…2cc0</code> had liquidity at the current price. Read the quote instead of assuming depth.</p></div></article>
               <article className="up-limit"><i>3</i><div><h3>Sessions change the rules</h3><p>The fee and size limits follow the US market clock. After a session change or a halt, a pool waits until anyone calls <code>refreshState()</code> on its hook.</p></div></article>
               <article className="up-limit"><i>4</i><div><h3>Exits never touch the hook</h3><p>Removing liquidity is never routed through the hook, so no rule here can hold a liquidity provider in.</p></div></article>
@@ -158,6 +170,35 @@ export function IntegratePage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="v7">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>v7.1 on canonical Uniswap v4</h2></div>
+            <p className="up-sec__lede">
+              BELL v7.1 moves new pools onto the canonical Uniswap v4 PoolManager behind one shared hook with 24-hour seasoned depth-scaled trade caps.
+              All 10 contracts are deployed on chain 4663 and verified on Sourcify (exact match). No v7.1 pools have been created yet.
+            </p>
+            <div className="up-table">
+              <table>
+                <thead><tr><th>CONTRACT</th><th>ROLE</th><th>ADDRESS</th><th>SOURCE</th></tr></thead>
+                <tbody>
+                  {V7_STACK.map((c) => (
+                    <tr key={c.address}>
+                      <td><code>{c.name}</code></td>
+                      <td>{c.role}</td>
+                      <td><a href={`${EXPLORER}/address/${c.address}`} target="_blank" rel="noreferrer">{short(c.address)}</a></td>
+                      <td>{c.sourcify ? <a href={`${SOURCIFY}/${c.address}?fields=all`} target="_blank" rel="noreferrer">exact match</a> : 'canonical'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="up-fine depth__note">
+              NOT INDEPENDENTLY AUDITED. FULL 10-CONTRACT MANIFEST:{' '}
+              <a href="https://github.com/belldex/bell/blob/main/deployments/v7/mainnet-4663.json" target="_blank" rel="noreferrer">deployments/v7/mainnet-4663.json</a>.
+            </p>
           </div>
         </section>
 

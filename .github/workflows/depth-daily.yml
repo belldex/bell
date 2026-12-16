@@ -24,7 +24,7 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
@@ -36,6 +36,11 @@ jobs:
         if: ${{ inputs.verify_only }}
         run: node scripts/integrations/depth-snapshot.mjs --verify
 
+      - name: Count the last 30 days of swaps
+        if: ${{ !inputs.verify_only }}
+        continue-on-error: true
+        run: node scripts/integrations/volume-report.mjs --write
+
       - name: Take a new reading, commit and deploy
         if: ${{ !inputs.verify_only }}
         env:
@@ -43,7 +48,7 @@ jobs:
         run: |
           node scripts/integrations/depth-snapshot.mjs --write
           node scripts/integrations/depth-snapshot.mjs --verify
-          files="evidence/integrations/depth.json evidence/integrations/depth-history.json apps/web/components/integrate/depth.json apps/web/components/integrate/depth-history.json"
+          files="evidence/integrations/depth.json evidence/integrations/depth-history.json apps/web/components/integrate/depth.json apps/web/components/integrate/depth-history.json evidence/integrations/volume.json apps/web/components/integrate/volume.json"
           if [ -z "$(git status --porcelain -- $files)" ]; then echo "nothing new"; exit 0; fi
           git config user.name "bell-keeper"
           git config user.email "bell-keeper@users.noreply.github.com"

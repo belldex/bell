@@ -79,6 +79,7 @@ export function RevenuePage() {
               <div className="up-actions">
                 <a className="up-btn up-btn--solid" href="#transactions">See all {counted.length} transactions</a>
                 <a className="up-btn" href={`${REPO}/evidence/revenue/proof.json`} target="_blank" rel="noreferrer">proof.json</a>
+                <a className="up-btn" href="https://defillama.com/protocol/bell-pools" target="_blank" rel="noreferrer">DefiLlama</a>
               </div>
               <div className="up-chips">
                 <span className="up-chip"><i />ROBINHOOD CHAIN MAINNET</span>

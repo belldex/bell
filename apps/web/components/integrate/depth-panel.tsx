@@ -1,6 +1,7 @@
 import { CopyCommand } from '@/components/einstein/copy-command';
 import snapshot from './depth.json';
 import history from './depth-history.json';
+import volume from './volume.json';
 
 type Move = { raw: string; usdg: string; reachable: boolean };
 type PoolDepth = {
@@ -91,8 +92,20 @@ export function DepthPanel() {
 
         <p className="up-fine depth__note">
           USDG, BEFORE FEES. LEFT IS THE STOCK AMOUNT SOLD, VALUED IN USDG; RIGHT IS USDG PUT IN. {anyShort ? '* THE POOL RUNS OUT OF LIQUIDITY BEFORE THAT PRICE, SO THIS IS ALL IT CAN TAKE. ' : ''}
-          THE LARGEST SWAP IS A FIXED LIMIT SET WHEN THE POOL WAS CREATED, SO ADDING LIQUIDITY DOES NOT RAISE IT.
+          ON THESE LEGACY POOLS, THE LARGEST SWAP IS A FIXED LIMIT SET AT POOL CREATION, SO ADDING LIQUIDITY DOES NOT RAISE IT. BELL V7.1 SHARED-HOOK POOLS SCALE MAXIN AUTOMATICALLY WITH 24-HOUR SEASONED DEPTH.
         </p>
+
+        <h3 className="dp-vol__title">Swaps in the last {volume.days} days</h3>
+        <div className="up-table">
+          <table>
+            <thead><tr><th>WALLETS</th><th>SWAPS</th><th>USDG TRADED</th></tr></thead>
+            <tbody>
+              <tr><td>Outside ({volume.uniqueOutsideWallets} wallet{volume.uniqueOutsideWallets === 1 ? '' : 's'})</td><td>{volume.totals.outside.swaps}</td><td>{volume.totals.outside.usdg}</td></tr>
+              <tr><td>Team and linked</td><td>{volume.totals.team.swaps + volume.totals.linked.swaps}</td><td>{(Number(volume.totals.team.usdg) + Number(volume.totals.linked.usdg)).toFixed(2)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="up-fine depth__note">NVDA/USDG AND ANT/USDG, BEFORE FEES. OUTSIDE MEANS NOT ON OUR TEAM LIST AND NO DIRECT USDG OR STOCK-TOKEN TRANSFER WITH A TEAM WALLET; WHERE A WALLET GOT ITS ETH IS NOT TRACED.</p>
 
         {days.length > 1 && (
           <details className="dp-days">

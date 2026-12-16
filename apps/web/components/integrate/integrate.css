@@ -73,3 +73,4 @@
 @keyframes dp-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .dp-bar i { animation: none; } }
 @media (max-width: 520px) { .dp-card { padding: 22px 18px; } .dp-hero { flex-direction: column; align-items: flex-start; gap: 10px; } }
+.dp-vol__title { margin: 2.2rem 0 .9rem; font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--u-dim); }

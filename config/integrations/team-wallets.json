@@ -1,0 +1,15 @@
+{
+  "note": "Wallets that belong to BELL or that the team's own records tie to it. A swap from one of these is never counted as outside volume. Keep this list honest: add a wallet here as soon as it is found to be linked.",
+  "wallets": [
+    { "address": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399", "label": "deployer" },
+    { "address": "0xf3784048450e72596cd18bF079aED441894176e4", "label": "test wallet (pool creator)" },
+    { "address": "0xE4d14b0494937221fA4f78a5e5a9BaD6Fa8753D3", "label": "test wallet 2" },
+    { "address": "0x990678Dab96d1814F1642455a2D8CC692048efF6", "label": "tester wallet (team)" },
+    { "address": "0xEf4ae5048CDF3c2251Bd7250d73E1D5830E21F33", "label": "prover wallet" },
+    { "address": "0xB24B2c5824a1E81a763c6c43fd8542f826aFc442", "label": "keeper wallet" },
+    { "address": "0x58Cd82a008cB9a6c0c605991b40a09BD6aa1a6fC", "label": "service fee address" },
+    { "address": "0x1E444bC9b87E5A1DeFB69C54DDF504a3e9c3eaBC", "label": "vault test wallet (funded by the deployer)" },
+    { "address": "0x9DD870c897eed485DD030E5C2082437354D15fb0", "label": "linked: received fee-address funds and sent funds to the deployer" },
+    { "address": "0xB9126AF08d1736f142D1019c1615C2244B5891d2", "label": "linked: recovery address of the vault test wallet" }
+  ]
+}
