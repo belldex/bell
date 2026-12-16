@@ -489,7 +489,7 @@ Semua pertanyaan 1 sampai 10 sudah dijawab. Pertanyaan 4 sampai 10: "ikut semua 
 | # | Keputusan | Akibat di spek |
 | --- | --- | --- |
 | 1 | Cap diturunkan hook dari principal yang diukur: 10% per transaksi, 40% jendela, 5% penutupan. Pembuat tidak mengisi | 3.5, `PoolCfg` tanpa cap |
-| 2 | Satu pool per pasangan. Seed minimum 100 USDG di sisi USDG, dicek factory terhadap principal terukur. Bisa diatur terbatas lewat governance yang ada (bagian 10). Pool resmi (NVDA, lalu ANT) dibuat dari dompet lead sebelum pembuatan publik dibuka | 4.3, bagian 10 |
+| 2 | Satu pool per pasangan. Seed minimum di sisi USDG (awal 100, diubah lead 16 Des menjadi 20; lihat bagian 10), dicek factory terhadap principal terukur. Bisa diatur terbatas lewat governance yang ada (bagian 10). Pool resmi (NVDA, lalu ANT) dibuat dari dompet lead sebelum pembuatan publik dibuka | 4.3, bagian 10 |
 | 3 | v7.0 hanya `SESSION_ONLY` + `PUBLIC`, `hookData` kosong. `PRICE_GUARDED` dan `TREASURY_ONLY` versi sendiri. Analisis ANT (bagian 9) tidak mengubah cakupan: ANT sudah `SESSION_ONLY`, jadi ikut v7.0 | 3.9, bagian 9 |
 | 4 | Opening auction dipindah di tahap 2: `BellSharedAuctionRegistry`, `BellSharedAuctionModule`, `BellSharedOpeningAuction` terikat `(hook, poolId)`. Closing auction menyusul sesuai urutan brief | 3.4 |
 | 5 | Ada saklar darurat tingkat hook: `pauseState(targetId(1, address(hook)))` dibaca di `_beforeSwap` dan `_beforeAddLiquidity`; tidak pernah di jalur keluar | 3.7 |
@@ -560,7 +560,9 @@ Dua hal yang perlu lead tahu:
 
 ## 10. Seed minimum yang bisa diatur terbatas (keputusan lead 15 Des 2026)
 
-Aturan: mulai 100 USDG; berubah hanya lewat governance BELL yang sudah ada, dengan jeda 2 hari dan dua tanda tangan; hanya di rentang tetap; hanya untuk pool yang dibuat sesudahnya; tidak pernah menyentuh pool yang ada. Dua temuan sebelum desainnya:
+> **Keputusan lead 16 Des 2026: nilai awal diturunkan dari 100 ke 20 USDG dan dipertahankan di 20 USDG** (tidak perlu dinaikkan kembali ke 100 USDG setelah deploy; jalur governance tetap tersedia sebagai opsi bila suatu saat dibutuhkan). Rentang 10 sampai 1.000, jeda 2 hari, fee 49 USDG, dan aturan lain tidak berubah. Risiko yang sudah disampaikan ke lead dan diterima: selama minimum rendah, orang lain bisa membuat pool NVDA, ANT, AAPL, atau TSLA dengan seed kecil. Karena satu pasangan hanya satu pool dan batas diturunkan dari seed saat pembuatan, pasangan itu terkunci dengan batas kecil, dan perubahan minimum sesudahnya tidak mengubah pool yang sudah ada. Pembuatan terbuka sejak factory ter-deploy. Langkah opsional: `docs/v7-deploy-plan.md` bagian 6.1.
+
+Aturan: mulai 20 USDG (semula 100); berubah hanya lewat governance BELL yang sudah ada, dengan jeda 2 hari dan dua tanda tangan; hanya di rentang tetap; hanya untuk pool yang dibuat sesudahnya; tidak pernah menyentuh pool yang ada. Dua temuan sebelum desainnya:
 
 1. **Jeda 2 hari tidak datang dari governance yang ada.** `SafetyControllerV2` mainnet (`0x5518…505d`, `governance()` = dirinya sendiri) menjawab `governanceDelaySeconds() = 0` (`operationExpirySeconds = 604800`). Itu pilihan peluncuran yang disengaja (`docs/MAINNET-DEPLOY.md`, "bukan 48 jam penundaan yang dipertahankan"). Controller lama `0x7243…a179` juga 0. Jadi `queueGovernanceCall` lalu `executeGovernanceCall` bisa terjadi di blok yang sama. Jeda 2 hari harus dibangun di `BellSharedFactory` sendiri.
 2. **"Dua tanda tangan" memang ada.** `HybridAuth.authorize` menuntut tanda tangan ECDSA dan PQ (SHRINCS) dalam satu aksi, peran `GOVERNANCE`, dan menghabiskan satu leaf PQ.
@@ -570,7 +572,7 @@ Aturan: mulai 100 USDG; berubah hanya lewat governance BELL yang sudah ada, deng
 State (2 slot, bukan per pool):
 
 ```solidity
-uint128 public minSeedUsdg;                 // satuan mentah USDG; awal 100 * 10**decimals
+uint128 public minSeedUsdg;                 // satuan mentah USDG; awal 20 * 10**decimals
 struct Pending { uint128 value; uint64 eta; uint64 expiry; }
 Pending public pendingMinSeed;              // value == 0 berarti tidak ada
 ```
@@ -807,7 +809,7 @@ Yang tidak bisa diuji di fork dengan kalender nyata, dan kenapa: `CalendarRegist
 
 ### 13.3 Hal yang berbeda dari spek atau perlu diketahui
 
-1. **Seed minimum dicek terhadap principal terukur**, bukan jumlah yang diminta; pembulatan likuiditas bisa membuat 100 USDG diminta menjadi di bawah 100 terukur dan ditolak. Pembuat harus menyediakan sedikit di atas minimum (tes memakai 101).
+1. **Seed minimum dicek terhadap principal terukur**, bukan jumlah yang diminta; pembulatan likuiditas bisa membuat permintaan tepat di minimum terukur sedikit di bawahnya dan ditolak. Pembuat harus menyediakan sedikit di atas minimum (tes memakai 21 untuk minimum 20, dan 101 setelah minimum dinaikkan ke 100). Angka latihan dan hasil yang menyebut seed 101 USDG di 11.1a dan 13.2a berasal dari run 15 Des, sebelum keputusan 16 Des.
 2. **`BellRouter` lama tidak bisa dipakai** pada hook bersama: ia selalu mengirim `hookData` berisi `(payer, requestHash, oracleUpdates)`. `BellSharedRouter` mengirim `hookData` kosong. Frontend dan keeper yang masih memakai router lama untuk pool v7 akan gagal.
 3. **Pemulihan** setelah penutupan terencana atau halt butuh beberapa checkpoint `refreshState` berjarak 60 detik, tanpa report; sama dengan `ModePolicy` yang lama (diferensial 3.8a). Keeper memanggilnya berulang sampai ACTIVE.
 4. **Lens**: `BellSharedLens.hook` adalah variabel storage yang diisi sekali di konstruktor, bukan `immutable`. Bentuk `immutable` membuat solc 0.8.26 via-IR gagal dengan "Internal compiler error: Assembly exception for bytecode" (dibisect: kegagalan hilang bila hook disimpan di storage; tidak ada hubungannya dengan isi logika). Tidak ada setter; efek ke exact match tidak ada. Runtime Lens 23.439 byte, di bawah gerbang 24.000 tetapi hanya 561 byte; jangan menambah fungsi tanpa mengukur lagi.

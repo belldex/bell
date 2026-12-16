@@ -25,7 +25,7 @@ contract BellSharedFactoryTest is SharedFixture {
 
     function test_constants() external view {
         require(factory.serviceFee() == 49e6, "fee 49 USDG");
-        require(factory.minSeedUsdg() == 100e6, "start 100 USDG");
+        require(factory.minSeedUsdg() == 20e6, "start 20 USDG");
         require(factory.minSeedFloor() == 10e6 && factory.minSeedCeil() == 1000e6, "range");
         require(factory.serviceRecipient() == recipient, "recipient");
     }
@@ -46,7 +46,7 @@ contract BellSharedFactoryTest is SharedFixture {
         vm.expectRevert(BellSharedFactory.BadMinSeed.selector);
         factory.queueMinSeed(1000e6 + 1);
         vm.expectRevert(BellSharedFactory.BadMinSeed.selector);
-        factory.queueMinSeed(100e6); // unchanged value
+        factory.queueMinSeed(20e6); // unchanged value
         factory.queueMinSeed(10e6);
         vm.stopPrank();
     }
@@ -67,6 +67,20 @@ contract BellSharedFactoryTest is SharedFixture {
         require(v == 0, "cleared");
     }
 
+    /// @dev The planned path after launch: the minimum starts at 20 USDG and governance raises it back to 100.
+    function test_governanceRaisesTheMinimumFromTwentyToOneHundredAfterTwoDays() external {
+        require(factory.minSeedUsdg() == 20e6, "start");
+        vm.prank(governance);
+        factory.queueMinSeed(100e6);
+        vm.warp(block.timestamp + 2 days - 1);
+        vm.expectRevert(BellSharedFactory.MinSeedNotReady.selector);
+        factory.applyMinSeed();
+        require(factory.minSeedUsdg() == 20e6, "still 20 during the delay");
+        vm.warp(block.timestamp + 1);
+        factory.applyMinSeed();
+        require(factory.minSeedUsdg() == 100e6, "100 after two days");
+    }
+
     function test_cancelAndExpiry() external {
         vm.prank(governance);
         factory.queueMinSeed(300e6);
@@ -81,7 +95,7 @@ contract BellSharedFactoryTest is SharedFixture {
         vm.expectRevert(BellSharedFactory.MinSeedExpired.selector);
         factory.applyMinSeed();
         factory.cancelExpiredMinSeed(); // anyone clears a lapsed proposal
-        require(factory.minSeedUsdg() == 100e6, "unchanged");
+        require(factory.minSeedUsdg() == 20e6, "unchanged");
     }
 
     function test_onlyOnePendingAtATime() external {

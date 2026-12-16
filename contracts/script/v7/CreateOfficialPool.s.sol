@@ -22,7 +22,8 @@ interface VmPool {
 /// phrase. Without --broadcast and the creator's key it only simulates. Not run by anyone yet.
 ///
 /// Environment: V7_FACTORY, V7_CREATOR (the wallet), V7_STOCK (token), V7_STOCK_ID, V7_USDG_AMOUNT (raw, 6 decimals; use
-/// at least 101000000 so the measured principal clears the 100 USDG minimum), V7_STOCK_AMOUNT (raw, 18 decimals), V7_TICK
+/// at least 1 USDG above the factory's current minimum, because the minimum is checked on the measured principal: 21000000 for a
+/// test pool while the minimum is 20 USDG, 101000000 once governance has raised it to 100), V7_STOCK_AMOUNT (raw, 18 decimals), V7_TICK
 /// (multiple of 60, the pool price; tick 223320 is about 200 USDG per stock, 231780 about 85.8).
 contract CreateOfficialPool {
     VmPool internal constant vm = VmPool(address(uint160(uint256(keccak256("hevm cheat code")))));
@@ -43,7 +44,7 @@ contract CreateOfficialPool {
         uint128 usdgAmount = uint128(vm.envUint("V7_USDG_AMOUNT"));
         uint128 stockAmount = uint128(vm.envUint("V7_STOCK_AMOUNT"));
         int24 tick = int24(vm.envInt("V7_TICK"));
-        require(usdgAmount >= 101e6, "seed below 101 USDG would risk a measured principal under the 100 USDG minimum");
+        require(usdgAmount >= factory.minSeedUsdg() + 1e6, "seed under the factory's minimum plus 1 USDG: the measured principal could fall short");
         require(tick % 60 == 0, "tick must be a multiple of 60");
         // USDG must sort first for the pairs v7.0 supports (USDG 0x5fc5… sorts before NVDA and ANT)
         require(USDG < stock, "this script is for stock tokens that sort after USDG");

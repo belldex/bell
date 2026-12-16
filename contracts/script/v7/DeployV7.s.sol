@@ -46,7 +46,7 @@ interface VmV7 {
 ///   plan()       prints the order, the predicted addresses and the salt. Simulation only; never pass --broadcast.
 ///   rehearse()   full rehearsal on a fork (V7_REHEARSAL=fork): deploys everything from a throwaway deployer (the only
 ///                part recorded as transactions, so forge prints its gas and cost estimate), then, with pranks and cheatcode
-///                funding that only exist on a fork, creates an NVDA/USDG pool through the factory with a 101 USDG seed,
+///                funding that only exist on a fork, creates an NVDA/USDG pool through the factory with a 21 USDG seed,
 ///                swaps through the router, reads the Lens, and logs gas per step. The throwaway deployer holds no key,
 ///                so even --broadcast could not send anything.
 ///   run()        the real deployment. Refuses unless chain id is 4663, V7_BROADCAST=yes, and V7_CONFIRM carries the exact
@@ -142,11 +142,11 @@ contract DeployV7 {
         emit log_named_uint("gas, whole deployment (gasleft delta)", g - gasleft());
         _print(d);
 
-        // an official-style pool: 101 USDG seed so the measured principal clears the 100 USDG minimum
+        // a test-size pool: 21 USDG seed so the measured principal clears the 20 USDG starting minimum
         vm.startPrank(creator);
         IERC20(USDG).approve(address(d.factory), type(uint256).max);
         IERC20(NVDA).approve(address(d.factory), type(uint256).max);
-        CreateRequestV7 memory r = _request(d.factory, creator, 223320, 101e6, 1e18);
+        CreateRequestV7 memory r = _request(d.factory, creator, 223320, 21e6, 1e18);
         g = gasleft();
         CreateResultV7 memory res = d.factory.createAndSeed(r);
         emit log_named_uint("gas, createAndSeed NVDA/USDG", g - gasleft());
@@ -160,7 +160,7 @@ contract DeployV7 {
         IERC20(USDG).approve(address(d.router), type(uint256).max);
         PolicyView memory p = d.hook.getPolicy(res.poolId);
         SwapRequestV7 memory s = SwapRequestV7({
-            hook: address(d.hook), poolId: res.poolId, zeroForOne: true, exactInput: true, amountSpecified: 0.5e6, limitAmount: 1,
+            hook: address(d.hook), poolId: res.poolId, zeroForOne: true, exactInput: true, amountSpecified: 0.2e6, limitAmount: 1,
             sqrtPriceLimitX96: TickMath.MIN_SQRT_PRICE + 1, recipient: creator, nonce: d.router.nonces(creator),
             deadline: uint64(block.timestamp + 90), expectedConfigHash: p.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false
         });
@@ -171,7 +171,7 @@ contract DeployV7 {
         emit log_named_uint("swap in (USDG raw)", amountIn);
         emit log_named_uint("swap out (NVDA raw)", amountOut);
 
-        (bool ok, bytes4 reason, uint256 quoted, uint24 fee, uint256 maxIn) = d.lens.quoteExactIn(res.poolId, true, 0.5e6);
+        (bool ok, bytes4 reason, uint256 quoted, uint24 fee, uint256 maxIn) = d.lens.quoteExactIn(res.poolId, true, 0.2e6);
         require(ok && reason == bytes4(0), "lens says the swap is not allowed");
         emit log_named_uint("lens quote out", quoted);
         emit log_named_uint("lens fee (pips)", fee);
@@ -232,7 +232,7 @@ contract DeployV7 {
         require(d.hook.auctionRegistry() == address(d.registry) && d.registry.auctionFactoryModule() == address(d.module), "auction wiring");
         require(address(d.hook.policyOracle()) == address(d.oracle) && address(d.hook.modeEvaluator()) == address(d.evaluator), "oracle wiring");
         require(d.factory.serviceRecipient() == SERVICE_RECIPIENT && d.factory.serviceToken() == USDG, "fee wiring");
-        require(d.factory.serviceFee() == 49e6 && d.factory.minSeedUsdg() == 100e6, "fee and minimum seed constants");
+        require(d.factory.serviceFee() == 49e6 && d.factory.minSeedUsdg() == 20e6, "fee and minimum seed constants");
         require(d.factory.minSeedFloor() == 10e6 && d.factory.minSeedCeil() == 1000e6, "minimum seed range");
         require(address(d.factory.safetyController()) == SAFETY, "governance source");
         require(address(d.lens.hook()) == address(d.hook), "lens");

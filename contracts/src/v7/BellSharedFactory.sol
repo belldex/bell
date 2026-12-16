@@ -84,7 +84,7 @@ contract BellSharedFactory is IBellEvents {
     uint32 public constant MIN_SEED_EXPIRY = 604_800; // 7 days to apply once matured
     uint128 public constant MIN_SEED_FLOOR_UNITS = 10; // USDG whole units
     uint128 public constant MIN_SEED_CEIL_UNITS = 1000;
-    uint128 public constant MIN_SEED_START_UNITS = 100;
+    uint128 public constant MIN_SEED_START_UNITS = 20;
 
     BellSharedHook public immutable hook;
     IPoolManager public immutable poolManager;

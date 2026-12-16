@@ -50,7 +50,7 @@ Hasil latihan lain: salt hook 0x1957 (6.487 percobaan, mining instan), alamat ho
 | USDG | `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` |
 | Penerima fee layanan | `0x58Cd82a008cB9a6c0c605991b40a09BD6aa1a6fC` |
 | Fee layanan | 49 USDG (49.000.000 mentah), kekal |
-| Seed minimum awal | 100 USDG; rentang kekal 10 sampai 1.000 USDG; jeda 2 hari; kedaluwarsa 7 hari; hanya lewat governance `0x5518…505d` |
+| Seed minimum awal | **20 USDG** (keputusan lead 16 Des: tetap 20 USDG, tidak perlu dinaikkan lagi kecuali nanti diperlukan lewat 6.1); rentang kekal 10 sampai 1.000 USDG; jeda 2 hari; kedaluwarsa 7 hari; hanya lewat governance `0x5518…505d` |
 | Parameter lelang | lead 600 s, settle 900 s, 512 siklus, 25 order, pembagi order minimum 100 |
 | Bit alamat hook | `0x2cc0` (tanpa callback remove-liquidity) |
 
@@ -93,7 +93,7 @@ C:\Users\sifaq\.foundry\bin\forge.exe script script/v7/DeployV7.s.sol --root con
 
 - [ ] `deployments/v7/mainnet-4663.json` ada dan 10 alamatnya punya kode.
 - [ ] Alamat hook berakhir dengan bit `0x2cc0` (`address & 0x3fff == 0x2cc0`) dan `getHookPermissions()` tanpa remove.
-- [ ] `hook.factory() == factory`, `factory.hook() == hook`, `registry.auctionFactoryModule() == module`, `factory.serviceFee() == 49e6`, `factory.minSeedUsdg() == 100e6`, `serviceRecipient == 0x58Cd…a6fC`, `hook.auctionRegistry() == registry` (semua sudah diperiksa `_postconditions` saat deploy; ulangi lewat `cast call`).
+- [ ] `hook.factory() == factory`, `factory.hook() == hook`, `registry.auctionFactoryModule() == module`, `factory.serviceFee() == 49e6`, `factory.minSeedUsdg() == 20e6` (opsional diubah lewat langkah 6.1 bila suatu saat diperlukan), `serviceRecipient == 0x58Cd…a6fC`, `hook.auctionRegistry() == registry` (semua sudah diperiksa `_postconditions` saat deploy; ulangi lewat `cast call`).
 - [ ] Runtime tiap kontrak sama dengan build di luar slot immutable: `node packages/v7/scripts/verify-exact.mjs --dry-run` (mode ini membaca chain dan membandingkan kode; tidak menghubungi Sourcify).
 - [ ] Tidak ada penulisan ke kontrak lama: transaksi deploy hanya membuat kontrak baru (periksa daftar transaksi deployer).
 - [ ] Hook tidak memegang token; factory tidak memegang token.
@@ -114,20 +114,40 @@ Gerbang: tahap 4 dan seterusnya tidak dimulai sebelum `verify-exact` hijau untuk
 
 ## 6. Pool resmi dari dompet lead (IZIN)
 
-Urutan: NVDA lebih dulu, lalu ANT, sebelum pembuatan publik dibuka. Tiap pool: fee 49 USDG + seed ≥ 101 USDG di sisi USDG (pembulatan membuat 100 diminta bisa terukur di bawah 100).
+Tiap pool: fee 49 USDG + seed di sisi USDG minimal 1 USDG di atas minimum factory saat itu (minimum dicek terhadap principal terukur, dan pembulatan bisa mengurangi sedikit). Selama minimum 20: pool uji dengan 21 USDG. Setelah minimum naik ke 100: 101 USDG. Skrip menolak jumlah di bawah `factory.minSeedUsdg() + 1 USDG`.
+
+Sebelum membuat pool, perhatikan:
+- Pembuatan pool **terbuka untuk siapa saja sejak factory ter-deploy**; tidak ada saklar untuk menutupnya. Selama minimum 20 USDG, orang lain bisa membuat pool NVDA, ANT, AAPL, atau TSLA lebih dulu dengan seed kecil.
+- Satu pasangan hanya satu pool, dan batas per transaksi (10% dari seed), jendela (40%), dan penutupan (5%) dikunci dari seed saat pembuatan. Pool dengan seed 21 USDG punya batas per transaksi sekitar 2,1 USDG di sesi reguler dan tidak bisa dinaikkan. Jadi pasangan yang ingin dipakai serius jangan dibuat dengan seed uji.
+
+Contoh di bawah memakai seed uji 21 USDG dan alamat NVDA; ganti token, id, jumlah, dan tick sesuai pasangan yang dipilih lead.
 
 ```powershell
 $env:V7_POOL_BROADCAST = "yes"
 $env:V7_POOL_CONFIRM = "I-CONFIRM-V7-OFFICIAL-POOL-4663"
 $env:V7_FACTORY = "<factory dari manifest>"; $env:V7_CREATOR = "<dompet lead>"
 $env:V7_STOCK = "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC"; $env:V7_STOCK_ID = "0x9d718288c84e1620400de986e2d65853512a357734ffcfb2565e15de427f8fe7"
-$env:V7_USDG_AMOUNT = "101000000"; $env:V7_STOCK_AMOUNT = "<mentah, 18 desimal>"; $env:V7_TICK = "223320"
+$env:V7_USDG_AMOUNT = "21000000"; $env:V7_STOCK_AMOUNT = "<mentah, 18 desimal>"; $env:V7_TICK = "223320"
 C:\Users\sifaq\.foundry\bin\forge.exe script script/v7/CreateOfficialPool.s.sol --root contracts --sig "run()" --rpc-url $env:RH_MAINNET_RPC_PRIMARY --account <keystore> --broadcast
 ```
 
 ANT: token `0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373`, id `0x20c51040b2883238f3a070778b4fafe3f42bf072e07d762511ffe4380643ecea`, tick sekitar 231780 (sekitar 85,8 USD per ANT); jumlah ANT disesuaikan harga hari itu. Pool ANT v7 memakai aturan standar 10/40/5 persen dari seed, dua kali lipat pool ANT lama (yang memakai setengahnya). Pool ANT lama tetap di tumpukan lama.
 - [ ] Sesudahnya: bukti pool seperti pool sekarang (swap kecil lewat router, quote Lens sama dengan hasil, keluar lewat PositionManager).
 - [ ] `lens.register(poolId)` untuk tiap pool.
+
+### 6.1 (Opsional) Ubah seed minimum lewat governance (IZIN)
+
+**Status:** Keputusan lead 16 Des: tetap di **20 USDG**, tidak perlu dinaikkan ke 100 USDG setelah deploy. Prosedur di bawah disimpan sebagai jalur opsional bila suatu saat lead ingin mengubah minimum (rentang 10–1.000 USDG). Perubahan baru berlaku 2 hari setelah diantrekan, dan pool yang sudah ada tidak terpengaruh.
+
+**Cara:**
+1. Siapkan calldata `queueMinSeed(100000000)` (100 USDG, 6 desimal) untuk factory dari manifest: `cast calldata "queueMinSeed(uint128)" 100000000`.
+2. Antrekan sebagai governance call di `SafetyControllerV2` `0x5518…505d`: `queueGovernanceCall(factory, calldata, deadline, ecdsaSignature, pqSignature)`, ditandatangani peran `GOVERNANCE` (ECDSA + PQ, satu leaf), dengan pola `scripts/deploy/mainnet-calendar-hybrid-lib.mjs`. Skrip operator khusus untuk v7 belum ditulis.
+3. Eksekusi operasi itu: `executeGovernanceCall(operationId)` (jeda controller 0, siapa saja boleh). Ini yang memanggil `factory.queueMinSeed`; jeda 2 hari mulai dari sini.
+4. Periksa: `factory.pendingMinSeed()` berisi `100000000`, `eta`, dan `expiry`.
+5. Setelah `eta` (2 hari) dan sebelum `expiry` (7 hari sesudah `eta`): siapa saja memanggil `factory.applyMinSeed()`. Tidak perlu tanda tangan. Bila lewat `expiry`, panggil `cancelExpiredMinSeed()` lalu ulangi dari langkah 2 (memakai leaf baru).
+6. Periksa: `factory.minSeedUsdg() == 100000000`.
+
+Jalur ini diuji di Foundry dengan governance yang di-prank: unit (`test_governanceRaisesTheMinimumFromTwentyToOneHundredAfterTwoDays`) dan fork (`test_F9_governanceRaisesTheMinimumAndOnlyLaterPoolsFeelIt`). Langkah 2 dengan tanda tangan asli belum pernah dijalankan.
 
 ## 7. Pengajuan dan pihak luar (IZIN, setelah exact match dan pool resmi)
 

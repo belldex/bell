@@ -193,15 +193,15 @@ contract BellSharedForkTest {
     }
 
     function _createNvda() internal returns (CreateResultV7 memory res, PoolKey memory key) {
-        // 101 USDG so the measured principal clears the 100 USDG minimum; NVDA side generous so USDG is the limiting side
-        CreateRequestV7 memory r = _request(creatorA, NVDA, NVDA_ID, 223320, 101e6, 1e18);
+        // 21 USDG so the measured principal clears the 20 USDG minimum; NVDA side generous so USDG is the limiting side
+        CreateRequestV7 memory r = _request(creatorA, NVDA, NVDA_ID, 223320, 21e6, 1e18);
         vm.prank(creatorA);
         res = factory.createAndSeed(r);
         key = PoolKey(Currency.wrap(USDG), Currency.wrap(NVDA), LPFeeLibrary.DYNAMIC_FEE_FLAG, 60, IHooks(address(hook)));
     }
 
     function _createAnt() internal returns (CreateResultV7 memory res, PoolKey memory key) {
-        CreateRequestV7 memory r = _request(creatorB, ANT, ANT_ID, 231780, 101e6, 2e18);
+        CreateRequestV7 memory r = _request(creatorB, ANT, ANT_ID, 231780, 21e6, 2e18);
         vm.prank(creatorB);
         res = factory.createAndSeed(r);
         key = PoolKey(Currency.wrap(USDG), Currency.wrap(ANT), LPFeeLibrary.DYNAMIC_FEE_FLAG, 60, IHooks(address(hook)));
@@ -215,7 +215,7 @@ contract BellSharedForkTest {
         require(address(factory.positionManager()) == POSITION_MANAGER, "factory pm");
         require(address(hook.poolManager()) == POOL_MANAGER, "hook pm");
         require(uint160(address(hook)) & 0x3fff == 0x2cc0, "mask");
-        require(factory.serviceFee() == 49e6 && factory.minSeedUsdg() == 100e6, "constants");
+        require(factory.serviceFee() == 49e6 && factory.minSeedUsdg() == 20e6, "constants");
     }
 
     function test_F2_poolIsCreatedOnTheCanonicalPoolManager() external {
@@ -225,7 +225,7 @@ contract BellSharedForkTest {
         require(hook.isRegistered(res.poolId), "registered");
         (uint160 sqrtP,,,) = IPoolManager(POOL_MANAGER).getSlot0(_id(key));
         require(sqrtP != 0, "initialised on the canonical manager");
-        require(res.seedPrincipal[0] >= 100e6, "principal clears the minimum");
+        require(res.seedPrincipal[0] >= 20e6, "principal clears the minimum");
         require(IERC20(USDG).balanceOf(SERVICE_RECIPIENT) - feeBefore == 49e6, "49 USDG fee");
         require(IERC20(USDG).balanceOf(address(factory)) == 0 && IERC20(NVDA).balanceOf(address(factory)) == 0, "factory holds nothing");
         require(IERC20(USDG).balanceOf(address(hook)) == 0, "hook holds nothing");
@@ -278,14 +278,11 @@ contract BellSharedForkTest {
 
     function test_F5_minimumSeedAndOnePoolPerPairAndNoDirectInitialize() external {
         if (!on) return;
-        // below the minimum: 99 USDG
-        CreateRequestV7 memory low = _request(creatorA, NVDA, NVDA_ID, 223320, 99e6, 1e18);
-        vm.prank(creatorA);
-        vm.expectRevert();
-        factory.createAndSeed(low);
+        // below the minimum: 19 USDG, rejected for that reason and no other
+        _expectSeedBelowMinimum(19e6, 20e6);
         // a good pool, then the same pair again
         (, PoolKey memory key) = _createNvda();
-        CreateRequestV7 memory again = _request(creatorA, NVDA, NVDA_ID, 223320, 101e6, 1e18);
+        CreateRequestV7 memory again = _request(creatorA, NVDA, NVDA_ID, 223320, 21e6, 1e18);
         vm.prank(creatorA);
         vm.expectRevert();
         factory.createAndSeed(again);
@@ -295,6 +292,46 @@ contract BellSharedForkTest {
         vm.expectRevert();
         IPoolManager(POOL_MANAGER).initialize(other, TickMath.getSqrtPriceAtTick(231780));
         key;
+    }
+
+    function _expectSeedBelowMinimum(uint128 usdgAmount, uint128 minimum) internal {
+        CreateRequestV7 memory low = _request(creatorA, NVDA, NVDA_ID, 223320, usdgAmount, 1e18);
+        vm.prank(creatorA);
+        try factory.createAndSeed(low) {
+            revert("a seed below the minimum was accepted");
+        } catch (bytes memory err) {
+            require(err.length == 68, "unexpected revert shape");
+            bytes4 selector;
+            uint256 principal;
+            uint256 required;
+            assembly ("memory-safe") {
+                selector := mload(add(err, 32))
+                principal := mload(add(err, 36))
+                required := mload(add(err, 68))
+            }
+            require(selector == BellSharedFactory.SeedBelowMinimum.selector, "rejected for another reason");
+            require(principal < minimum && required == minimum, "measured principal and minimum in the error");
+        }
+    }
+
+    function test_F9_governanceRaisesTheMinimumAndOnlyLaterPoolsFeelIt() external {
+        if (!on || address(halt) == address(0)) return; // skipped in the real-halt subclass (same stack, run once)
+        // governance of the live SafetyController is the controller itself; on the fork we call as it
+        vm.prank(SAFETY);
+        factory.queueMinSeed(100e6);
+        vm.expectRevert(BellSharedFactory.MinSeedNotReady.selector);
+        factory.applyMinSeed();
+        _expectSeedBelowMinimum(19e6, 20e6); // still the old minimum during the delay
+        vm.warp(block.timestamp + 2 days);
+        _mockInterval(NVDA_ID, 2); // two days later the real interval has ended
+        factory.applyMinSeed();
+        require(factory.minSeedUsdg() == 100e6, "raised to 100");
+        _expectSeedBelowMinimum(21e6, 100e6); // the launch-size seed no longer creates a pool
+        CreateRequestV7 memory ok = _request(creatorA, NVDA, NVDA_ID, 223320, 101e6, 1e18);
+        vm.prank(creatorA);
+        CreateResultV7 memory res = factory.createAndSeed(ok);
+        require(res.seedPrincipal[0] >= 100e6, "a pool at the new minimum is created");
+        vm.clearMockedCalls();
     }
 
     // ------------------------------------------------------------ two pools: isolation on the canonical PoolManager
@@ -572,7 +609,9 @@ contract BellSharedForkTest {
 
         PolicyView memory pv = hook.getPolicy(nw.poolId);
         uint256 usdgCap = pv.effectiveTradeCap[0];
-        uint256[5] memory amounts = [uint256(0.5e6), 2e6, usdgCap / 2, usdgCap, usdgCap + 1];
+        uint256 div = pv.phase == 2 ? 1 : (pv.phase == 1 || pv.phase == 3) ? 2 : pv.phase == 4 ? 4 : 5;
+        uint256 phaseCap = usdgCap / div;
+        uint256[5] memory amounts = [phaseCap / 5, phaseCap / 2, phaseCap, phaseCap + 1, usdgCap + 1];
         uint256 filled;
         uint256 rejected;
         for (uint256 i; i < amounts.length; ++i) {
@@ -610,7 +649,7 @@ contract BellSharedForkTest {
         view
         returns (CreateRequest memory r)
     {
-        CreateRequestV7 memory n = _request(creator, NVDA, NVDA_ID, 223320, 101e6, 1e18);
+        CreateRequestV7 memory n = _request(creator, NVDA, NVDA_ID, 223320, 21e6, 1e18);
         PoolConfig memory cfg = _oldProfile(address(oldFactory));
         cfg.token0 = USDG; cfg.token1 = NVDA; cfg.asset0 = USDG_ID; cfg.asset1 = NVDA_ID;
         cfg.tradeCap = t; cfg.windowCap = w; cfg.closureCap = c;
