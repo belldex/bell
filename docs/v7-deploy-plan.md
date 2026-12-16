@@ -1,6 +1,6 @@
-# BELL v7: rencana deploy mainnet (tahap 3), belum dijalankan
+# BELL v7.1: rencana deploy mainnet (tahap 3 — Dynamic Depth-Scaled Caps)
 
-15 Des 2026. Status: persiapan selesai, **tidak ada yang dikirim ke mainnet**. Semua langkah bertanda (IZIN) hanya boleh dijalankan setelah lead bilang jalan pada saat itu. Spek: `docs/v7-shared-hook-spec.md`. Aturan isolasi tetap: semua alamat baru, tidak ada tulisan ke kontrak yang ada.
+16 Des 2026. **Pembaruan v7.1:** Deploy v7.0 (`0xf53e…6cc0`, 0 pool dibuat, 0 pengajuan allowlist) diarsipkan ke `deployments/v7/mainnet-4663-v7.0-superseded.json`. Atas keputusan lead, v7.1 menambahkan **dynamic depth-scaled caps** (24 jam / >=4 sampel berjarak >=4 jam, kebal flash-LP, turun instan saat withdraw) sehingga pool bisa mulai dari seed kecil (`21 USDG`) lalu ditambah likuiditas bertahap sementara `maxIn` naik otomatis mengikuti depth 1%. Spek: `docs/v7-shared-hook-spec.md` (bagian 14). Aturan isolasi tetap: semua alamat baru, tidak ada tulisan ke kontrak yang ada.
 
 ## 0. Apa yang sudah ada
 

@@ -14,6 +14,7 @@ import {BalanceDelta, BalanceDeltaLibrary} from "@uniswap/v4-core/src/types/Bala
 import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "@uniswap/v4-core/src/types/BeforeSwapDelta.sol";
 import {ModifyLiquidityParams, SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
+import {FullMath} from "@uniswap/v4-core/src/libraries/FullMath.sol";
 import {
     PoolState, Buckets, PolicyView, Lifecycle, Mode, PoolClass, ReasonBits
 } from "../types/ProtocolTypes.sol";
@@ -40,6 +41,18 @@ struct PoolCfg {
     address token1;
     bytes32 asset0;
     bytes32 asset1;
+}
+
+/// @notice Per-pool seasoned depth state for dynamic caps (v7.1, 2 storage slots inside `Pool`).
+/// @dev Anti-flash-LP: increases require >= 24h and >= 4 spaced observations (>= 4h apart) after `lastAddBlock`,
+///      while withdrawals take effect immediately because `_caps` reads `min(liveL, settledLiquidity)` live.
+struct DepthState {
+    uint128 settledLiquidity;
+    uint128 candidateLiquidity;
+    uint64 epochStart;
+    uint64 lastSampleAt;
+    uint64 lastAddBlock;
+    uint8 samples;
 }
 
 /// @notice Input of `registerPool`, sent by the factory in the same transaction as `PoolManager.initialize`.
@@ -84,14 +97,20 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
     error HookPaused();
     error UnknownPool();
 
+    event DepthSettled(bytes32 indexed poolId, uint128 settledLiquidity);
+
     uint32 public constant apiVersion = 7;
     int24 public constant TICK_SPACING = 60;
-    bytes32 public constant POLICY_ID = keccak256("bell-shared-v1");
-    /// @dev Caps are derived from the measured seed principal (10% trade, 40% window, 5% closure).
+    bytes32 public constant POLICY_ID = keccak256("bell-shared-v7.1");
+    /// @dev Caps are derived from max(seed.principal, seasoned virtual depth / 20): 10% trade (= 1% move depth), 40% window, 5% closure.
     uint128 private constant TRADE_PCT = 10;
     uint128 private constant WINDOW_PCT = 40;
     uint128 private constant CLOSURE_PCT = 5;
     uint128 private constant MIN_SEED_RAW = 1_000;
+    uint64 public constant DEPTH_EPOCH_SECONDS = 86_400;
+    uint64 public constant DEPTH_SAMPLE_INTERVAL = 14_400;
+    uint8 public constant DEPTH_MIN_SAMPLES = 4;
+    uint256 private constant Q96 = 1 << 96;
     bytes32 private constant SNAPSHOT_TAG = keccak256("bell.shared.snapshot.v7");
 
     // ---- global immutables (same for every pool) ----
@@ -127,6 +146,7 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         Buckets buckets;
         SeedContext seed;
         mapping(uint64 closureNonce => uint128[2] gross) episodeGross;
+        DepthState depth;
     }
 
     /// @dev The ONLY mutable storage of this contract. Accessed only through `_ref`.
@@ -312,6 +332,7 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         bytes32 id = PoolId.unwrap(key.toId());
         Pool storage p = _pool(id);
         if (p.state.lifecycle == uint8(Lifecycle.LIVE) || p.state.lifecycle == uint8(Lifecycle.STAGED)) {
+            _observeDepth(id, p, true);
             return (IHooks.afterAddLiquidity.selector, BalanceDeltaLibrary.ZERO_DELTA);
         }
         if (!p.seed.modificationPending || p.seed.provider != sender || p.seed.captured) revert BadSeed();
@@ -388,6 +409,7 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         // v7.0: no oracle-update envelope. It would write to the existing SessionRegistry (isolation rule 1).
         if (hookData.length != 0) revert ContextMismatch();
         _requireOpen(id);
+        _observeDepth(id, p, false);
         bytes32 callbackHash = _swapContextHash(sender, key, params, hookData);
         (uint160 preSqrtPriceX96,,,) = StateLibrary.getSlot0(poolManager, key.toId());
         IBellSwapEvaluator.Snapshot memory snapshot = policyOracle.prepareSwap(
@@ -512,7 +534,7 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         uint128[2] memory principal = p.seed.principal;
         if (principal[0] < MIN_SEED_RAW || principal[1] < MIN_SEED_RAW) revert BadSeed();
         // Derived caps satisfy the closure-cap bound by construction; check it against the evaluator anyway.
-        (uint128[2] memory trade, uint128[2] memory window, uint128[2] memory closure) = _caps(p);
+        (uint128[2] memory trade, uint128[2] memory window, uint128[2] memory closure) = _caps(poolId, p);
         uint128[2] memory maximumClosure = modeEvaluator.maximumClosureCap(trade, window, principal);
         if (closure[0] > maximumClosure[0] || closure[1] > maximumClosure[1]) revert BadSeed();
         if (block.timestamp > type(uint64).max || block.timestamp < PolicyConstants.REOPEN_MINIMUM_SEPARATION_SECONDS) {
@@ -548,7 +570,60 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
             if (activated) return stagedPolicy;
             return _evaluatePolicy(poolId, p, false).policy;
         }
+        _observeDepth(poolId, p, false);
         return _checkpoint(poolId, p);
+    }
+
+    /// @notice Permissionless observation checkpoint for one pool's seasoned active liquidity (v7.1 dynamic caps).
+    function syncDepth(bytes32 poolId) external returns (DepthState memory) {
+        Pool storage p = _pool(poolId);
+        if (p.state.lifecycle == uint8(Lifecycle.LIVE) || p.state.lifecycle == uint8(Lifecycle.STAGED)) {
+            _observeDepth(poolId, p, false);
+        }
+        return p.depth;
+    }
+
+    function _observeDepth(bytes32 id, Pool storage p, bool isAdd) private {
+        uint128 liveL = StateLibrary.getLiquidity(poolManager, PoolId.wrap(id));
+        DepthState storage d = p.depth;
+        if (liveL < d.settledLiquidity) d.settledLiquidity = liveL;
+        if (liveL < d.candidateLiquidity) d.candidateLiquidity = liveL;
+        uint64 curBlock = block.number > type(uint64).max ? type(uint64).max : uint64(block.number);
+        if (isAdd) {
+            d.lastAddBlock = curBlock;
+            return;
+        }
+        // Same-block add guard: an addLiquidity transaction can never start, sample, or promote an increase.
+        if (curBlock <= d.lastAddBlock) return;
+        uint64 nowTs = block.timestamp > type(uint64).max ? type(uint64).max : uint64(block.timestamp);
+        uint128 baseL = d.settledLiquidity > p.seed.liquidity ? d.settledLiquidity : p.seed.liquidity;
+        if (d.candidateLiquidity <= baseL) {
+            if (liveL > baseL) {
+                d.candidateLiquidity = liveL;
+                d.epochStart = nowTs;
+                d.lastSampleAt = nowTs;
+                d.samples = 1;
+            }
+            return;
+        }
+        // An upgrade is maturing: record spaced observations and promote after >= 24h & >= 4 spaced samples.
+        if (nowTs >= d.lastSampleAt + DEPTH_SAMPLE_INTERVAL) {
+            d.lastSampleAt = nowTs;
+            if (d.samples < type(uint8).max) d.samples += 1;
+        }
+        if (nowTs >= d.epochStart + DEPTH_EPOCH_SECONDS && d.samples >= DEPTH_MIN_SAMPLES) {
+            d.settledLiquidity = d.candidateLiquidity;
+            emit DepthSettled(id, d.settledLiquidity);
+            if (liveL > d.settledLiquidity) {
+                d.candidateLiquidity = liveL;
+                d.epochStart = nowTs;
+                d.lastSampleAt = nowTs;
+                d.samples = 1;
+            } else {
+                d.samples = 0;
+                d.epochStart = nowTs;
+            }
+        }
     }
 
     function activateStagedPool(bytes32 poolId) external returns (PolicyView memory policy) {
@@ -696,13 +771,31 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         return _configHash(c.token0, c.token1, c.asset0, c.asset1, c.poolClass);
     }
 
-    /// @dev Caps derived from the measured seed principal. Zero before the seed is captured.
-    function _caps(Pool storage p)
+    /// @dev Caps derived from max(seed.principal, seasoned 1%-move virtual depth * 10). Zero before the seed is captured.
+    function _caps(bytes32 id, Pool storage p)
         private
         view
         returns (uint128[2] memory trade, uint128[2] memory window, uint128[2] memory closure)
     {
         uint128[2] memory principal = p.seed.principal;
+        uint128 settled = p.depth.settledLiquidity;
+        if (settled != 0) {
+            uint128 liveL = StateLibrary.getLiquidity(poolManager, PoolId.wrap(id));
+            uint128 effL = liveL <= p.seed.liquidity ? 0 : (liveL < settled ? liveL : settled);
+            if (effL != 0) {
+                (uint160 sqrtP,,,) = StateLibrary.getSlot0(poolManager, PoolId.wrap(id));
+                if (sqrtP != 0) {
+                    // Exact 1% price-move depth is virtualReserve / 200; equivalent principal (where 10% = 1% depth) is virtualReserve / 20.
+                    uint256 eq0 = FullMath.mulDiv(effL, Q96, sqrtP) / 20;
+                    uint256 eq1 = FullMath.mulDiv(effL, sqrtP, Q96) / 20;
+                    uint256 maxP = type(uint128).max / 100;
+                    if (eq0 > maxP) eq0 = maxP;
+                    if (eq1 > maxP) eq1 = maxP;
+                    if (eq0 > principal[0]) principal[0] = uint128(eq0);
+                    if (eq1 > principal[1]) principal[1] = uint128(eq1);
+                }
+            }
+        }
         for (uint256 i; i < 2; ++i) {
             trade[i] = uint128(uint256(principal[i]) * TRADE_PCT / 100);
             window[i] = uint128(uint256(principal[i]) * WINDOW_PCT / 100);
@@ -731,7 +824,7 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         PoolState memory s = p.state;
         input.bellStart = s.bellStart;
         input.corporateUntil = s.corporateUntil;
-        (input.tradeCap, input.windowCap, input.closureCap) = _caps(p);
+        (input.tradeCap, input.windowCap, input.closureCap) = _caps(id, p);
         input.state = s;
     }
 
@@ -786,7 +879,11 @@ contract BellSharedHook is BaseHook, IBellEvents, IBellErrors {
         view
         returns (uint128[2] memory trade, uint128[2] memory window, uint128[2] memory closure)
     {
-        return _caps(_pool(poolId));
+        return _caps(poolId, _pool(poolId));
+    }
+
+    function depthState(bytes32 poolId) external view returns (DepthState memory) {
+        return _pool(poolId).depth;
     }
 
     function seedPrincipal(bytes32 poolId) external view returns (uint128[2] memory) {

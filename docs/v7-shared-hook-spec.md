@@ -805,7 +805,26 @@ Dipasang di PoolManager dan PositionManager resmi pada fork mainnet: tumpukan la
 | `test_A1_theRealCalendarArmsTheAuctionOnlyAtAClosedToOpenBoundary` | lulus | Pada saat dijalankan fase NVDA nyata adalah PRE (1) dan berikutnya REGULAR (2), jadi `armNext()` mengembalikan false dan lelang tetap IDLE tanpa penahanan, sesuai aturan. Bila dijalankan saat kalender nyata CLOSED menuju PRE atau OVERNIGHT, tes ini menuntut `armNext()` benar |
 | `test_A2_fullAuctionCycleOnTheForkWithAMockedCalendar` | lulus | Siklus penuh di PoolManager dan PositionManager resmi dengan factory, modul, registry, dan lelang v7 yang asli: arm, jendela order (swap ditahan), order beli dan jual, kunci saat buka, pemulihan pool, settle, klaim kedua pihak, saldo lelang nol, penahanan dilepas. **Jawaban kalender di-mock** |
 
-Yang tidak bisa diuji di fork dengan kalender nyata, dan kenapa: `CalendarRegistry` hanya menyimpan interval yang sedang aktif (`currentInterval` dan `nextInterval` yang diisi keeper), dan `vm.warp` tidak membuat interval berikutnya; di luar `[start, end)` interval itu pembacaan kalender gagal dan pool berhenti dengan alasan kalender hilang. Akibatnya di fork dengan kalender nyata hanya bisa diuji sesi yang sedang aktif (di sini PRE, dan 400 detik ke depan selama intervalnya belum berakhir); perpindahan PRE, REGULAR, POST, OVERNIGHT, CLOSED dan batas CLOSED ke PRE hanya diuji dengan kalender tiruan, di tes lokal (`BellSharedDifferential`, `BellSharedAuctionCycle`) dan di A2 di fork. Tes D1 menolak jalan bila interval nyata berakhir dalam 500 detik, supaya tidak lulus di atas kalender basi. Halt tidak dibandingkan di fork karena halt asli butuh tanda tangan hybrid; dibandingkan di tes lokal.
+## 14. Pembaruan v7.1 (16 Des 2026): Dynamic Depth-Scaled Caps
+
+Keputusan lead sebelum pembuatan pool pertama dan sebelum pengajuan allowlist Uniswap: tumpukan v7.0 (`0xf53e…6cc0`, 0 pool, diarsipkan ke `deployments/v7/mainnet-4663-v7.0-superseded.json`) diganti oleh **v7.1** agar pool dapat dimulai dari seed kecil (`21 USDG`) lalu ditambah likuiditas secara bertahap sambil `maxIn` ikut naik otomatis sesuai depth aktif.
+
+### 14.1 Mekanisme (`DepthState` per `poolId`, 2 slot di dalam `struct Pool`)
+- `struct DepthState`: `uint128 settledLiquidity`, `uint128 candidateLiquidity`, `uint64 epochStart`, `uint64 lastSampleAt`, `uint64 lastAddBlock`, `uint8 samples`. Tetap di dalam mapping tunggal `_pools[poolId]` (jumlah variabel storage `BellSharedHook` tetap **1**).
+- `POLICY_ID` dinaikkan ke `keccak256("bell-shared-v7.1")` agar `configHash` membedakan v7.1 dari v7.0.
+- **Anti flash-LP & anti griefing (tanpa admin):**
+  1. `_afterAddLiquidity` hanya mencatat `lastAddBlock = block.number` dan menurunkan `settled/candidate` bila `L_live` lebih kecil; tidak pernah memulai atau menaikkan kandidat di blok yang sama.
+  2. Fungsi permissionless `syncDepth(poolId)` (serta `refreshState(poolId)` dan `_beforeSwap`) mengamati `L_live = StateLibrary.getLiquidity(...)`:
+     - Bila `L_live < settledLiquidity` atau `L_live < candidateLiquidity`, keduanya langsung turun.
+     - Bila `block.number > lastAddBlock` dan belum ada kenaikan yang matang (`candidateLiquidity <= settledLiquidity`) dan `L_live > settledLiquidity`, jendela 24 jam dimulai (`epochStart = now`, `candidateLiquidity = L_live`, `samples = 1`).
+     - Selama kenaikan sedang matang, penambahan likuiditas oleh siapa pun tidak mereset `epochStart` (anti-griefing). Setiap jarak `>= 4 jam`, `samples` bertambah. Setelah `>= 24 jam` dan `samples >= 4`, `settledLiquidity` naik ke `candidateLiquidity` dan memancarkan `DepthSettled(poolId, settledLiquidity)`.
+- **Rumus cap & penurunan instan saat withdraw:**
+  - `L_eff = min(L_live, settledLiquidity)`.
+  - Cadangan virtual di harga spot: `eq0 = mulDiv(L_eff, Q96, sqrtP) / 20`, `eq1 = mulDiv(L_eff, sqrtP, Q96) / 20`.
+  - `principal[i] = max(seed.principal[i], eq[i])` (dibatasi `type(uint128).max / 100` anti overflow).
+  - Akibatnya `tradeCap (10%) = max(10% seed, depth gerak harga 1%)`, `windowCap (40%) = 4×`, `closureCap (5%) = 0.5×`. Saat pembuatan pool (`settledLiquidity == 0`), perilaku 100% identik dengan v7.0. Saat LP menarik likuiditas, `L_eff` langsung turun di swap/quote berikutnya tanpa menambah callback remove-liquidity (`0x2cc0` utuh).
+- **Konsumen (`BellSharedLens`):** langsung memantulkan cap dinamis tanpa perubahan kode karena membaca `hook.derivedCaps(poolId)` dan `hook.getPolicy(poolId)`.
+- **Bukti tes:** `BellSharedDynamicCap.t.sol` (6 tes) + `BellSharedIsolation.t.sol` (`POOL_SLOTS = 21`, aksi `syncDepth` dalam invarian 64×3.200 panggilan).dingkan di fork karena halt asli butuh tanda tangan hybrid; dibandingkan di tes lokal.
 
 ### 13.3 Hal yang berbeda dari spek atau perlu diketahui
 

@@ -12,7 +12,7 @@ import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 ///  (I2) the stored state of every other pool is byte-for-byte unchanged, and
 ///  (I3) the policy view of every other pool whose asset was not touched is unchanged.
 contract IsolationHandler is SharedFixture {
-    uint256 internal constant POOL_SLOTS = 19; // Pool struct size, from `forge inspect BellSharedHook storageLayout`
+    uint256 internal constant POOL_SLOTS = 21; // Pool struct size, from `forge inspect BellSharedHook storageLayout` (19 + 2 DepthState)
     uint256 internal constant EPISODE_OFFSET = 18;
 
     PoolRef[3] internal pools;
@@ -107,8 +107,17 @@ contract IsolationHandler is SharedFixture {
         _check(pi, fp, pv, true);
     }
 
+    function syncDepth(uint256 pi) external {
+        pi %= 3;
+        (bytes32[3] memory fp, bytes32[3] memory pv) = _snap();
+        vm.record();
+        try hook.syncDepth(pools[pi].id) {} catch {}
+        _check(pi, fp, pv, true);
+    }
+
     function passTime(uint256 s) external {
         vm.warp(block.timestamp + 1 + s % 4000);
+        vm.roll(block.number + 1);
         _resetCalendars(PHASE_REGULAR);
         ++actionCount;
     }
@@ -124,7 +133,7 @@ contract IsolationHandler is SharedFixture {
             fp[i] = keccak256(
                 abi.encode(
                     hook.state(id), hook.buckets(id), hook.episodeGross(id, 0), hook.episodeGross(id, 1), hook.episodeGross(id, 2),
-                    hook.seedPrincipal(id), hook.poolCfg(id)
+                    hook.seedPrincipal(id), hook.poolCfg(id), hook.depthState(id)
                 )
             );
             pv[i] = keccak256(abi.encode(hook.getPolicy(id)));

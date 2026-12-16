@@ -78,7 +78,7 @@
   "src/v7/BellSharedAuctionModule.sol": "0x8fa7ea4964a1e5678d15360c78e0cf9315f980efd6c3b24c9460692365a4c5f0",
   "src/v7/BellSharedAuctionRegistry.sol": "0x1f60a8ca7ca62ccb16576ad28bb512765aa092aae94be9b0bf9d44669ad03bad",
   "src/v7/BellSharedFactory.sol": "0x42302718edd93868e167d20f023ad814982c69cc7f08a1d7d9c6b20c6ab9277e",
-  "src/v7/BellSharedHook.sol": "0xfcd8d89d25c106082010f3d502b2e1a153282b6fa51da5b10f97a538511a957f",
+  "src/v7/BellSharedHook.sol": "0x7605da8c2e88dbfcb23072765f82444018765fe382dba6ae6858b87eb0be6b42",
   "src/v7/BellSharedLens.sol": "0x056cc5785f803c370baa0fe708d0a09c143ad3a1e6df3e2b4fda9fd6538477c5",
   "src/v7/BellSharedOpeningAuction.sol": "0x586eca41fa35511a55396fbe4ff8d357ff1f6658602159baab4fef487f68b2a2",
   "src/v7/BellSharedRouter.sol": "0x1af8bd0660418af151a14f47075440cb4554a56a260fcbc12374505982443c32",

@@ -29,6 +29,7 @@ interface Vm {
     }
 
     function warp(uint256 newTimestamp) external;
+    function roll(uint256 newHeight) external;
     function store(address target, bytes32 slot, bytes32 value) external;
     function load(address target, bytes32 slot) external view returns (bytes32);
     function getNonce(address account) external view returns (uint64);

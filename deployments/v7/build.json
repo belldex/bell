@@ -1,14 +1,14 @@
 {
   "BellSharedHook": {
-    "runtimeBytes": 20204,
-    "runtimeHash": "0x57698e41a7ffbbe66834e2d94e5a31b22d1dad644ba718aa86f036eac1ac9ea3",
-    "creationHash": "0xbf966b424fd38a25d79fa3606c016057916d3f303be1a8720fae95abe77a1604",
+    "runtimeBytes": 22548,
+    "runtimeHash": "0x1afb202f297fc2121dfe2d9e0124369699efeb9143f0d809c1d029c1453b93b4",
+    "creationHash": "0xb53988570c8fb6bef72bdd92fc9a46cc000fe1c30862fc2c598dccf7ad2115a4",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedFactory": {
     "runtimeBytes": 14153,
-    "runtimeHash": "0xa8144b865ad9c347b06f3b69e61fecfccdad5b3c35b29a3bb85e3f95492e2d92",
-    "creationHash": "0xa0ba2163a81895307a17ef184b015d012258745c5dcd2c7f593310bf6c64be06",
+    "runtimeHash": "0x674d6097699f8a90a8ac5002350b171d079f182782ac16f9641e79f3b3ad08a9",
+    "creationHash": "0x3a1a8d408a21829c27d5cc673f54a1e26e4f659c14583ab9e3f443ced245b658",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedValidator": {
@@ -19,14 +19,14 @@
   },
   "BellSharedRouter": {
     "runtimeBytes": 6307,
-    "runtimeHash": "0xaaad07bf751cd35b78c5112545b586d72ffd55be5c7b3ddcf35b6e1fd2834e2a",
-    "creationHash": "0x185e46cb1cf3485959c255ee3ee86d0e5e4836ee60ad4d3f8ee5958c2e8cc16b",
+    "runtimeHash": "0x82eab8a2f84c27dc914836a33916dd3af74b19ed631dd0f7df66bf6cbe0d1c95",
+    "creationHash": "0x972651375999a50c951732e80ac62e27d643b223b4b2c15a0bbf467636bc5bfb",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedLens": {
     "runtimeBytes": 23439,
-    "runtimeHash": "0x7e3dc68bf93a79f89118e5165069891648f0726e9f825631f2e07e55d9a595d6",
-    "creationHash": "0xe418a6f008290a809456bd4a9bdde4a89e7faf5f8633809f4270539b1b6fff27",
+    "runtimeHash": "0x8eeb882d961d6a2ad1002ff62f5b3e65f2f9120a23bd702c9228104ac268ed24",
+    "creationHash": "0x9fbf522ab19dfb7f2fb823511bd05f41f1da780a395a3fb598490273443be596",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedAuctionRegistry": {
@@ -37,8 +37,8 @@
   },
   "BellSharedAuctionModule": {
     "runtimeBytes": 18900,
-    "runtimeHash": "0x845a09eb31d2e6d20bab445999679d846290e2c13ebe50bfa558d80061b03466",
-    "creationHash": "0xba773b390d2a2932ef40def8045ef35925be5c3635828d7afa20c3884e759e52",
+    "runtimeHash": "0x37974314b478f822fbafe86479d4dce4565d5e7c9aa7fcf57c5003de494b6505",
+    "creationHash": "0xf17dbe8633dd4a767f6558cb95ac877e453131eb80c2bafc235d78e447b08346",
     "solc": "0.8.26+commit.8a97fa7a"
   },
   "BellSharedOpeningAuction": {
