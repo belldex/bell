@@ -70,7 +70,7 @@ contract DeployV7 {
     address internal constant SAFETY = 0x5518541aA2D4b45531d7a2506FA81FFdFb4d505d;
     address internal constant HALT_REGISTRY = 0xc7cD9dd031989536EfFB999BcA4cCc92e03F6A1B;
     address internal constant USDG = 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168;
-    address internal constant WETH = 0x0bD7d308f8e1639fab988DE18a8011f41EaCAd73;
+    address internal constant WETH = 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73;
     address internal constant SERVICE_RECIPIENT = 0x58Cd82a008cB9a6c0c605991b40a09BD6aa1a6fC;
     address internal constant NVDA = 0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC;
     bytes32 internal constant USDG_ID = 0xa10e095b46e9d8b30cd832fb710af91b7a265dcdf04d4e719938d33122c7b9f7;
@@ -236,6 +236,7 @@ contract DeployV7 {
         require(d.factory.minSeedFloor() == 10e6 && d.factory.minSeedCeil() == 1000e6, "minimum seed range");
         require(address(d.factory.safetyController()) == SAFETY, "governance source");
         require(address(d.lens.hook()) == address(d.hook), "lens");
+        require(WETH.code.length > 0 && d.router.canonicalWeth() == WETH, "weth wiring");
     }
 
     function _salt(bytes32 initHash, address create2Deployer) internal view returns (bytes32) {

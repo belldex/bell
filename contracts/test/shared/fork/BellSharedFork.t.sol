@@ -140,7 +140,7 @@ contract BellSharedForkTest {
         vm.setNonceUnsafe(address(this), n + 1); // the factory address was predicted at n + 1; do not depend on forge's nonce accounting
         factory = new BellSharedFactory(hook, POSITION_MANAGER, USDG, SERVICE_RECIPIENT, SAFETY, address(module));
         require(address(factory) == factoryAddress, "factory prediction");
-        router = new BellSharedRouter(IPoolManager(POOL_MANAGER), 0x0bD7d308f8e1639fab988DE18a8011f41EaCAd73);
+        router = new BellSharedRouter(IPoolManager(POOL_MANAGER), 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73);
         plain = new SPlainRouter(IPoolManager(POOL_MANAGER));
         _deal(USDG, creatorA, 2000e6);
         _deal(NVDA, creatorA, 10e18);
