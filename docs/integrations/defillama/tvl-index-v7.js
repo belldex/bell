@@ -32,9 +32,10 @@ const initialize = 'event Initialize(bytes32 indexed id, address indexed currenc
 
 async function tvl(api) {
   // 1. Legacy pools on BELL's separate PoolManager
-  const legacyCreated = (await Promise.all(
-    LEGACY_FACTORIES.map((target) => getLogs2({ api, target, eventAbi: poolCreated, fromBlock: LEGACY_FROM_BLOCK }))
-  )).flat()
+  const legacyCreated = []
+  for (const target of LEGACY_FACTORIES) {
+    legacyCreated.push(...await getLogs2({ api, target, eventAbi: poolCreated, fromBlock: LEGACY_FROM_BLOCK }))
+  }
   const legacyIds = new Set(legacyCreated.map((log) => log.poolId.toLowerCase()))
   const legacyInit = await getLogs2({ api, target: LEGACY_POOL_MANAGER, eventAbi: initialize, fromBlock: LEGACY_FROM_BLOCK, extraKey: 'bell-init' })
   const legacyPools = legacyInit
@@ -44,7 +45,7 @@ async function tvl(api) {
     await addUniV4PoolReserves({ api, pools: legacyPools, stateView: LEGACY_STATE_VIEW })
   }
 
-  // 2. BELL v7.1 pools on the canonical Uniswap v4 PoolManager
+  // 2. BELL v7.1 shared-hook pools on the canonical Uniswap v4 PoolManager
   const v7Created = await getLogs2({ api, target: V7_FACTORY, eventAbi: poolCreated, fromBlock: V7_FROM_BLOCK, extraKey: 'bell-v7-created' })
   const v7Ids = new Set(v7Created.map((log) => log.poolId.toLowerCase()))
   if (v7Ids.size > 0) {

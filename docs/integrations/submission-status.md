@@ -36,4 +36,8 @@ Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/lat
 - 13 Dec 2026 · DefiLlama fees and revenue: PR https://github.com/DefiLlama/dimension-adapters/pull/11921 (open, not merged).
 - 13 Dec 2026 · 0x · Custom Uniswap v4 Hook Request form (https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request): sent, page confirmed the ticket. No reply yet.
 - 13 Dec 2026 · 1inch · email to support@1inch.com asking for Pathfinder support: sent. No reply yet.
-- 1inch: support replied on 13 December asking for the NVDA/USDG pool id and depth; answered on 14 December, awaiting their reply.
+- 14–16 Dec 2026 · 1inch: Bruno confirmed Pathfinder reviews hooks one-by-one and nothing further is needed for technical review beyond live depth, volume, and execution price.
+- 17 Dec 2026 · Uniswap hooklist · v7.1 `BellSharedHook` (`0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`) on canonical `PoolManager`: issue https://github.com/Uniswap/hooklist/issues/12420 (open).
+- 17 Dec 2026 · First live BELL v7.1 `NVDA/USDG` pool created (`0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`, `createAndSeed` tx `0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af`) and test-swapped (`0xd012111b286ed448d98241183fe4cc4fc21b2139d3d98a8d52f6e5281434e300`).
+- 17 Dec 2026 · DefiLlama TVL v7.1 update: PR https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751 (open; #22686 merged 12 Dec).
+- 17 Dec 2026 · DefiLlama fees PR #11921 updated on branch `add-bell-pools` to index BELL v7.1 canonical swaps and `BellSharedFactory`; awaiting multi-day outside trading activity before pinging maintainer `@bheluga`.
