@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="apps/web/public/og/bell-protocol-banner.png" alt="BELL Protocol — Session-Aware AMM for Stock Tokens" width="100%" />
+
 # BELL PROTOCOL
 
 **Session-Aware AMM for Robinhood Chain Stock Tokens**

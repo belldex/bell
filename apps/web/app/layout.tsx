@@ -30,13 +30,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'BELL: Session-aware Robinhood Stock Token liquidity',
     description: 'An independent Uniswap v4 protocol for Robinhood Stock Token pools on Robinhood Chain Mainnet. Pools can follow a live external price check or trade on their own market price.',
-    images: ['/assets/hero-bell.jpg'],
+    images: [{ url: '/og/bell-protocol-banner.png', width: 1920, height: 1080, alt: 'BELL Protocol — Session-Aware AMM for Stock Tokens' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'BELL: Session-aware Robinhood Stock Token liquidity',
     description: 'An independent Uniswap v4 protocol for Robinhood Stock Token pools on Robinhood Chain Mainnet. Pools can follow a live external price check or trade on their own market price.',
-    images: ['/assets/hero-bell.jpg'],
+    images: ['/og/bell-protocol-banner.png'],
   },
 };
 
