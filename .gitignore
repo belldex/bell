@@ -40,8 +40,11 @@ contracts/cache-pq/
 contracts/out-nest/
 contracts/cache-nest/
 
-# developer briefs and the brief tracker, local only
+# developer briefs, Indonesian notes and local reports
 /briefs/
+/docs/reports/
+/docs/*-id.md
+/docs/cara-*.md
 contracts/out-perps/
 contracts/cache-perps/
 evidence/perps/*.log
