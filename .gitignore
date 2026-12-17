@@ -45,6 +45,11 @@ contracts/cache-nest/
 /docs/reports/
 /docs/*-id.md
 /docs/cara-*.md
+/docs/STATUS-BRIEF-1-2-3.md
+/docs/OWNER-FUNDING-CHECKLIST.md
+/docs/v7-deploy-plan.md
+/docs/v7-shared-hook-spec.md
+/docs/reviews/2026-10-26-review-hook-mask-deploy-tooling.md
 contracts/out-perps/
 contracts/cache-perps/
 evidence/perps/*.log
