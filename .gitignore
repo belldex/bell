@@ -42,6 +42,7 @@ contracts/cache-nest/
 
 # developer briefs, Indonesian notes and local reports
 /briefs/
+/devbrief1bell.md
 /docs/reports/
 /docs/*-id.md
 /docs/cara-*.md
@@ -50,6 +51,12 @@ contracts/cache-nest/
 /docs/v7-deploy-plan.md
 /docs/v7-shared-hook-spec.md
 /docs/reviews/2026-10-26-review-hook-mask-deploy-tooling.md
+
+# root logs and temporary scratch files
+/*.log
+/pool-final2-utf8.txt
+/tmp_*.mjs
+apps/web/.next-build.log
 contracts/out-perps/
 contracts/cache-perps/
 evidence/perps/*.log
