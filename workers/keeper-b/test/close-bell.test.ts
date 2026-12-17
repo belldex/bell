@@ -118,6 +118,16 @@ describe('close-bell Cloudflare worker with v6 Nest', () => {
     for (const date of ['2026-12-25','2026-12-26','2029-01-03']) expect(day(date)).toBeNull();
   });
 
+  it('skips a no-op arm and checks the second asset without wasting a transaction', async () => {
+    const timestamp = Date.parse('2026-12-17T16:00:00Z') / 1000;
+    const h = makeHarness({ timestamp, nvdaCloseTime: 0, antCloseTime: 0 });
+    h.client.simulateContract = async request => ({ request, result: request.address === ANT.address });
+    const result = await tick({ ...baseEnv, CLOSE_DAYS: 'market', CLOSE_MODE: 'execute' },
+      { client: h.client, wallet: h.wallet, log: () => {} });
+    expect(result).toBe('arm ANT: success');
+    expect(h.writes.map(x => x.to)).toEqual([ANT.address]);
+  });
+
   it('recurring closes simulate Nest without buying, approving or writing by default', async () => {
     const timestamp = Date.parse('2026-12-17T20:51:00Z') / 1000;
     const close = timestamp + 540;

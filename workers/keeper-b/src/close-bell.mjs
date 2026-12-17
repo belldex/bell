@@ -344,7 +344,11 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
       const { account, address, abi, functionName, args, quiet } = action;
       let request;
       try {
-        ({ request } = await pc.simulateContract({ account, address, abi, functionName, args }));
+        const simulation = await pc.simulateContract({ account, address, abi, functionName, args });
+        // The auction returns false outside REGULAR, on a calendar gap or when already armed.
+        // A successful eth_call alone does not mean that the transaction would change state.
+        if (functionName === 'armNext' && simulation.result !== true) continue;
+        request = simulation.request;
       } catch (e) {
         if (quiet) continue;
         throw e;
