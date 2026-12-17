@@ -34,10 +34,10 @@ test('public data agrees with the on-chain evidence for the first shared pool', 
   }
 });
 
-test('both new keeper paths ship in simulation mode', () => {
+test('both new keeper paths are configured in execute mode', () => {
   for (const [file, key] of [['wrangler', 'BELL_V7_RECOVERY'], ['wrangler.close', 'CLOSE_MODE']]) {
     const config = readFileSync('workers/keeper-b/' + file + '.jsonc', 'utf8');
     const values = [...config.matchAll(new RegExp('"' + key + '" *: *"([^"]+)"', 'g'))];
-    assert.deepEqual(values.map(v => v[1]), ['simulate']);
+    assert.deepEqual(values.map(v => v[1]), ['execute']);
   }
 });
