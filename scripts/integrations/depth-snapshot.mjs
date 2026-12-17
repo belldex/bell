@@ -17,12 +17,25 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const CHAIN_ID = 4663;
 const STATE_VIEW = '0x840da6739baebfe1bd3a6dfb2f8544883828d463'; // StateView of BELL's own PoolManager
 const POOL_MANAGER = '0x8b26FEfa276860592D45114Cb30B335DdDd87B56';
+const CANONICAL_POOL_MANAGER = '0x8366a39CC670B4001A1121B8F6A443A643e40951';
+const CANONICAL_STATE_VIEW = '0xf3334192d15450cdd385c8b70e03f9a6bd9e673b';
+const V7_HOOK = '0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0';
+const V7_LENS = '0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853';
 const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168';
+const KNOWN_STOCKS = {
+  '0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec': 'NVDA',
+  '0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373': 'ANT',
+  '0x322f0929c4625ed5bad873c95208d54e1c003b2d': 'TSLA',
+  '0xaf3d76f1834a1d425780943c99ea8a608f8a93f9': 'AAPL',
+};
 const POOLS = [
   { pair: 'NVDA/USDG', stock: 'NVDA', hook: '0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0', poolId: '0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef' },
   { pair: 'ANT/USDG', stock: 'ANT', hook: '0x5839006Fdb458b81e50d9d393A775c1B5F406cc0', poolId: '0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940' },
 ];
-const SEL = { slot0: '0xc815641c', liquidity: '0xfa6793d5', bitmap: '0x1c7ccb4c', tick: '0xcaedab54', config: '0x79502c55', decimals: '0x313ce567' };
+const SEL = {
+  slot0: '0xc815641c', liquidity: '0xfa6793d5', bitmap: '0x1c7ccb4c', tick: '0xcaedab54',
+  config: '0x79502c55', decimals: '0x313ce567', listPools: '0x68795862', lensConfig: '0xcc718f76',
+};
 const OUT = 'evidence/integrations/depth.json';
 const COPY = 'apps/web/components/integrate/depth.json';
 const HISTORY = 'evidence/integrations/depth-history.json';
@@ -109,26 +122,47 @@ function walk({ s, L, tick, ticks, target, down }) {
 
 const fmt = (raw, dec) => { const s = raw.toString().padStart(dec + 1, '0'); const i = s.slice(0, -dec); const f = s.slice(-dec).replace(/0+$/, ''); return f ? `${i}.${f}` : i; };
 
+async function discoverV7Pools() {
+  const raw = await call(V7_LENS, SEL.listPools).catch(() => '0x');
+  if (!raw || raw === '0x' || raw.length < 130) return [];
+  const ws = words(raw);
+  const len = Number(ws[1] ?? 0n);
+  const out = [];
+  for (let i = 0; i < len; i += 1) {
+    const poolId = `0x${ws[2 + i].toString(16).padStart(64, '0')}`;
+    const cfg = words(await call(V7_LENS, `${SEL.lensConfig}${poolId.slice(2)}`));
+    const token0 = addr(cfg[0]).toLowerCase();
+    const token1 = addr(cfg[1]).toLowerCase();
+    if (token0 !== USDG) continue;
+    const stock = KNOWN_STOCKS[token1] ?? token1.slice(0, 8);
+    out.push({ pair: `${stock}/USDG (v7.1)`, stock, hook: V7_HOOK, poolId, stateView: CANONICAL_STATE_VIEW, poolManager: CANONICAL_POOL_MANAGER, v7: true });
+  }
+  return out;
+}
+
 async function readPool(p) {
-  const cfg = words(await call(p.hook, SEL.config));
+  const sv = p.stateView ?? STATE_VIEW;
+  const cfg = p.v7
+    ? words(await call(V7_LENS, `${SEL.lensConfig}${p.poolId.slice(2)}`))
+    : words(await call(p.hook, SEL.config));
   const token0 = addr(cfg[0]); const token1 = addr(cfg[1]);
   if (token0.toLowerCase() !== USDG) throw new Error(`${p.pair}: expected USDG as token0, got ${token0}`);
   const spacing = Number(signed(cfg[14]));
   const tradeCapUsdg = cfg[15];
   const [d0, d1] = await Promise.all([call(token0, SEL.decimals), call(token1, SEL.decimals)]).then((r) => r.map((x) => Number(BigInt(x))));
-  const [sqrtP, tickWord] = words(await call(STATE_VIEW, `${SEL.slot0}${p.poolId.slice(2)}`));
+  const [sqrtP, tickWord] = words(await call(sv, `${SEL.slot0}${p.poolId.slice(2)}`));
   const tick = Number(signed(tickWord));
-  const L = words(await call(STATE_VIEW, `${SEL.liquidity}${p.poolId.slice(2)}`))[0];
+  const L = words(await call(sv, `${SEL.liquidity}${p.poolId.slice(2)}`))[0];
   // initialized ticks inside the window
   const lo = Math.floor((tick - WINDOW_TICKS) / spacing); const hi = Math.floor((tick + WINDOW_TICKS) / spacing);
   const ticks = [];
   for (let w = lo >> 8; w <= hi >> 8; w += 1) {
-    const map = words(await call(STATE_VIEW, `${SEL.bitmap}${p.poolId.slice(2)}${word(BigInt(w))}`))[0];
+    const map = words(await call(sv, `${SEL.bitmap}${p.poolId.slice(2)}${word(BigInt(w))}`))[0];
     for (let bit = 0; bit < 256; bit += 1) {
       if (!((map >> BigInt(bit)) & 1n)) continue;
       const c = w * 256 + bit;
       if (c < lo || c > hi) continue;
-      const net = signed(words(await call(STATE_VIEW, `${SEL.tick}${p.poolId.slice(2)}${word(BigInt(c * spacing))}`))[1]);
+      const net = signed(words(await call(sv, `${SEL.tick}${p.poolId.slice(2)}${word(BigInt(c * spacing))}`))[1]);
       ticks.push({ tick: c * spacing, net });
     }
   }
@@ -147,18 +181,23 @@ async function readPool(p) {
   return {
     pair: p.pair, poolId: p.poolId, hook: p.hook, stock: p.stock, token1, tickSpacing: spacing, tick, activeLiquidity: L.toString(),
     priceUsdgPerStock: stockPerUsdg > 0 ? Number((1 / stockPerUsdg).toPrecision(8)) : null,
-    initializedTicksInWindow: ticks.length, perTradeCapUsdg: fmt(tradeCapUsdg, d0), depth,
+    initializedTicksInWindow: ticks.length, perTradeCapUsdg: fmt(tradeCapUsdg, d0),
+    ...(p.v7 ? { poolManager: p.poolManager, stateView: sv, stack: 'v7.1' } : {}),
+    depth,
   };
 }
 
 async function build(blockNumber) {
   atBlock = `0x${blockNumber.toString(16)}`;
   const block = await rpc('eth_getBlockByNumber', [atBlock, false]);
+  const v7Pools = await discoverV7Pools();
+  const allPools = [...POOLS, ...v7Pools];
   const pools = [];
-  for (const p of POOLS) pools.push(await readPool(p));
+  for (const p of allPools) pools.push(await readPool(p));
   return {
     chainId: CHAIN_ID, block: blockNumber, time: new Date(Number(BigInt(block.timestamp)) * 1000).toISOString(),
     poolManager: POOL_MANAGER, stateView: STATE_VIEW,
+    ...(v7Pools.length ? { canonicalPoolManager: CANONICAL_POOL_MANAGER, canonicalStateView: CANONICAL_STATE_VIEW } : {}),
     method: 'USDG needed to move the pool price by 1 and 5 percent, from the pool\'s initialized ticks and active liquidity at one block. Before fees. The selling side is the stock amount valued in USDG at the current pool price.',
     pools,
   };

@@ -16,12 +16,20 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const POOL_MANAGER = '0x8b26FEfa276860592D45114Cb30B335DdDd87B56';
+const CANONICAL_POOL_MANAGER = '0x8366a39CC670B4001A1121B8F6A443A643e40951';
+const V7_LENS = '0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853';
 const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168';
+const KNOWN_STOCKS = {
+  '0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec': 'NVDA',
+  '0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373': 'ANT',
+  '0x322f0929c4625ed5bad873c95208d54e1c003b2d': 'TSLA',
+  '0xaf3d76f1834a1d425780943c99ea8a608f8a93f9': 'AAPL',
+};
 const SWAP_TOPIC = '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f';
 const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const POOLS = [
-  { pair: 'NVDA/USDG', poolId: '0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef', stock: '0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec' },
-  { pair: 'ANT/USDG', poolId: '0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940', stock: '0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373' },
+  { pair: 'NVDA/USDG', poolId: '0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef', stock: '0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec', poolManager: POOL_MANAGER },
+  { pair: 'ANT/USDG', poolId: '0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940', stock: '0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373', poolManager: POOL_MANAGER },
 ];
 const OUT = 'evidence/integrations/volume.json';
 const COPY = 'apps/web/components/integrate/volume.json';
@@ -81,21 +89,52 @@ const sample = await rpc('eth_getBlockByNumber', [hex(head - 200_000), false]);
 const perSecond = 200_000 / (Number(BigInt(headBlock.timestamp)) - Number(BigInt(sample.timestamp)));
 const from = Math.max(0, Math.floor(head - DAYS * 86400 * perSecond));
 
-const raw = await logs({ address: POOL_MANAGER, topics: [SWAP_TOPIC, POOLS.map((p) => p.poolId)] }, from, head);
+const words = (data) => { const h = data.slice(2); const out = []; for (let i = 0; i < h.length; i += 64) out.push(BigInt(`0x${h.slice(i, i + 64)}`)); return out; };
+const addrOf = (w) => `0x${w.toString(16).padStart(40, '0')}`;
+
+async function discoverV7Pools(atBlockHex) {
+  const raw = await rpc('eth_call', [{ to: V7_LENS, data: '0x68795862' }, atBlockHex]).catch(() => '0x');
+  if (!raw || raw === '0x' || raw.length < 130) return [];
+  const ws = words(raw);
+  const len = Number(ws[1] ?? 0n);
+  const out = [];
+  for (let i = 0; i < len; i += 1) {
+    const poolId = `0x${ws[2 + i].toString(16).padStart(64, '0')}`;
+    const cfgRaw = await rpc('eth_call', [{ to: V7_LENS, data: `0xcc718f76${poolId.slice(2)}` }, atBlockHex]);
+    const cfg = words(cfgRaw);
+    const token0 = low(addrOf(cfg[0]));
+    const token1 = low(addrOf(cfg[1]));
+    if (token0 !== USDG) continue;
+    const sym = KNOWN_STOCKS[token1] ?? token1.slice(0, 8);
+    out.push({ pair: `${sym}/USDG (v7.1)`, poolId, stock: token1, poolManager: CANONICAL_POOL_MANAGER });
+  }
+  return out;
+}
+
+const v7Pools = await discoverV7Pools(hex(head));
+const allPools = [...POOLS, ...v7Pools];
+const managers = [...new Set(allPools.map((p) => p.poolManager))];
+const raw = [];
+for (const pm of managers) {
+  const ids = allPools.filter((p) => p.poolManager === pm).map((p) => p.poolId);
+  raw.push(...await logs({ address: pm, topics: [SWAP_TOPIC, ids] }, from, head));
+}
 const swaps = [];
 for (const l of raw) {
-  const pool = POOLS.find((p) => low(p.poolId) === low(l.topics[1]));
+  const pool = allPools.find((p) => low(p.poolId) === low(l.topics[1]) && low(p.poolManager) === low(l.address));
+  if (!pool) continue;
   const tx = await rpc('eth_getTransactionByHash', [l.transactionHash]);
-  const a0 = signed(BigInt(`0x${l.data.slice(2, 66)}`)); // token0 is USDG in both pools
+  const a0 = signed(BigInt(`0x${l.data.slice(2, 66)}`)); // token0 is USDG in all covered pools
   swaps.push({ pair: pool.pair, wallet: low(tx.from), usdg: abs(a0), tx: l.transactionHash, block: Number(BigInt(l.blockNumber)) });
 }
 
 // Wallets not on the team list: has it moved USDG or the stock token directly with a team wallet?
 const others = [...new Set(swaps.map((s) => s.wallet))].filter((w) => !team.has(w));
 const linkedTo = new Map();
+const trackedTokens = [...new Set([USDG, ...allPools.map((p) => low(p.stock))])];
 for (const w of others) {
   const hits = new Set();
-  for (const token of [USDG, ...POOLS.map((p) => p.stock)]) {
+  for (const token of trackedTokens) {
     for (const topics of [[TRANSFER_TOPIC, topicOf(w)], [TRANSFER_TOPIC, null, topicOf(w)]]) {
       for (const l of await logs({ address: token, topics }, 0, head)) {
         const other = `0x${(topics[1] ? l.topics[2] : l.topics[1]).slice(26)}`;
@@ -119,7 +158,8 @@ for (const s of swaps) {
 }
 const report = {
   chainId: 4663, headBlock: head, from: { block: from }, days: DAYS, time: new Date(Number(BigInt(headBlock.timestamp)) * 1000).toISOString(),
-  pools: POOLS.map((p) => p.pair), poolManager: POOL_MANAGER,
+  pools: allPools.map((p) => p.pair), poolManager: POOL_MANAGER,
+  ...(v7Pools.length ? { canonicalPoolManager: CANONICAL_POOL_MANAGER } : {}),
   totals: Object.fromEntries(Object.entries(buckets).map(([k, [n, v]]) => [k, { swaps: n, usdg: units(v) }])),
   uniqueOutsideWallets: [...wallets.values()].filter((w) => w.kind === 'outside').length,
   wallets: [...wallets.values()].sort((a, b) => Number(b.usdgRaw - a.usdgRaw)).map((w) => ({ wallet: w.wallet, kind: w.kind, swaps: w.swaps, usdg: units(w.usdgRaw), firstBlock: w.first, lastBlock: w.last, tiedTo: w.via })),
