@@ -127,34 +127,49 @@ for (const pm of managers) {
   const ids = allPools.filter((p) => p.poolManager === pm).map((p) => p.poolId);
   raw.push(...await logs({ address: pm, topics: [SWAP_TOPIC, ids] }, from, head));
 }
+console.log(`Checking ${raw.length} swap events through block ${head}`);
 const swaps = [];
 for (const l of raw) {
   const pool = allPools.find((p) => low(p.poolId) === low(l.topics[1]) && low(p.poolManager) === low(l.address));
   if (!pool) continue;
   const tx = await rpc('eth_getTransactionByHash', [l.transactionHash]);
   const a0 = signed(BigInt(`0x${l.data.slice(2, 66)}`)); // token0 is USDG in all covered pools
-  swaps.push({ pair: pool.pair, wallet: low(tx.from), usdg: abs(a0), tx: l.transactionHash, block: Number(BigInt(l.blockNumber)) });
+  swaps.push({ pool, wallet: low(tx.from), usdg: abs(a0), tx: l.transactionHash, block: Number(BigInt(l.blockNumber)) });
 }
 
 // Wallets not on the team list: has it moved USDG or the stock token directly with a team wallet?
 const others = [...new Set(swaps.map((s) => s.wallet))].filter((w) => !team.has(w));
 const linkedTo = new Map();
 const trackedTokens = [...new Set([USDG, ...allPools.map((p) => low(p.stock))])];
-for (const w of others) {
-  const hits = new Set();
-  for (const token of trackedTokens) {
-    for (const topics of [[TRANSFER_TOPIC, topicOf(w)], [TRANSFER_TOPIC, null, topicOf(w)]]) {
-      for (const l of await logs({ address: token, topics }, 0, head)) {
-        const other = `0x${(topics[1] ? l.topics[2] : l.topics[1]).slice(26)}`;
-        if (team.has(low(other))) hits.add(team.get(low(other)));
-      }
+// Restrict both indexed topics at the RPC. This avoids a full transfer-history scan per wallet and token.
+console.log(`Checking transfers for ${others.length} wallets`);
+const teamTopics = [...team.keys()].map(topicOf);
+for (let i = 0; i < others.length && teamTopics.length; i += 32) {
+  const batch = others.slice(i, i + 32).map(topicOf);
+  for (const topics of [[TRANSFER_TOPIC, batch, teamTopics], [TRANSFER_TOPIC, teamTopics, batch]]) {
+    for (const log of await logs({ address: trackedTokens, topics }, 0, head)) {
+      const [, from, to] = log.topics.map(t => low(`0x${t.slice(-40)}`));
+      const [wallet, member] = team.has(from) ? [to, from] : [from, to];
+      if (!team.has(member) || !batch.includes(topicOf(wallet))) throw new Error('Invalid transfer filter result');
+      const hits = linkedTo.get(wallet) ?? [];
+      if (!hits.includes(team.get(member))) hits.push(team.get(member));
+      linkedTo.set(wallet, hits);
     }
   }
-  if (hits.size) linkedTo.set(w, [...hits]);
 }
 
 const kind = (w) => (team.has(w) ? 'team' : linkedTo.has(w) ? 'linked' : 'outside');
-const units = (raw6) => (Number(raw6) / 1e6).toString();
+const units = (raw6) => `${raw6 / 1000000n}.${String(raw6 % 1000000n).padStart(6, '0')}`.replace(/\.?0+$/, '');
+const byPool = allPools.map(pool => {
+  const trades = swaps.filter(s => s.pool === pool);
+  const outside = trades.filter(s => kind(s.wallet) === 'outside');
+  const volume = rows => units(rows.reduce((sum, s) => sum + s.usdg, 0n));
+  return {
+    pair: pool.pair, poolId: pool.poolId, poolManager: pool.poolManager,
+    swaps: trades.length, usdg: volume(trades),
+    outsideSwaps: outside.length, outsideUsdg: volume(outside),
+  };
+});
 const buckets = { team: [0, 0n], linked: [0, 0n], outside: [0, 0n] };
 const wallets = new Map();
 for (const s of swaps) {
@@ -166,7 +181,7 @@ for (const s of swaps) {
 }
 const report = {
   chainId: 4663, headBlock: head, from: { block: from }, days: DAYS, time: new Date(Number(BigInt(headBlock.timestamp)) * 1000).toISOString(),
-  pools: allPools.map((p) => p.pair), poolManager: POOL_MANAGER,
+  pools: allPools.map((p) => p.pair), byPool, poolManager: POOL_MANAGER,
   ...(v7Pools.length ? { canonicalPoolManager: CANONICAL_POOL_MANAGER } : {}),
   totals: Object.fromEntries(Object.entries(buckets).map(([k, [n, v]]) => [k, { swaps: n, usdg: units(v) }])),
   uniqueOutsideWallets: [...wallets.values()].filter((w) => w.kind === 'outside').length,

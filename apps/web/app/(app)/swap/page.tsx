@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { parseUnits } from 'viem';
+import { useSharedQuote } from '@/lib/use-shared-quote';
+import { formatUnits, parseUnits } from 'viem';
 import { AlertTriangle, ArrowDownUp, CheckCircle2, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
 import { makeClients, useWallet } from '@/lib/wallet';
-import { EINSTEIN_HOOK, MAINNET, V7_MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, v7HookAbi, v7RouterAbi, type LivePool } from '@/lib/mainnet-live';
+import { EINSTEIN_HOOK, makeReadClient, MAINNET, V7_MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, v7HookAbi, v7RouterAbi, type LivePool } from '@/lib/mainnet-live';
 import { LogoSelect } from '@/components/ui/LogoSelect';
 import { AppLoadingState } from '@/components/app/AppLoadingState';
 import { SwapProgressModal, type SwapActionType } from '@/components/swap/SwapProgressModal';
@@ -22,13 +23,13 @@ function SwapInner() {
   const params = useSearchParams();
   const { account, status, wrongChain, connect, switchChain, provider } = useWallet();
   const [pools, setPools] = useState<LivePool[]>([]);
-  const [pool, setPool] = useState<LivePool | null>(null);
+  const [selectedPool, setPool] = useState<LivePool | null>(null);
   const [loading, setLoading] = useState(true);
   const [direction, setDirection] = useState(true);
   const [exactInput, setExactInput] = useState(true);
   const [amount, setAmount] = useState('');
   const [slippage, setSlippage] = useState(50);
-  const [quote, setQuote] = useState<{ amountIn: bigint; amountOut: bigint; maxIn: bigint; minOut: bigint; stamp: number } | null>(null);
+  const [simulation, setQuote] = useState<{ context: string; amountIn: bigint; amountOut: bigint; maxIn: bigint; minOut: bigint; stamp: number } | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
   const [allowance, setAllowance] = useState<bigint | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,8 +46,14 @@ function SwapInner() {
     setLoading(true);
     readSwapPools().then((items) => {
       if (!active) return;
-      setPools(items);
       const requestedPoolId = params.get('poolId')?.toLowerCase();
+      if (requestedPoolId && !items.some(item => item.poolId.toLowerCase() === requestedPoolId)) {
+        setPool(null);
+        setPools([]);
+        setError('The requested pool could not be loaded. Refresh to try again.');
+        return;
+      }
+      setPools(items);
       const requestedHook = params.get('hook')?.toLowerCase();
       setPool((current) => {
         if (requestedPoolId) return items.find((item) => item.poolId.toLowerCase() === requestedPoolId) ?? items[0] ?? null;
@@ -59,42 +66,64 @@ function SwapInner() {
     return () => { active = false; };
   }, [params, refreshKey]);
 
-  const input = pool?.legs[direction ? 0 : 1];
-  const output = pool?.legs[direction ? 1 : 0];
+  const input = selectedPool?.legs[direction ? 0 : 1];
+  const output = selectedPool?.legs[direction ? 1 : 0];
   const zeroForOne = direction;
-  const isV7 = pool?.stack === 'v7.1';
-  const activeRouter = pool?.routerAddress ?? MAINNET.router;
+
   const rawSpecified = useMemo(() => {
     const token = exactInput ? input : output;
-    try { return token && amount ? parseUnits(amount, token.decimals) : 0n; } catch { return 0n; }
+    try {
+      if (!token || !amount || (amount.split('.')[1]?.length ?? 0) > token.decimals) return 0n;
+      const raw = parseUnits(amount, token.decimals);
+      return raw > (1n << 128n) - 1n ? 0n : raw;
+    } catch { return 0n; }
   }, [amount, exactInput, input, output]);
-  // The router pulls the input token with transferFrom, so a quote cannot even be simulated until
-  // the allowance exists. The old flow only revealed Approve after a successful quote, which made a
-  // fresh pool impossible to swap from the UI: simulate reverted on allowance, so Approve never
-  // appeared. Approve is now driven by the allowance itself, sized from the typed amount.
-  const approvalAmount = quote?.maxIn ?? (exactInput ? rawSpecified : 0n);
+  const { reading, failed } = useSharedQuote(selectedPool, direction, exactInput, rawSpecified, slippage, refreshKey);
+  const pool = selectedPool && reading ? { ...selectedPool, policy: reading.policy, funded: reading.funded } : selectedPool;
+  const isV7 = pool?.stack === 'v7.1';
+  const activeRouter = pool?.routerAddress ?? MAINNET.router;
+  const context = [account, wrongChain, pool?.poolId, direction, exactInput, rawSpecified, slippage, refreshKey, pool?.policy.phase, pool?.policy.canSwap].join(':');
+  // Only the router simulation authorizes the submit button. A Lens estimate never does.
+  const quote = simulation?.context === context && (!isV7 || reading?.estimate) ? simulation : null;
+  const preview = quote ?? reading?.estimate;
+  const blocked = isV7 && (!reading?.estimate || !reading.policy.canSwap || !reading.funded || pool?.lifecycle === 3);
+  const approvalAmount = preview?.maxIn ?? (exactInput && !isV7 ? rawSpecified : 0n);
+  useEffect(() => { setQuote(null); }, [context]);
+  useEffect(() => {
+    if (!simulation) return;
+    const timer = setTimeout(() => setQuote(null), Math.max(0, simulation.stamp + 25000 - Date.now()));
+    return () => clearTimeout(timer);
+  }, [simulation]);
   const needsApproval = Boolean(
     account && allowance !== null && approvalAmount > 0n && allowance < approvalAmount,
   );
   const protectionFallback = Boolean(pool && pool.poolClass === 0 && (pool.policy.flags & 2) !== 0);
   const protectionLabel = !pool || pool.poolClass === 1 ? 'Not applicable' : protectionFallback ? 'AMM-only fallback' : 'Price protection active';
-  const needsPolicyCheckpoint = Boolean(pool && !pool.policy.canSwap
+  const needsPolicyCheckpoint = Boolean(pool && (!isV7 || reading) && !pool.policy.canSwap
     && (((pool.policy.reasonBits & (1n << 12n)) !== 0n)
       || (pool.policy.phase === 5 && pool.policy.mode === 2)));
 
+  const walletRead = useRef(0);
   const loadWalletState = useCallback(async () => {
+    const generation = ++walletRead.current;
     if (!account || !input || wrongChain) { setBalance(null); setAllowance(null); setWalletError(''); return; }
     try {
       if (!provider) throw new Error('Wallet provider is not available');
-      const { publicClient: connectedClient } = makeClients(provider);
+      const connectedClient = makeReadClient();
       const [b, a] = await Promise.all([
         connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'balanceOf', args: [account] }),
         connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'allowance', args: [account, activeRouter] }),
       ]);
+      if (generation !== walletRead.current) return;
       setBalance(b); setAllowance(a); setWalletError('');
-    } catch { setBalance(null); setAllowance(null); setWalletError('Could not read your balance. Check that your wallet is on Robinhood Chain, then press Refresh.'); }
+    } catch { if (generation !== walletRead.current) return; setBalance(null); setAllowance(null); setWalletError('Could not read your balance. Check that your wallet is on Robinhood Chain, then press Refresh.'); }
   }, [account, activeRouter, input, provider, wrongChain, refreshKey]);
-  useEffect(() => { void loadWalletState(); }, [loadWalletState]);
+  useEffect(() => {
+    setBalance(null);
+    setAllowance(null);
+    void loadWalletState();
+    return () => { walletRead.current++; };
+  }, [loadWalletState]);
 
   const buildUpdates = async () => {
     if (!pool || isV7) return [];
@@ -113,6 +142,7 @@ function SwapInner() {
   };
 
   const requestQuote = async () => {
+    if (blocked) return;
     if (!pool || !input || !output || rawSpecified <= 0n) throw new Error(`Enter a valid ${exactInput ? 'input' : 'output'} amount`);
     if (pool.lifecycle === 3) { setError('This pool is staged. Refresh its policy state; swaps unlock when the factory activates it.'); return; }
     if (wrongChain) throw new Error('Switch your wallet to Robinhood Chain Mainnet first');
@@ -147,7 +177,7 @@ function SwapInner() {
       const amountOut = BigInt(simulation.result[1]);
       const { maxIn, minOut } = calculateSwapBounds({ exactInput, amountIn, amountOut, slippageBps: slippage });
       if (minOut <= 0n) throw new Error('Router simulation returned zero minimum output');
-      setQuote({ amountIn, amountOut, maxIn, minOut, stamp: Date.now() });
+      setQuote({ context, amountIn, amountOut, maxIn, minOut, stamp: Date.now() });
       setMessage(`${protectionFallback ? 'Own-market fallback' : pool.poolClass === 1 ? 'Market price' : anchored ? 'External price check' : onchainFeed ? 'Live external price' : 'Live price'} simulation succeeded. Review ${exactInput ? 'minimum output' : 'maximum input'}, approve, then submit.`);
       await loadWalletState();
     } catch (e) { const err = e as Error & { shortMessage?: string }; setError(err.shortMessage ?? err.message ?? 'Could not quote this swap'); setMessage(''); }
@@ -155,7 +185,7 @@ function SwapInner() {
   };
 
   const approve = async () => {
-    if (!account || !input || approvalAmount <= 0n || !provider) return;
+    if (blocked || wrongChain || !account || !input || approvalAmount <= 0n || !provider) return;
     if (balance !== null && balance < approvalAmount) { setError(`Insufficient ${input.symbol} balance for the quoted maximum input.`); return; }
     setActionType('approve');
     setShowModal(true);
@@ -184,7 +214,7 @@ function SwapInner() {
   };
 
   const swap = async () => {
-    if (!account || !pool || !input || !quote || !provider) return;
+    if (blocked || wrongChain || needsApproval || allowance === null || !account || !pool || !input || !quote || !provider) return;
     if (Date.now() - quote.stamp > 25_000) { setError('Quote expired. Request a fresh quote before submitting.'); return; }
     const anchored = quoteSourceForPhase(pool.policy.phase) === 'anchor';
     const onchainFeed = quoteSourceForPhase(pool.policy.phase) === 'chainlink-feed';
@@ -251,30 +281,35 @@ function SwapInner() {
       <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink">Quote, approve, and swap through BellRouter.</h1>
       <p className="mt-3 max-w-3xl text-base text-muted">Every swap is simulated against the deployed hook before your wallet signs it. Fees, flow limits, pause state and closure budgets are enforced onchain.</p>
     </header>
+    {error && !pool && <p role="alert" className="text-sm text-warn">{error} <button type="button" className="underline" onClick={() => { setError(''); setRefreshKey(v => v + 1); }}>Refresh</button></p>}
     {loading && pools.length === 0 && !error && <AppLoadingState label="Reading the live pool directory" variant="cards" />}
     {!loading && pools.length === 0 && !error && <section className="border border-line bg-surface p-7"><h2 className="font-display text-2xl text-ink">Pick a pool to trade</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">This screen reads the live factory directory. Create a pool first and it appears here with its liquidity, fee and limits ready to trade.</p><Link href="/create" className="mt-5 inline-flex border border-ion/40 px-4 py-3 font-mono text-xs uppercase text-ion">Create a pool</Link></section>}
     {pools.length > 0 && pool && input && output && <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
       <section className="border border-line bg-surface p-5 sm:p-7">
         <label id="swap-live-pool-label" className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Live pool</label>
-        <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.poolId} className="mt-2" options={pools.map((item) => ({ value: item.poolId, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}${item.stack === 'v7.1' ? ' (v7.1)' : ''}`, detail: `${item.stack === 'v7.1' ? 'Canonical v4' : item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={(poolId) => { setPool(pools.find((item) => item.poolId === poolId) ?? null); setQuote(null); setError(''); }}/>
+        <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.poolId} className="mt-2" options={pools.map(item => item.poolId === pool.poolId ? pool : item).map((item) => ({ value: item.poolId, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}${item.stack === 'v7.1' ? ' (v7.1)' : ''}`, detail: `${item.stack === 'v7.1' ? 'Canonical v4' : item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.poolId === pool.poolId && isV7 && !reading ? (failed ? 'UNAVAILABLE' : 'CHECKING') : item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={(poolId) => { setPool(pools.find((item) => item.poolId === poolId) ?? null); setQuote(null); setError(''); }}/>
         {pool.hook === EINSTEIN_HOOK && <p className="mt-4 border border-line bg-bg-1 p-3 text-sm text-muted">This pool is very thin. Swap about 0.01 to 0.02 USDG; much larger amounts are rejected. You also need a little ETH on Robinhood Chain for gas.</p>}
         {pool.lifecycle === 3 && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">Pool is staged and not tradable yet. Refresh its policy state to check whether the factory has activated it.</p>}
         {pool.funded === false && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">This pool has no liquidity, so there is nothing to trade against. Add liquidity from Positions, or pick another pool.</p>}
         {protectionFallback && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">External price protection is currently unavailable. This pool is using its AMM price with a 1% fee and the strictest flow caps. The pool price can diverge from the stock price.</p>}
-        {needsPolicyCheckpoint && <div className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn"><p>{(pool.policy.reasonBits & (1n << 12n)) !== 0n ? 'Policy recovery needs a checkpoint. After the first checkpoint, wait at least 60 seconds for the next valid time observation, then checkpoint again.' : 'The hook needs to commit the scheduled CLOSED state before swaps can use the closed-session fallback.'}</p>{account && !wrongChain && <button type="button" disabled={busy} onClick={() => void checkpointPolicy()} className="mt-3 min-h-10 border border-warn/50 px-3 font-mono text-[10px] uppercase disabled:opacity-50">{busy ? 'Working…' : 'Checkpoint policy'}</button>}</div>}
+        {needsPolicyCheckpoint && <div className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn"><p>{(pool.policy.reasonBits & (1n << 12n)) !== 0n ? 'Recovery in progress. The keeper checks the pool automatically. Two checkpoints at least 60 seconds apart are required.' : 'The hook needs to commit the scheduled CLOSED state before swaps can use the closed-session fallback.'}</p>{account && !wrongChain && <button type="button" disabled={busy} onClick={() => void checkpointPolicy()} className="mt-3 min-h-10 border border-warn/50 px-3 font-mono text-[10px] uppercase disabled:opacity-50">{busy ? 'Working…' : 'Checkpoint policy'}</button>}</div>}
         <div className="mt-5 flex gap-2" role="group" aria-label="Swap amount mode"><button type="button" aria-pressed={exactInput} onClick={() => { setExactInput(true); setAmount(''); setQuote(null); }} className={`border px-3 py-2 font-mono text-[10px] uppercase ${exactInput ? 'border-ion text-ion' : 'border-line text-muted'}`}>Exact input</button><button type="button" aria-pressed={!exactInput} onClick={() => { setExactInput(false); setAmount(''); setQuote(null); }} className={`border px-3 py-2 font-mono text-[10px] uppercase ${!exactInput ? 'border-ion text-ion' : 'border-line text-muted'}`}>Exact output</button></div>
         <div className="mt-4 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="border border-line bg-bg-1 p-4"><label htmlFor="swap-amount" className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'You pay' : 'You receive'}</label><div className="mt-2 flex items-center gap-2"><input id="swap-amount" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')); setQuote(null); }} placeholder="0.0" className="num min-w-0 flex-1 bg-transparent text-2xl text-ink outline-none"/><b className="shrink-0 text-sm text-ink">{exactInput ? input.symbol : output.symbol}</b></div><p className="mt-2 truncate text-xs text-dim">Balance {balance === null ? 'connect wallet' : `${displayAmount(balance, input.decimals)} ${input.symbol}`}</p></div>
           <button type="button" onClick={() => { setDirection((v) => !v); setQuote(null); }} aria-label="Reverse swap direction" className="mx-auto my-1 sm:my-0 grid h-10 w-10 place-items-center self-center border border-line text-ion transition-transform hover:border-ion rotate-90 sm:rotate-0"><ArrowDownUp size={16}/></button>
-          <div className="border border-line bg-bg-1 p-4"><span className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'Estimated output' : 'Estimated input'}</span><p className="num mt-3 truncate text-xl text-ink">{quote ? displayAmount(exactInput ? quote.amountOut : quote.amountIn, exactInput ? output.decimals : input.decimals) : '—'}</p><p className="mt-2 truncate text-xs text-dim">{exactInput ? output.symbol : input.symbol}</p></div>
+          <div className="border border-line bg-bg-1 p-4"><span className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'Estimated output' : 'Estimated input'}</span><p className="num mt-3 truncate text-xl text-ink">{preview && !blocked ? displayAmount(exactInput ? preview.amountOut : preview.amountIn, exactInput ? output.decimals : input.decimals, 10) : '—'}</p><p className="mt-2 truncate text-xs text-dim">{exactInput ? output.symbol : input.symbol}</p></div>
         </div>
+        {isV7 && <p role="status" className="mt-3 break-words text-xs leading-relaxed text-muted">
+          {failed ? 'Unable to read this pool. Retrying automatically.' : !reading ? 'Checking live limits…'
+            : reading.reason ?? (quote && !blocked ? 'Router simulation complete.' : `Pool estimate · block ${reading.block.toLocaleString('en-US')}`)}
+        </p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><label className="font-mono text-[10px] uppercase text-dim">Max slippage</label><div className="flex gap-2">{[[10, '0.1%'], [50, '0.5%'], [100, '1%']].map(([bps, label]) => <button key={bps} type="button" aria-pressed={slippage === bps} onClick={() => { setSlippage(Number(bps)); setQuote(null); }} className={`border px-3 py-2 font-mono text-xs ${slippage === bps ? 'border-ion text-ion' : 'border-line text-muted'}`}>{label}</button>)}</div></div>
-        <div className="mt-5 space-y-2">{status !== 'connected' ? <button type="button" onClick={() => void connect()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90">Connect wallet</button> : wrongChain ? <button type="button" onClick={() => void switchChain(4663)} className="min-h-11 w-full border border-warn px-5 font-mono text-xs uppercase tracking-[0.08em] text-warn">Switch to Robinhood Chain</button> : pool.funded === false ? <button type="button" disabled className="min-h-11 w-full border border-line px-5 font-mono text-xs uppercase tracking-[0.08em] text-dim">Pool has no liquidity</button> : needsApproval ? <button type="button" disabled={busy} onClick={() => void approve()} className="min-h-11 w-full border border-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-ion transition-colors hover:bg-ion/10 disabled:opacity-50">{busy ? 'Approving…' : `Approve ${input.symbol}`}</button> : <button type="button" disabled={busy || rawSpecified <= 0n || pool.lifecycle === 3} onClick={() => void requestQuote()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-dim disabled:opacity-100">{pool.lifecycle === 3 ? 'Waiting for verified price' : busy ? 'Working…' : rawSpecified <= 0n ? 'Enter an amount' : quote ? 'Refresh quote' : 'Simulate swap'}</button>}
-          {quote && !needsApproval && <button type="button" disabled={busy || (balance !== null && balance < quote.maxIn)} onClick={() => void swap()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:opacity-50">Swap on Mainnet</button>}
+        <div className="mt-5 space-y-2">{status !== 'connected' ? <button type="button" onClick={() => void connect()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90">Connect wallet</button> : wrongChain ? <button type="button" onClick={() => void switchChain(4663)} className="min-h-11 w-full border border-warn px-5 font-mono text-xs uppercase tracking-[0.08em] text-warn">Switch to Robinhood Chain</button> : pool.funded === false ? <button type="button" disabled className="min-h-11 w-full border border-line px-5 font-mono text-xs uppercase tracking-[0.08em] text-dim">Pool has no liquidity</button> : isV7 && (blocked || allowance === null) ? <button type="button" disabled className="min-h-11 w-full border border-line px-4 text-sm text-dim">{failed ? 'Quote unavailable' : !reading ? 'Checking pool…' : !reading.policy.canSwap ? (reading.policy.mode === 3 ? 'Waiting for pool recovery' : 'Policy blocks this swap') : !rawSpecified ? 'Enter a valid amount' : reading.reason ? 'Adjust amount' : walletError ? 'Refresh wallet balance' : 'Checking allowance…'}</button> : needsApproval ? <button type="button" disabled={busy} onClick={() => void approve()} className="min-h-11 w-full border border-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-ion transition-colors hover:bg-ion/10 disabled:opacity-50">{busy ? 'Approving…' : `Approve ${input.symbol}`}</button> : <button type="button" disabled={busy || rawSpecified <= 0n || pool.lifecycle === 3} onClick={() => void requestQuote()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-dim disabled:opacity-100">{pool.lifecycle === 3 ? 'Waiting for verified price' : busy ? 'Working…' : rawSpecified <= 0n ? 'Enter an amount' : quote ? 'Refresh quote' : 'Simulate swap'}</button>}
+          {quote && !blocked && !needsApproval && <button type="button" disabled={busy || (balance !== null && balance < quote.maxIn)} onClick={() => void swap()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:opacity-50">Swap on Mainnet</button>}
         </div>
-        {needsApproval && (
+        {needsApproval && !blocked && (
           <p className="mt-3 text-xs leading-relaxed text-dim">
-            The router needs an allowance before it can price the swap. Approve {input.symbol}, then simulate.
+            {isV7 ? `Approve up to ${formatUnits(approvalAmount, input.decimals)} ${input.symbol} for router simulation. Review the final quote before swapping.` : `Approve ${input.symbol} to simulate the swap.`}
           </p>
         )}
         {/* Reopen progress monitor if closed */}
@@ -329,16 +364,17 @@ function SwapInner() {
             <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Onchain policy</h2>
             <button type="button" onClick={() => { setQuote(null); setError(''); setRefreshKey((v) => v + 1); }} className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase text-muted transition-colors hover:text-ink"><RefreshCw size={12}/>Refresh</button>
           </div>
-          <p className="mt-3 text-lg text-ink">{pool.lifecycle === 3 ? 'Staged · swaps unavailable' : pool.policy.canSwap ? 'Currently tradable' : 'Policy blocks this swap'}</p>
+          <p className="mt-3 text-lg text-ink">{isV7 && !reading ? (failed ? 'Policy unavailable' : 'Checking policy…') : pool.lifecycle === 3 ? 'Staged · swaps unavailable' : pool.policy.canSwap ? 'Currently tradable' : 'Policy blocks this swap'}</p>
           <dl className="mt-4 divide-y divide-line text-sm">
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Lifecycle</dt><dd className="text-right text-ink">{pool.lifecycle === 3 ? 'Staged' : 'Live'}</dd></div>
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Price protection</dt><dd className="text-right text-ink">{protectionLabel}</dd></div>
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Mode · phase</dt><dd className="text-right text-ink">{['Halted', 'Active', 'Market-free', 'Recovering', 'Setup'][pool.policy.mode] ?? pool.policy.mode} · {phaseLabel(pool.policy.phase)}</dd></div>
-            <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Pool fee</dt><dd className="text-right text-ink">{protectionFallback ? '1.000% fallback maximum' : quote ? 'Applied in router simulation' : 'Calculated onchain'}</dd></div>
+            <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Pool fee</dt><dd className="text-right text-ink">{reading ? `${(reading.fee / 10000).toFixed(2)}%` : protectionFallback ? '1.000% fallback maximum' : quote ? 'Applied in router simulation' : 'Calculated onchain'}</dd></div>
+            {isV7 && <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Max input now</dt><dd className="break-all text-right text-ink">{reading ? `${formatUnits(reading.maxIn, input.decimals)} ${input.symbol}` : '—'}</dd></div>}
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Per-trade cap</dt><dd className="text-right text-ink">{displayAmount(pool.policy.effectiveTradeCap[0], pool.legs[0].decimals)} {pool.legs[0].symbol} / {displayAmount(pool.policy.effectiveTradeCap[1], pool.legs[1].decimals)} {pool.legs[1].symbol}</dd></div>
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Rolling room</dt><dd className="text-right text-ink">{displayAmount(pool.policy.rollingRemaining[0], pool.legs[0].decimals)} {pool.legs[0].symbol} / {displayAmount(pool.policy.rollingRemaining[1], pool.legs[1].decimals)} {pool.legs[1].symbol}</dd></div>
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">{pool.policy.phase === 5 ? 'Stock reference' : 'Price input'}</dt><dd className="text-right text-ink">{protectionFallback ? 'Unavailable · own-market fallback' : pool.poolClass === 1 ? 'Pool market price' : quote ? 'Checked in simulation' : 'Checked by router'}</dd></div>
-            <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">{exactInput ? 'Minimum received' : 'Maximum paid'}</dt><dd className="text-right text-ink">{quote ? exactInput ? `${displayAmount(quote.minOut, output.decimals)} ${output.symbol}` : `${displayAmount(quote.maxIn, input.decimals)} ${input.symbol}` : '—'}</dd></div>
+            <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">{exactInput ? 'Minimum received' : 'Maximum paid'}</dt><dd className="text-right text-ink">{preview && !blocked ? exactInput ? `${displayAmount(preview.minOut, output.decimals, 10)} ${output.symbol}` : `${displayAmount(preview.maxIn, input.decimals, 10)} ${input.symbol}` : '—'}</dd></div>
             <div className="flex items-baseline justify-between gap-3 py-2"><dt className="shrink-0 text-dim">Valid until</dt><dd className="text-right text-ink">{pool.policy.validUntil ? new Date(Number(pool.policy.validUntil) * 1000).toLocaleString() : '—'}</dd></div>
           </dl>
         </section>

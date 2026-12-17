@@ -41,3 +41,15 @@ test('both new keeper paths are configured in execute mode', () => {
     assert.deepEqual(values.map(v => v[1]), ['execute']);
   }
 });
+
+test('per-manager volume reconciles with every wallet bucket in micro-USDG', () => {
+  const { byPool, totals, pools } = json('evidence/integrations/volume.json');
+  const units = s => BigInt(s.split('.')[0]) * 1000000n + BigInt((s.split('.')[1] ?? '').padEnd(6, '0'));
+  const sum = (rows, fn) => rows.reduce((n, row) => n + BigInt(fn(row)), 0n);
+  assert.deepEqual(byPool.map(p => p.pair), pools);
+  assert.equal(new Set(byPool.map(p => p.poolManager + p.poolId)).size, byPool.length);
+  assert.equal(sum(byPool, p => p.swaps), sum(Object.values(totals), t => t.swaps));
+  assert.equal(sum(byPool, p => units(p.usdg)), sum(Object.values(totals), t => units(t.usdg)));
+  assert.equal(sum(byPool, p => units(p.outsideUsdg)), units(totals.outside.usdg));
+  assert.equal(sum(byPool, p => p.outsideSwaps), BigInt(totals.outside.swaps));
+});

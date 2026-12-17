@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/primitives';
 import { TokenPair } from '@/components/ui/TokenLogo';
 import { AppLoadingState } from '@/components/app/AppLoadingState';
 import { PositionActionModal, type PositionOperation } from '@/components/positions/PositionActionModal';
-import { MAINNET, V7_MAINNET, STATE_VIEW, readLivePools, type LivePool, tokenAbi } from '@/lib/mainnet-live';
+import { MAINNET, V7_MAINNET, STATE_VIEW, makeReadClient, readLivePools, type LivePool, tokenAbi } from '@/lib/mainnet-live';
 import legacyDirectory from '@/components/integrate/pools.json';
 import sharedDirectory from '@/components/integrate/depth.json';
 import { makeClients, useWallet } from '@/lib/wallet';
@@ -16,7 +16,7 @@ import { makeClients, useWallet } from '@/lib/wallet';
 import { buildPublicLpTransaction } from '../../../../../packages/protocol/src/lp-codec.mjs';
 
 // @ts-expect-error Shared browser-safe integer math.
-import { positionPoolId, principalAmounts, protectedMinimums } from '@/lib/position-math.mjs';
+import { positionCoverage, positionPoolId, principalAmounts, protectedMinimums } from '@/lib/position-math.mjs';
 // @ts-expect-error Same exact tick and liquidity math as pool creation.
 import { deriveLiquidityForSeed, tickToSqrtPriceX96 } from '../../../../../scripts/deploy/mainnet-pool-config.mjs';
 
@@ -29,6 +29,7 @@ const positionAbi = parseAbi([
   'function getSlot0(bytes32) view returns (uint160,int24,uint24,uint24)',
   'function seedPositionId() view returns (uint256)',
   'function seedPositionId(bytes32) view returns (uint256)',
+  'function balanceOf(address) view returns (uint256)',
   'function ownerOf(uint256 tokenId) view returns (address)',
   'function getPoolAndPositionInfo(uint256 tokenId) view returns ((address currency0,address currency1,uint24 fee,int24 tickSpacing,address hooks),uint256 info)',
   'function getPositionLiquidity(uint256 tokenId) view returns (uint128)',
@@ -68,7 +69,7 @@ function tickRange(info: bigint) {
   return [Number(BigInt.asIntN(24, (info >> 8n) & 0xffffffn)), Number(BigInt.asIntN(24, (info >> 32n) & 0xffffffn))] as const;
 }
 
-function slotPrice(client: ReturnType<typeof makeClients>['publicClient'], position: Position) {
+function slotPrice(client: ReturnType<typeof makeClients>['publicClient'] | ReturnType<typeof makeReadClient>, position: Position) {
   return client.readContract({
     address: position.pool.stack === 'v7.1' ? V7_MAINNET.stateView : STATE_VIEW,
     abi: positionAbi, functionName: 'getSlot0', args: [position.pool.poolId],
@@ -97,7 +98,7 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
     try {
       const { publicClient } = makeClients(wallet.provider);
       if (await publicClient.getChainId() !== MAINNET.chainId) throw new Error('Switch to Robinhood Chain.');
-      const [price] = await slotPrice(publicClient, position);
+      const [price] = await slotPrice(makeReadClient(), position);
       const principal = principalAmounts(position.liquidity * BigInt(percent) / 100n, price,
         tickToSqrtPriceX96(position.lower), tickToSqrtPriceX96(position.upper));
       const [a, b] = protectedMinimums(principal);
@@ -256,8 +257,9 @@ export default function PositionsPage() {
     if (!account || !provider || wallet.chainId !== MAINNET.chainId) { setLoading(false); return; }
     setLoading(true);
     try {
-      const { publicClient } = makeClients(provider);
-      if (await publicClient.getChainId() !== MAINNET.chainId) throw new Error('Wrong wallet network.');
+      const { publicClient: walletClient } = makeClients(provider);
+      const publicClient = makeReadClient();
+      if (await walletClient.getChainId() !== MAINNET.chainId) throw new Error('Wrong wallet network.');
       const directory = async () => {
         const response = await fetch(`${MAINNET.quoteUrl.replace(/\/quote$/, '/positions')}?owner=${account}`, {
           cache: 'no-store', signal: AbortSignal.timeout(10000),
@@ -268,14 +270,19 @@ export default function PositionsPage() {
         }
         return body.tokenIds.map((id: string) => BigInt(id)) as bigint[];
       };
-      const [live, legacy, incoming] = await Promise.all([
+      const managers = [MAINNET.positionManager, V7_MAINNET.positionManager];
+      const [live, legacy, incoming, counts] = await Promise.all([
         bounded(readLivePools()), bounded(directory()),
-        bounded(publicClient.getLogs({
+        bounded(walletClient.getLogs({
           address: V7_MAINNET.positionManager, fromBlock: 140142143n, toBlock: 'latest',
           event: parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)'),
           args: { to: account }, strict: true,
         })),
+        Promise.all(managers.map(address => bounded(publicClient.readContract({
+          address, abi: positionAbi, functionName: 'balanceOf', args: [account],
+        })))),
       ]);
+      if (request !== generation.current) return;
       const warnings: string[] = [];
       const pools: PositionPool[] = [...(live ?? [])];
       for (const p of knownPools()) {
@@ -285,9 +292,6 @@ export default function PositionsPage() {
       const include = (manager: Address, id: bigint) => {
         if (id > 0n) candidates.set(`${manager}:${id}`, { manager, id });
       };
-      if (!legacy || !incoming) warnings.push('Transfer history is incomplete. Look up a missing NFT by number.');
-      if (!live?.some(p => p.stack === 'v7.1')) warnings.push('Using published v7.1 pool IDs.');
-      if (!live?.some(p => p.stack !== 'v7.1')) warnings.push('Using published legacy pool IDs.');
       for (const id of legacy ?? []) include(MAINNET.positionManager, id);
       for (const log of incoming ?? []) include(V7_MAINNET.positionManager, log.args.tokenId);
       if (manualId) {
@@ -295,21 +299,29 @@ export default function PositionsPage() {
         include(V7_MAINNET.positionManager, BigInt(manualId));
         include(MAINNET.positionManager, BigInt(manualId));
       }
-      const seeds = await Promise.allSettled(pools.map(async pool => {
-        if (pool.stack === 'v7.1') {
-          include(V7_MAINNET.positionManager, await publicClient.readContract({
-            address: V7_MAINNET.hook, abi: positionAbi, functionName: 'seedPositionId', args: [pool.poolId],
-          }));
-        } else if (!legacy) {
-          include(MAINNET.positionManager, await publicClient.readContract({
-            address: pool.hook, abi: positionAbi, functionName: 'seedPositionId', args: [],
-          }));
-        }
-      }));
-      if (seeds.some(s => s.status === 'rejected')) warnings.push('Some seed IDs could not be checked.');
+      const unresolved = new Set<Address>();
+      // Bound concurrent seed requests and skip managers with no holdings.
+      for (let start = 0; start < pools.length; start += 3) {
+        if (request !== generation.current) return;
+        const batch = pools.slice(start, start + 3);
+        const seeds = await Promise.allSettled(batch.map(async pool => {
+          if (pool.stack === 'v7.1' && counts[1] !== 0n) {
+            include(V7_MAINNET.positionManager, await publicClient.readContract({
+              address: V7_MAINNET.hook, abi: positionAbi, functionName: 'seedPositionId', args: [pool.poolId],
+            }));
+          } else if (pool.stack !== 'v7.1' && !legacy && counts[0] !== 0n) {
+            include(MAINNET.positionManager, await publicClient.readContract({
+              address: pool.hook, abi: positionAbi, functionName: 'seedPositionId', args: [],
+            }));
+          }
+        }));
+        seeds.forEach((s, index) => {
+          if (s.status === 'rejected') unresolved.add(batch[index].stack === 'v7.1' ? managers[1] : managers[0]);
+        });
+      }
       const rows: Position[] = [];
       const list = Array.from(candidates.values());
-      let incomplete = false;
+      const owned = new Set<string>();
       for (let i = 0; i < list.length; i += 5) {
         if (generation.current !== request) return;
         await Promise.all(list.slice(i, i + 5).map(async ({ id, manager }) => {
@@ -317,6 +329,7 @@ export default function PositionsPage() {
           try {
             const owner = await publicClient.readContract({ ...nft, functionName: 'ownerOf' });
             if (owner.toLowerCase() !== account.toLowerCase()) return;
+            owned.add(`${manager}:${id}`);
             const [key, info] = await publicClient.readContract({ ...nft, functionName: 'getPoolAndPositionInfo' });
             const poolId = positionPoolId(key);
             const pool = pools.find(p => (p.stack === 'v7.1') === (manager === V7_MAINNET.positionManager)
@@ -327,11 +340,28 @@ export default function PositionsPage() {
             const liquidity = await publicClient.readContract({ ...nft, functionName: 'getPositionLiquidity' });
             const [lower, upper] = tickRange(info);
             rows.push({ id, manager, pool, liquidity, lower, upper });
-          } catch { if (String(id) !== manualId) incomplete = true; }
+          } catch { if (String(id) !== manualId) unresolved.add(manager); }
         }));
       }
       if (request !== generation.current) return;
-      if (incomplete) warnings.push('Some position reads failed.');
+      // Transfer logs include old and burned NFTs. Manager balances give an independent
+      // completeness check when log scans or historical seed reads are unavailable.
+      managers.forEach((manager, index) => {
+        const count = counts[index];
+        const found = rows.filter(row => row.manager === manager).length;
+        const verified = [...owned].filter(id => id.startsWith(manager + ':')).length;
+        const label = index ? 'Canonical' : 'Legacy';
+        const history = index ? incoming : legacy;
+        const coverage = positionCoverage({
+          count, found, verified, history, failed: unresolved.has(manager),
+          directory: live?.some(p => index ? p.stack === 'v7.1' : p.stack !== 'v7.1'),
+        });
+        if (coverage === 'incomplete') {
+          warnings.push(`${label} NFT scan incomplete. Refresh or look up a missing NFT by number.`);
+        } else if (coverage === 'published') {
+          warnings.push(`${label} pool directory unavailable. Only published BELL pools could be matched.`);
+        }
+      });
       if (manualId && !rows.some(row => String(row.id) === manualId)) warnings.push('Could not verify that NFT for this wallet.');
       setPositions(rows.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       setError(warnings.join(' '));

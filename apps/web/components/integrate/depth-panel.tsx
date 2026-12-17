@@ -98,14 +98,28 @@ export function DepthPanel() {
         <h3 className="dp-vol__title">Swaps in the last {volume.days} days</h3>
         <div className="up-table">
           <table>
-            <thead><tr><th>WALLETS</th><th>SWAPS</th><th>USDG TRADED</th></tr></thead>
+            <thead><tr><th>POOL</th><th>SWAPS</th><th>USDG TRADED</th><th>OUTSIDE USDG</th></tr></thead>
             <tbody>
-              <tr><td>Outside ({volume.uniqueOutsideWallets} wallet{volume.uniqueOutsideWallets === 1 ? '' : 's'})</td><td>{volume.totals.outside.swaps}</td><td>{volume.totals.outside.usdg}</td></tr>
-              <tr><td>Team and linked</td><td>{volume.totals.team.swaps + volume.totals.linked.swaps}</td><td>{(Number(volume.totals.team.usdg) + Number(volume.totals.linked.usdg)).toFixed(2)}</td></tr>
+              {volume.byPool.map(row => (
+                <tr key={row.poolManager + row.poolId}>
+                  <td><a href={`/swap/?poolId=${row.poolId}`}>{row.pair}</a></td>
+                  <td>{row.swaps}</td><td>{row.usdg}</td><td>{row.outsideUsdg}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <p className="up-fine depth__note">THROUGH {volume.time.slice(0, 16).replace('T', ' ')} UTC · {volume.pools.join(', ')} · BEFORE FEES. OUTSIDE MEANS NOT ON OUR TEAM LIST AND NO DIRECT USDG OR STOCK-TOKEN TRANSFER WITH A TEAM WALLET; WHERE A WALLET GOT ITS ETH IS NOT TRACED.</p>
+        <h3 className="dp-vol__title">Across all pools</h3>
+        <div className="up-table">
+          <table>
+            <thead><tr><th>WALLETS</th><th>SWAPS</th><th>USDG TRADED</th></tr></thead>
+            <tbody>
+              <tr><td>Outside ({volume.uniqueOutsideWallets} wallet{volume.uniqueOutsideWallets === 1 ? '' : 's'})</td><td>{volume.totals.outside.swaps}</td><td>{volume.totals.outside.usdg}</td></tr>
+              <tr><td>Team and linked</td><td>{volume.totals.team.swaps + volume.totals.linked.swaps}</td><td>{(Number(volume.totals.team.usdg) + Number(volume.totals.linked.usdg)).toLocaleString('en-US', { maximumFractionDigits: 6 })}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="up-fine depth__note">THROUGH {volume.time.slice(0, 16).replace('T', ' ')} UTC · BLOCK {volume.headBlock.toLocaleString('en-US')} · BEFORE FEES. OUTSIDE MEANS NOT ON OUR TEAM LIST AND NO DIRECT USDG OR STOCK-TOKEN TRANSFER WITH A TEAM WALLET; WHERE A WALLET GOT ITS ETH IS NOT TRACED.</p>
 
         {days.length > 1 && (
           <details className="dp-days">

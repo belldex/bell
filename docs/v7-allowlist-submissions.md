@@ -80,5 +80,5 @@ Per Bruno's replies (14 Dec & 16 Dec 2026):
 
 ## DefiLlama Adapters Status
 
-- **TVL adapter** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) is open for canonical v7.1 TVL alongside the legacy pools. As of 17 Dec 2026, [CodeRabbit](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751#issuecomment-7799097363) passed at `65e8ee5`. GitHub still requires a reviewer. No maintainer review was recorded.
-- **Fees Adapter (`DefiLlama/dimension-adapters`):** **PR #11921 OPEN** (code updated on branch `add-bell-pools` to index `BellSharedFactory` + canonical `PoolManager` swaps; **do NOT ping `@bheluga` yet** until several days of sustained outside-wallet trading volume accumulate on v7.1).
+- **TVL** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) merged on 17 Dec 2026 at 14:42:04 UTC. The public API still returned a pre-merge snapshot at the subsequent check. See [evidence and timestamps](./integrations/submission-status.md#submission-log).
+- **Fees** · [PR #11921](https://github.com/DefiLlama/dimension-adapters/pull/11921) remains open. [Commit 2c4f829](https://github.com/0xsiff/dimension-adapters/commit/2c4f8299dcd3ed6a6ade5dab2868a3bc6bf6c305) discloses the partial overlap with Uniswap v4 swap fees. Wait for regular trading from outside users over several days before contacting the maintainer again.

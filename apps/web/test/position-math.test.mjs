@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { principalAmounts, positionPoolId, protectedMinimums } from '../lib/position-math.mjs';
+import { positionCoverage, principalAmounts, positionPoolId, protectedMinimums } from '../lib/position-math.mjs';
 
 test('match all five pool key components on the canonical manager', () => {
   const key = {
@@ -19,4 +19,13 @@ test('principal rounds down, includes no fees and clamps to the active range', (
   assert.deepEqual(protectedMinimums([501n, 10000n]), [498n, 9950n]);
   assert.throws(() => protectedMinimums([0n, 10n]));
   assert.throws(() => principalAmounts(1n, 0n, 5n, 10n));
+});
+
+test('verify both manager balances independently before clearing partial history warnings', () => {
+  const scan = { count: 1n, found: 1, verified: 1, history: null, failed: true, directory: false };
+  assert.equal(positionCoverage(scan), 'complete');
+  assert.equal(positionCoverage({ ...scan, count: 2n }), 'incomplete');
+  assert.equal(positionCoverage({ ...scan, count: null }), 'incomplete');
+  assert.equal(positionCoverage({ ...scan, found: 0, history: [], failed: false }), 'published');
+  assert.equal(positionCoverage({ ...scan, count: 0n, found: 0, verified: 0 }), 'complete');
 });

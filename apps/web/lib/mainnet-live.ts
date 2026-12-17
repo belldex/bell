@@ -173,7 +173,7 @@ function dedupePools(pools: LivePool[]): LivePool[] {
   return orderPools([...byId.values()]);
 }
 
-function makeReadClient() {
+export function makeReadClient() {
   const wallet = getActiveWalletProvider() ?? getInjectedWalletProvider();
   const transports = [http('/rpc', { retryCount: 1 }), http(MAINNET.publicRpc), ...(wallet ? [custom(wallet)] : [])];
   return createPublicClient({ transport: fallback(transports) });
@@ -346,7 +346,10 @@ export function oracleUpdate(bundle: any) {
 
 export function displayAmount(amount: bigint, decimals: number, digits = 6) {
   const parts = formatUnits(amount, decimals).split('.');
-  return parts.length === 1 ? parts[0] : `${parts[0]}.${parts[1].slice(0, digits).replace(/0+$/, '')}`;
+  if (parts.length === 1) return parts[0];
+  const fraction = parts[1].slice(0, digits).replace(/0+$/, '');
+  if (fraction) return `${parts[0]}.${fraction}`;
+  return parts[0] === '0' && amount > 0n ? `<${formatUnits(1n, digits)}` : parts[0];
 }
 
 /**

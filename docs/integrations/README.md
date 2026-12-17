@@ -1,12 +1,19 @@
 # BELL Integration Pack
 
 **Network:** Robinhood Chain Mainnet · chain ID `4663`
-**Status:** BELL protocol contracts, the updated Worker, and six per-pool Lens contracts are deployed. All six Lens instances have an exact Sourcify source match. Third-party integration acceptance is not established.
-**Updated:** 10 November 2026
+Updated 17 December 2026. BELL supports legacy pools and canonical v7.1 pools. [Submission status](./submission-status.md) tracks each external review separately.
 
 This pack is for wallets, terminals, aggregators and indexers integrating BELL pools. It is a data and routing guide, not a promise that a pool has liquidity, that a quote will execute, or that a third party has accepted an integration.
 
-## Live data
+## Canonical v7.1
+
+Use [BellSharedLens](https://robinhoodchain.blockscout.com/address/0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853) on chain 4663. Discover IDs with `listPools()`, then call `config(poolId)`, `getPolicy(poolId)` and `quoteExactIn(poolId, zeroForOne, amountIn)` at the same block. The [deployment record](../v7-allowlist-submissions.md) lists the shared hook, router and canonical managers. One hook serves multiple pool IDs.
+
+- [Swap](https://bellstocks.tech/swap/) previews exact input with the Lens and exact output with the canonical Uniswap Quoter. The router simulation still requires sufficient allowance. The Lens input ceiling is distinct from a user's balance and slippage-adjusted maximum payment.
+- Refresh on session transitions. A recovering pool can return a valid fee and zero capacity until the second checkpoint. Only route a fresh, successful quote with sufficient available liquidity.
+- [Depth and volume](https://bellstocks.tech/integrate/#depth) reports 30-day swaps by manager and pool ID. Rebuild the [snapshot](../../evidence/integrations/volume.json) with `node scripts/integrations/volume-report.mjs --block <headBlock>` using an archive RPC. Outside classification checks direct transfers against the published list. It does not establish wallet independence.
+
+## Legacy live data
 
 The BELL keeper serves a public JSON pool directory:
 
@@ -24,7 +31,7 @@ GET https://bell-keeper-b.asysyifaq25.workers.dev/pools/{poolId}/receipts?limit=
 
 The response includes `Initialize`, `Swap` (including the fee field), and auction receipts with block number/hash, transaction hash, log index, decoded event arguments, and Blockscout links. `nextCursor` continues the pinned scan window. The endpoint uses bounded log windows and may return a clear unavailable response if a window exceeds the indexer's safety bound.
 
-## Check policy before routing
+## Legacy policy checks
 
 Obtain the pool's hook and Lens address from `/pools` and ask the Lens whether the exact input and direction are allowed:
 
@@ -57,9 +64,9 @@ if (!status.allowed) {
 
 `BellSwapLens` instances are immutable and bound to one hook/pool. A new pool needs its Lens address recorded in the pool directory before the status endpoint can answer for it. If no Lens is registered, the endpoint returns an explicit not-found response rather than guessing.
 
-## Routing and hook data
+## Legacy routing and hook data
 
-The production router is `BellRouter` at [`0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5`](https://robinhoodchain.blockscout.com/address/0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5). It validates the pool binding, request deadline/config hash, quote envelope and flow limits before the PoolManager swap.
+The legacy router is `BellRouter` at [`0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5`](https://robinhoodchain.blockscout.com/address/0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5). It validates the pool binding, request deadline/config hash, quote envelope and flow limits before the PoolManager swap.
 
 The hook source accepts empty `hookData` for an ordinary swap; non-empty data is used for encoded oracle updates. A Universal Router rehearsal with empty hook data remains **PLANNED / NOT VERIFIED**: no successful receipt is recorded, so source-level support alone does not establish end-to-end router compatibility.
 

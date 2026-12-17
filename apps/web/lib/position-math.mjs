@@ -20,3 +20,10 @@ export function protectedMinimums(principal) {
   if (bounds.some(value => value <= 0n)) throw new Error('This size or price cannot support two positive minimums. Check the range or choose a larger share.');
   return bounds;
 }
+
+// A complete set of verified BELL positions can prove coverage even without eth_getLogs.
+export function positionCoverage({ count, found, verified, history, failed, directory }) {
+  if (count !== null && BigInt(found) === count) return 'complete';
+  if (!history || failed || (count !== null && BigInt(verified) !== count)) return 'incomplete';
+  return verified > found && !directory ? 'published' : 'complete';
+}
