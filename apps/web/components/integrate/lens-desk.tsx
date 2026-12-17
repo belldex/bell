@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { createPublicClient, formatUnits, http, parseUnits, type Abi } from 'viem';
+import { createPublicClient, formatUnits, fallback, http, parseUnits, type Abi } from 'viem';
 import directory from './pools.json';
 import lens from './lens.json';
 import abi from '../../public/integrate/bell-unified-lens.abi.json';
@@ -37,14 +37,16 @@ const V7_CONFIG_ABI = [
         { name: 'calendarRegistry', type: 'address' },
         { name: 'safetyController', type: 'address' },
         { name: 'treasuryAdapter', type: 'address' },
-        { name: 'referenceAdapter', type: 'address' },
         { name: 'poolClass', type: 'uint8' },
-        { name: 'fee', type: 'uint24' },
+        { name: 'liquidityMode', type: 'uint8' },
+        { name: 'referenceMode', type: 'uint8' },
         { name: 'tickSpacing', type: 'int24' },
         { name: 'tradeCap', type: 'uint128[2]' },
         { name: 'windowCap', type: 'uint128[2]' },
         { name: 'closureCap', type: 'uint128[2]' },
         { name: 'policyId', type: 'bytes32' },
+        { name: 'referenceAdapter0', type: 'address' },
+        { name: 'referenceAdapter1', type: 'address' },
       ],
     }],
     stateMutability: 'view',
@@ -52,13 +54,13 @@ const V7_CONFIG_ABI = [
 ] as const;
 const SESSIONS = ['UNKNOWN', 'PRE-MARKET', 'REGULAR', 'AFTER HOURS', 'OVERNIGHT', 'CLOSED'];
 const REASONS: Record<string, [string, string]> = {
-  '0x8b60127a': ['PolicyBlocked', 'The market-hours policy says no right now. After a session change, anyone can call refreshState() on the hook.'],
+  '0x8b60127a': ['PolicyBlocked', 'The market-hours policy says no right now. After a session change, a checkpoint may be needed on the hook. Use refreshState(poolId) on v7.1 or refreshState() on legacy pools.'],
   '0xecb1f63f': ['TradeCapExceeded', 'Above the per-trade limit. Try the size in “could pass now”.'],
   '0xb37f7006': ['AuctionActive', 'The opening auction is holding the pool.'],
   '0xf56fec15': ['InvalidActualDelta', 'Nothing to give in that direction, or the size is too small to get any output.'],
   '0x357511e3': ['PricePathRejected', 'The price would move further than this session allows.'],
 };
-const client = createPublicClient({ transport: http(RPC) });
+const client = createPublicClient({ transport: fallback([http('/rpc', { retryCount: 0 }), http(RPC)]) });
 
 type DeskPool = {
   pair: string;

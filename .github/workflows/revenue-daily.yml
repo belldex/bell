@@ -25,6 +25,8 @@ jobs:
   snapshot:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      RPC_URL: ${{ secrets.RH_MAINNET_RPC_SECONDARY }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
@@ -42,6 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/revenue/verify-revenue.mjs --write
+          node scripts/revenue/verify-revenue.mjs
           files="evidence/revenue/proof.json apps/web/components/revenue/revenue-proof.json"
           if [ -z "$(git status --porcelain -- $files)" ]; then echo "nothing new"; exit 0; fi
           git config user.name "bell-keeper"

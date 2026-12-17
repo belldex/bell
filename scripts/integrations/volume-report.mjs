@@ -36,7 +36,7 @@ const COPY = 'apps/web/components/integrate/volume.json';
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const DAYS = Number(arg('days') ?? 30);
-const RPC = arg('rpc') ?? process.env.RPC_URL ?? 'https://rpc.mainnet.chain.robinhood.com';
+const RPC = arg('rpc') || process.env.RPC_URL || 'https://rpc.mainnet.chain.robinhood.com';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const low = (a) => a.toLowerCase();
 const hex = (n) => `0x${n.toString(16)}`;
@@ -56,7 +56,7 @@ async function rpc(method, params) {
       gap = Math.max(150, Math.floor(gap * 0.9));
       return body.result;
     } catch (e) {
-      if (e.range || attempt >= 6 || !(e.retry || e.name === 'TimeoutError' || e.name === 'TypeError')) throw e;
+      if ((e.range && !e.retry) || attempt >= 6 || !(e.retry || e.name === 'TimeoutError' || e.name === 'TypeError')) throw e;
       gap = Math.min(4000, gap * 2);
       await wait(gap);
     }
@@ -66,14 +66,14 @@ async function rpc(method, params) {
 /** getLogs over a long range: starts wide and halves the window whenever the endpoint refuses it. */
 async function logs(filter, from, to) {
   const out = [];
-  let span = 2_000_000;
+  let span = 10_000_000;
   for (let start = from; start <= to;) {
     const end = Math.min(to, start + span - 1);
     try {
       out.push(...await rpc('eth_getLogs', [{ ...filter, fromBlock: hex(start), toBlock: hex(end) }]));
       start = end + 1;
     } catch (e) {
-      if (!e.range || span <= 500) throw e;
+      if (e.retry || !e.range || span <= 500) throw e;
       span = Math.floor(span / 2);
     }
   }
@@ -83,20 +83,28 @@ async function logs(filter, from, to) {
 const teamFile = JSON.parse(readFileSync('config/integrations/team-wallets.json', 'utf8'));
 const team = new Map(teamFile.wallets.map((w) => [low(w.address), w.label]));
 
-const head = Number(BigInt(await rpc('eth_blockNumber', [])));
+if (Number(await rpc('eth_chainId', [])) !== 4663) throw new Error('Wrong chain');
+const head = Number(arg('block') || await rpc('eth_blockNumber', []));
 const headBlock = await rpc('eth_getBlockByNumber', [hex(head), false]);
-const sample = await rpc('eth_getBlockByNumber', [hex(head - 200_000), false]);
-const perSecond = 200_000 / (Number(BigInt(headBlock.timestamp)) - Number(BigInt(sample.timestamp)));
-const from = Math.max(0, Math.floor(head - DAYS * 86400 * perSecond));
+const cutoff = Number(headBlock.timestamp) - DAYS * 86400;
+// Variable block times make a blocks-per-second estimate drift by days.
+let from = 0, high = head;
+while (from < high) {
+  const mid = Math.floor((from + high) / 2);
+  const block = await rpc('eth_getBlockByNumber', [hex(mid), false]);
+  if (Number(block.timestamp) < cutoff) from = mid + 1;
+  else high = mid;
+}
 
 const words = (data) => { const h = data.slice(2); const out = []; for (let i = 0; i < h.length; i += 64) out.push(BigInt(`0x${h.slice(i, i + 64)}`)); return out; };
 const addrOf = (w) => `0x${w.toString(16).padStart(40, '0')}`;
 
 async function discoverV7Pools(atBlockHex) {
-  const raw = await rpc('eth_call', [{ to: V7_LENS, data: '0x68795862' }, atBlockHex]).catch(() => '0x');
-  if (!raw || raw === '0x' || raw.length < 130) return [];
+  const raw = await rpc('eth_call', [{ to: V7_LENS, data: '0x68795862' }, atBlockHex]);
+  if (!raw || raw.length < 130) throw new Error('Shared Lens returned no pool list');
   const ws = words(raw);
   const len = Number(ws[1] ?? 0n);
+  if (ws[0] !== 32n || ws.length !== len + 2) throw new Error('Invalid shared pool list');
   const out = [];
   for (let i = 0; i < len; i += 1) {
     const poolId = `0x${ws[2 + i].toString(16).padStart(64, '0')}`;

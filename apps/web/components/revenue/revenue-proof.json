@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 139533166,
-  "endTime": "2026-12-16T13:35:59Z",
+  "endBlock": 140338554,
+  "endTime": "2026-12-17T13:24:17Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -71,6 +71,11 @@
       "address": "0x86e770e2f2b7fb9511bc5901dcdec12e0b916a91",
       "serviceFee": "49.000000",
       "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
+    },
+    {
+      "address": "0x1564eba555b7a55ffd9a475bdb609fcf21065c84",
+      "serviceFee": "49.000000",
+      "recipient": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc"
     }
   ],
   "upstairs": {
@@ -81,18 +86,18 @@
   },
   "totals": {
     "poolServiceFees": {
-      "count": 8,
-      "usdg": "392.000000"
+      "count": 9,
+      "usdg": "441.000000"
     },
     "upstairsBlockFees": {
       "count": 1,
       "usdg": "0.000518"
     },
-    "revenueUsdg": "392.000518",
-    "unclassifiedCount": 27,
+    "revenueUsdg": "441.000518",
+    "unclassifiedCount": 30,
     "sentOutOfServiceAddressUsdg": "392.000000",
     "specialistRewardPoolUsdg": "0.050000",
-    "bellBurned": "18292922.310758309506902737"
+    "bellBurned": "19292922.310758309506902737"
   },
   "counted": [
     {
@@ -193,6 +198,17 @@
       "raw": "518",
       "usdg": "0.000518",
       "payer": "0xf3784048450e72596cd18bf079aed441894176e4"
+    },
+    {
+      "source": "pool-service-fee",
+      "tx": "0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af",
+      "block": 140142143,
+      "time": "2026-12-17T07:30:43Z",
+      "contract": "0x1564eba555b7a55ffd9a475bdb609fcf21065c84",
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "raw": "49000000",
+      "usdg": "49.000000",
+      "payer": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399"
     }
   ],
   "unclassified": [
@@ -438,6 +454,33 @@
       "time": "2026-12-15T21:04:08Z",
       "raw": "103743",
       "usdg": "0.103743"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "tx": "0x4f8081a9217336f5b8228953ddd0d2b7b6d3f5e6b447d2c9945502ceb323bff8",
+      "block": 140133314,
+      "time": "2026-12-17T07:14:13Z",
+      "raw": "5000000",
+      "usdg": "5.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "tx": "0x16d6c6c5722e0ec97636321343a0d915c1407adc995556db4c87bba37899c295",
+      "block": 140134103,
+      "time": "2026-12-17T07:15:39Z",
+      "raw": "245000000",
+      "usdg": "245.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x1564eba555b7a55ffd9a475bdb609fcf21065c84",
+      "tx": "0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af",
+      "block": 140142143,
+      "time": "2026-12-17T07:30:43Z",
+      "raw": "10",
+      "usdg": "0.000010"
     }
   ],
   "pools": [
@@ -518,6 +561,16 @@
       "tx": "0x65dc33a5e9a590dfa253a8d613c0fc519c31fe7a91c312df698af640ce0c0d14",
       "block": 121908958,
       "time": "2026-11-24T02:55:55Z",
+      "inDirectory": true,
+      "serviceFeePaid": true
+    },
+    {
+      "poolId": "0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f",
+      "factory": "0x1564eba555b7a55ffd9a475bdb609fcf21065c84",
+      "creator": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "tx": "0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af",
+      "block": 140142143,
+      "time": "2026-12-17T07:30:43Z",
       "inDirectory": true,
       "serviceFeePaid": true
     }
@@ -745,14 +798,24 @@
       "time": "2026-12-15T18:44:50Z",
       "raw": "1000000000000000000000000",
       "bell": "1000000.000000000000000000"
+    },
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0xe1f037b6763da89a3d7b707a35550a85ee67dd62134a7d713e39cfab21bffc21",
+      "block": 140128848,
+      "time": "2026-12-17T07:05:58Z",
+      "raw": "1000000000000000000000000",
+      "bell": "1000000.000000000000000000"
     }
   ],
   "summary": [
-    "Snapshot: block 139533166, 2026-12-16 13:35:59 UTC",
-    "Pools created: 8 × 49 USDG = 392.00 USDG",
+    "Snapshot: block 140338554, 2026-12-17 13:24:17 UTC",
+    "Pools created: 9 × 49 USDG = 441.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
-    "Total protocol revenue: 392.00 USDG",
-    "Unclassified transfers: 27, not counted",
+    "Total protocol revenue: 441.00 USDG",
+    "Unclassified transfers: 30, not counted",
     "Page: https://www.bellstocks.tech/revenue"
   ]
 }

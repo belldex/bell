@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import * as keeper from '../src/index.ts';
 import { refreshRecoveringPools } from '../src/index.ts';
 
 /**
@@ -24,5 +25,32 @@ describe('recovering pool refresh', () => {
     const result = await refreshRecoveringPools({}, { hooks: ['0x0000000000000000000000000000000000000001'] });
     expect(result.status).toBe('skipped');
     expect(String(result.reason)).toMatch(/signing key|RPC/);
+  });
+});
+
+describe('shared hook recovery', () => {
+  const target = '0x' + 'a'.repeat(64);
+  const policy = { canSwap: false, mode: 3, reasonBits: 4096n, validUntil: 1800n };
+  const state = { reopenCandidateAt: 1000n, oldValidUntil: 1800n };
+  it('skips early, blocked and already active checkpoints', () => {
+    expect(keeper.sharedRecoveryStep(policy, state, 1059)).toBe('waiting');
+    expect(keeper.sharedRecoveryStep(policy, state, 1060)).toBe('confirm');
+    expect(keeper.sharedRecoveryStep({ ...policy, reasonBits: 4098n }, state, 1060)).toBe('blocked');
+    expect(keeper.sharedRecoveryStep({ ...policy, canSwap: true }, state, 1060)).toBe('tradable');
+    expect(keeper.sharedRecoveryStep(policy, { ...state, reopenCandidateAt: 0n }, 1060)).toBe('start');
+  });
+  it('uses the pool id, skips writes by default and never confirms an unchanged checkpoint', async () => {
+    const client = {
+      getChainId: async () => 4663,
+      getBlock: async () => ({ timestamp: 1070n }),
+      readContract: async ({functionName}) => ({ listPools: [target], getPolicy: policy, state })[functionName],
+      simulateContract: async ({args}) => {
+        expect(args).toEqual([target]);
+        return { result: { ...policy, canSwap: true } };
+      },
+    };
+    expect(await keeper.refreshSharedPools({}, { client })).toMatchObject({ [target]: 'simulate-confirm' });
+    client.simulateContract = async () => ({ result: policy });
+    expect(await keeper.refreshSharedPools({ BELL_V7_RECOVERY: 'execute' }, { client })).toMatchObject({ [target]: 'waiting' });
   });
 });

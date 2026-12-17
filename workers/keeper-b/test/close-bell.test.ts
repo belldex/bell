@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { privateKeyToAccount } from 'viem/accounts';
-import { tick } from '../src/close-bell.mjs';
+import { tick, session } from '../src/close-bell.mjs';
 import deploy from '../../../evidence/v5/deploy.json' with { type: 'json' };
 import nestDeploy from '../../../evidence/nest/deploy.json' with { type: 'json' };
 
@@ -109,6 +109,23 @@ describe('close-bell Cloudflare worker with v6 Nest', () => {
     CLOSE_DAYS: '2026-12-10,2026-12-11',
     NEST_FALLBACK_ANT_DAYS: '2026-12-10',
   };
+
+  it('follows New York trading days, DST and half days after the original schedule ends', () => {
+    const day = (date) => session(Date.parse(date + 'T16:00:00Z') / 1000, ['market']);
+    expect(day('2026-12-17')?.close).toBe(Date.parse('2026-12-17T21:00Z') / 1000);
+    expect(day('2026-12-24')?.close).toBe(Date.parse('2026-12-24T18:00Z') / 1000);
+    expect(day('2027-07-07')?.open).toBe(Date.parse('2027-07-07T13:30Z') / 1000);
+    for (const date of ['2026-12-25','2026-12-26','2029-01-03']) expect(day(date)).toBeNull();
+  });
+
+  it('recurring closes simulate Nest without buying, approving or writing by default', async () => {
+    const timestamp = Date.parse('2026-12-17T20:51:00Z') / 1000;
+    const close = timestamp + 540;
+    const h = makeHarness({ timestamp, nvdaCloseTime: close, antCloseTime: close });
+    const result = await tick({ RPC_URL: baseEnv.RPC_URL, CLOSE_DAYS: 'market', SIMULATION_SENDER: deployerAddr }, { client: h.client, wallet: h.wallet, log: () => {} });
+    expect(result).toContain('Nest submitBatch NVDA: simulated');
+    expect(h.writes).toHaveLength(0);
+  });
 
   it('skips ANT counterparty sell on NEST_FALLBACK_ANT_DAYS while submitting both Nest batches', async () => {
     // 2026-12-10 20:51:00 UTC = inside 15:50-16:00 ET window

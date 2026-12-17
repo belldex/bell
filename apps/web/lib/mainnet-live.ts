@@ -19,6 +19,7 @@ export const MAINNET = {
   calendarRegistry: deployment.calendarRegistry as Address,
   sessionRegistry: deployment.sessionRegistry as Address,
   positionManager: deployment.positionManager as Address,
+  permit2: deployment.permit2 as Address,
   quoteUrl: 'https://bell-keeper-b.asysyifaq25.workers.dev/quote',
   auctionRegistry: typeof (deployment as typeof deployment & { auctionRegistry?: string }).auctionRegistry === 'string'
     ? (deployment as typeof deployment & { auctionRegistry?: string }).auctionRegistry as Address
@@ -275,7 +276,7 @@ export async function readLivePools(): Promise<LivePool[]> {
     readV7Pools(),
     (async (): Promise<LivePool[]> => {
       try {
-        const response = await fetch(url, { cache: 'no-store' });
+        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
         const body = await response.json();
         if (!response.ok) throw new Error(body?.error ?? `Pool directory returned HTTP ${response.status}`);
         if (Number(body.chainId) !== MAINNET.chainId || !Array.isArray(body.pools)) throw new Error('Pool directory returned an invalid Mainnet response');
@@ -352,7 +353,7 @@ export function displayAmount(amount: bigint, decimals: number, digits = 6) {
  * The swap page also trades the first Einstein pool (NVDA / USDG). It comes from the Einstein factory, so the directory above
  * does not list it; it is read straight from its hook. Reads go through our own /rpc first, so no wallet is needed to see it.
  */
-const STATE_VIEW: Address = '0x840da6739baebfe1bd3a6dfb2f8544883828d463';
+export const STATE_VIEW: Address = '0x840da6739baebfe1bd3a6dfb2f8544883828d463';
 const stateViewAbi = parseAbi(['function getLiquidity(bytes32) view returns (uint128)']);
 
 async function readEinsteinPool(): Promise<LivePool> {

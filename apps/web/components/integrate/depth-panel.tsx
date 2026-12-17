@@ -83,7 +83,7 @@ export function DepthPanel() {
                 )}
 
                 <dl className="dp-card__foot">
-                  <div><dt>Largest single swap</dt><dd>{empty(p) ? '—' : `${p.perTradeCapUsdg} USDG`}</dd></div>
+                  <div><dt>Base trade cap</dt><dd>{empty(p) ? '—' : `${p.perTradeCapUsdg} USDG`}</dd></div>
                 </dl>
               </article>
             );
@@ -92,7 +92,7 @@ export function DepthPanel() {
 
         <p className="up-fine depth__note">
           USDG, BEFORE FEES. LEFT IS THE STOCK AMOUNT SOLD, VALUED IN USDG; RIGHT IS USDG PUT IN. {anyShort ? '* THE POOL RUNS OUT OF LIQUIDITY BEFORE THAT PRICE, SO THIS IS ALL IT CAN TAKE. ' : ''}
-          ON THESE LEGACY POOLS, THE LARGEST SWAP IS A FIXED LIMIT SET AT POOL CREATION, SO ADDING LIQUIDITY DOES NOT RAISE IT. BELL V7.1 SHARED-HOOK POOLS SCALE MAXIN AUTOMATICALLY WITH 24-HOUR SEASONED DEPTH.
+          DEPTH MODELS PRICE IMPACT. LEGACY CAPS ARE FIXED AT CREATION. V7.1 CAPS CAN GROW AFTER 24 HOURS OF OBSERVED DEPTH. SESSION RULES AND REMAINING LIMITS CAN REDUCE MAXIMUM INPUT TO ZERO. CHECK A LIVE QUOTE.
         </p>
 
         <h3 className="dp-vol__title">Swaps in the last {volume.days} days</h3>
@@ -105,7 +105,7 @@ export function DepthPanel() {
             </tbody>
           </table>
         </div>
-        <p className="up-fine depth__note">NVDA/USDG AND ANT/USDG, BEFORE FEES. OUTSIDE MEANS NOT ON OUR TEAM LIST AND NO DIRECT USDG OR STOCK-TOKEN TRANSFER WITH A TEAM WALLET; WHERE A WALLET GOT ITS ETH IS NOT TRACED.</p>
+        <p className="up-fine depth__note">THROUGH {volume.time.slice(0, 16).replace('T', ' ')} UTC · {volume.pools.join(', ')} · BEFORE FEES. OUTSIDE MEANS NOT ON OUR TEAM LIST AND NO DIRECT USDG OR STOCK-TOKEN TRANSFER WITH A TEAM WALLET; WHERE A WALLET GOT ITS ETH IS NOT TRACED.</p>
 
         {days.length > 1 && (
           <details className="dp-days">

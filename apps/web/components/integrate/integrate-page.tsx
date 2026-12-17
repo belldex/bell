@@ -10,10 +10,12 @@ import './integrate.css';
 import { LensDesk } from './lens-desk';
 import { DepthPanel } from './depth-panel';
 import directory from './pools.json';
+import depth from './depth.json';
 import lens from './lens.json';
 import fork from './lens-fork-summary.json';
 
 const EXPLORER = 'https://robinhoodchain.blockscout.com';
+const listedPools = [...directory.pools, ...depth.pools.filter(p => p.stack === 'v7.1')];
 const SOURCIFY = 'https://sourcify.dev/server/v2/contract/4663';
 const SOURCE = `${SOURCIFY}/${lens.address}?fields=all`;
 const DEFILLAMA = 'https://defillama.com/protocol/bell-pools';
@@ -30,7 +32,7 @@ const V7_STACK = [
 ] as const;
 
 const SECTIONS = [
-  { id: 'top', label: 'Integrate', desc: 'One Lens for every BELL pool.' },
+  { id: 'top', label: 'Integrate', desc: 'Both BELL pool directories.' },
   { id: 'try', label: 'Ask the Lens', desc: 'A live quote, straight from the chain.' },
   { id: 'sdk', label: 'SDK', desc: 'One file, needs viem.' },
   { id: 'why', label: 'Refusals', desc: 'Why a swap can be refused.' },
@@ -41,7 +43,7 @@ const SECTIONS = [
 ] as const;
 
 const REFUSALS = [
-  ['PolicyBlocked', '0x8b60127a', 'The market-hours policy says no: a halt, a missing calendar, or a pool that still needs refreshState() after a session change.'],
+  ['PolicyBlocked', '0x8b60127a', 'The market-hours policy says no: a halt, a missing calendar, or a pool that still needs a checkpoint after a session change. Use refreshState(poolId) on v7.1 and refreshState() on legacy hooks.'],
   ['TradeCapExceeded', '0xecb1f63f', 'The input is above the per-trade limit. Route maxIn or less.'],
   ['AuctionActive', '0xb37f7006', 'The opening auction holds the pool until it settles.'],
   ['InvalidActualDelta', '0xf56fec15', 'The pool has nothing to give in that direction, or the input is too small to get any output.'],
@@ -71,7 +73,7 @@ export function IntegratePage() {
             <div>
               <p className="up-tag"><b>INTEGRATE</b><span>Aggregators, wallets, terminals</span></p>
               <h1>Know before<br />you <em>route.</em></h1>
-              <p className="up-lede">A BELL pool can refuse a swap that a standard v4 quoter would price happily. One read-only Lens answers first: will it go through, what comes out, at what fee, and how much could pass right now.</p>
+              <p className="up-lede">A BELL pool can refuse a swap that a standard v4 quoter would price happily. Each stack has a read-only Lens that checks whether the swap can pass and returns the output, fee and maximum input.</p>
               <div className="up-actions">
                 <a className="up-btn up-btn--solid" href="#try">Ask it now</a>
                 <a className="up-btn" href="/integrate/bell-lens.mjs" download>Download SDK</a>
@@ -93,8 +95,8 @@ export function IntegratePage() {
                   <li><span>Filled, same output</span><em>{fork.matchedFilled}</em></li>
                   <li><span>Refused, same reason</span><em>{fork.matchedRefused}</em></li>
                   <li><span>Mainnet blocks replayed</span><em>{fork.runs}</em></li>
-                  <li><span>Pools listed</span><em>{directory.pools.length}</em></li>
-                  <li><span>Lens</span><em><a href={`${EXPLORER}/address/${lens.address}`} target="_blank" rel="noreferrer">{short(lens.address)}</a></em></li>
+                  <li><span>Pools across both stacks</span><em>{listedPools.length}</em></li>
+                  <li><span>Legacy Lens</span><em><a href={`${EXPLORER}/address/${lens.address}`} target="_blank" rel="noreferrer">{short(lens.address)}</a></em></li>
                 </ul>
               </div>
             </figure>
@@ -105,8 +107,8 @@ export function IntegratePage() {
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Read this first</h2></div>
             <div className="up-limits">
-              <article className="up-limit"><i>1</i><div><h3>Two PoolManagers: legacy &amp; v7.1</h3><p>Existing legacy pools run on BELL&apos;s own Uniswap v4 PoolManager at <code>{POOL_MANAGER}</code>, which routers indexing only the canonical manager will not see. <strong>BELL v7.1</strong> is now deployed on the canonical Uniswap v4 PoolManager at <code>{CANONICAL}</code> behind shared hook <code>0xD43D…eCC0</code> (10/10 Sourcify exact match); no v7.1 pools have been created yet.</p></div></article>
-              <article className="up-limit"><i>2</i><div><h3>Liquidity is small</h3><p>On 12 December 2026 only the NVDA pool <code>0x745a…2cc0</code> had liquidity at the current price. Read the quote instead of assuming depth.</p></div></article>
+              <article className="up-limit"><i>1</i><div><h3>Two PoolManagers: legacy &amp; v7.1</h3><p>Existing legacy pools run on BELL&apos;s own Uniswap v4 PoolManager at <code>{POOL_MANAGER}</code>, which routers indexing only the canonical manager will not see. <strong>BELL v7.1</strong> is now deployed on the canonical Uniswap v4 PoolManager at <code>{CANONICAL}</code> behind shared hook <code>0xD43D…eCC0</code> (10/10 Sourcify exact match). The NVDA/USDG pool is live on this manager.</p></div></article>
+              <article className="up-limit"><i>2</i><div><h3>Liquidity is small</h3><p>NVDA/USDG has distinct legacy and v7.1 pools. Check liquidity and request a fresh quote by pool ID before routing.</p></div></article>
               <article className="up-limit"><i>3</i><div><h3>Sessions change the rules</h3><p>The fee and size limits follow the US market clock. After a session change or a halt, a pool waits until anyone calls <code>refreshState()</code> on its hook.</p></div></article>
               <article className="up-limit"><i>4</i><div><h3>Exits never touch the hook</h3><p>Removing liquidity is never routed through the hook, so no rule here can hold a liquidity provider in.</p></div></article>
             </div>
@@ -154,13 +156,13 @@ export function IntegratePage() {
 
         <section className="up-sec" id="pools">
           <div className="up-wrap">
-            <div className="up-sec__head"><h2>Pools in the Lens</h2></div>
-            <p className="up-sec__lede">A pool is added with <code>register(hook, salt)</code>. Anyone can call it, and it only accepts a hook a BELL factory deployer really created.</p>
+            <div className="up-sec__head"><h2>Pools across both stacks</h2></div>
+            <p className="up-sec__lede">Legacy pools are registered in BellUnifiedLens. BellSharedLens lists v7.1 pools by pool ID. Registration alone does not guarantee a live quote.</p>
             <div className="up-table">
               <table>
                 <thead><tr><th>PAIR</th><th>HOOK</th><th>POOL ID</th></tr></thead>
                 <tbody>
-                  {directory.pools.map((p) => (
+                  {listedPools.map((p) => (
                     <tr key={p.poolId}>
                       <td>{p.pair}</td>
                       <td><a href={`${EXPLORER}/address/${p.hook}`} target="_blank" rel="noreferrer">{short(p.hook)}</a></td>
@@ -178,7 +180,7 @@ export function IntegratePage() {
             <div className="up-sec__head"><h2>v7.1 on canonical Uniswap v4</h2></div>
             <p className="up-sec__lede">
               BELL v7.1 moves new pools onto the canonical Uniswap v4 PoolManager behind one shared hook with 24-hour seasoned depth-scaled trade caps.
-              All 10 contracts are deployed on chain 4663 and verified on Sourcify (exact match). No v7.1 pools have been created yet.
+              All 10 contracts are deployed on chain 4663 and verified on Sourcify (exact match). Use BellSharedLens to list the current v7.1 pool IDs and check whether swaps are open.
             </p>
             <div className="up-table">
               <table>

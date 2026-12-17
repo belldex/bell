@@ -26,7 +26,15 @@ test('wallet app resolves every active core address and scan block from current 
   }
   assert.match(live, /deploymentBlock:\s*BigInt\(verification\.blocks\.verifiedAtBlock\)/);
   assert.ok(Number.isSafeInteger(verification.blocks.verifiedAtBlock) && verification.blocks.verifiedAtBlock > 0);
-  assert.match(positions, /const manager = MAINNET\.positionManager/);
+  assert.match(positions, /V7_MAINNET\.positionManager/);
+  assert.match(positions, /MAINNET\.positionManager/);
+  assert.match(positions, /const manager = position\.manager/);
+  assert.match(positions, /seedPositionId/);
+  assert.match(positions, /legacyDirectory.pools/);
+  assert.match(positions, /positionPoolId\(key\)/);
+  assert.match(positions, /MAINNET\.permit2/);
+  assert.match(positions, /getPoolAndPositionInfo/);
+  assert.match(positions, /liquidity: liquidity\.toString/);
 
   for (const staleAddress of [
     '0x7bd927dbe86fe403463e543cad2804386b66e730',

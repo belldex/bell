@@ -43,7 +43,7 @@ const HISTORY_COPY = 'apps/web/components/integrate/depth-history.json';
 const WINDOW_TICKS = 700; // 5 percent is about 490 ticks; the rest is margin
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const RPC = arg('rpc') ?? process.env.RPC_URL ?? 'https://rpc.mainnet.chain.robinhood.com';
+const RPC = arg('rpc') || process.env.RPC_URL || 'https://rpc.mainnet.chain.robinhood.com';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const Q96 = 1n << 96n;
 
@@ -123,10 +123,11 @@ function walk({ s, L, tick, ticks, target, down }) {
 const fmt = (raw, dec) => { const s = raw.toString().padStart(dec + 1, '0'); const i = s.slice(0, -dec); const f = s.slice(-dec).replace(/0+$/, ''); return f ? `${i}.${f}` : i; };
 
 async function discoverV7Pools() {
-  const raw = await call(V7_LENS, SEL.listPools).catch(() => '0x');
-  if (!raw || raw === '0x' || raw.length < 130) return [];
+  const raw = await call(V7_LENS, SEL.listPools);
+  if (!raw || raw.length < 130) throw new Error('Shared Lens returned no pool list');
   const ws = words(raw);
   const len = Number(ws[1] ?? 0n);
+  if (ws[0] !== 32n || ws.length !== len + 2) throw new Error('Invalid shared pool list');
   const out = [];
   for (let i = 0; i < len; i += 1) {
     const poolId = `0x${ws[2 + i].toString(16).padStart(64, '0')}`;
@@ -188,6 +189,7 @@ async function readPool(p) {
 }
 
 async function build(blockNumber) {
+  if (Number(await rpc('eth_chainId', [])) !== CHAIN_ID) throw new Error('Wrong chain');
   atBlock = `0x${blockNumber.toString(16)}`;
   const block = await rpc('eth_getBlockByNumber', [atBlock, false]);
   const v7Pools = await discoverV7Pools();

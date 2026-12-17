@@ -250,7 +250,7 @@ export function NestPage() {
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Nine claims, replayed from Robinhood Chain</h2></div>
             <p className="up-sec__lede">
-              A claim stays <code>PENDING</code> until Robinhood Chain mainnet holds its evidence. Four claims (<code>N1</code>, <code>N2</code>, <code>N7</code>, <code>N8</code>) are proven live on mainnet today; two funded Nests have active plans ready for the next closing-auction window (<code>N3</code>–<code>N6</code>, <code>N9</code>).
+              The latest mainnet replay proves {mainnetPassed} of {total} claims. Each result below links to the evidence available for that claim.
             </p>
             <div className="up-claims">
               {proof.claims.map((c) => {

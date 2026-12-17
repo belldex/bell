@@ -1,33 +1,83 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { formatUnits, parseAbi, parseUnits, type Address } from 'viem';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatUnits, parseAbi, parseAbiItem, parseUnits, type Address } from 'viem';
 import { Coins, Minus, Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/primitives';
 import { TokenPair } from '@/components/ui/TokenLogo';
 import { AppLoadingState } from '@/components/app/AppLoadingState';
 import { PositionActionModal, type PositionOperation } from '@/components/positions/PositionActionModal';
-import { MAINNET, readLivePools, type LivePool, tokenAbi } from '@/lib/mainnet-live';
+import { MAINNET, V7_MAINNET, STATE_VIEW, readLivePools, type LivePool, tokenAbi } from '@/lib/mainnet-live';
+import legacyDirectory from '@/components/integrate/pools.json';
+import sharedDirectory from '@/components/integrate/depth.json';
 import { makeClients, useWallet } from '@/lib/wallet';
 // @ts-expect-error Shared protocol codec is browser-safe and encodes the pinned public PositionManager path.
 import { buildPublicLpTransaction } from '../../../../../packages/protocol/src/lp-codec.mjs';
 
-const manager = MAINNET.positionManager;
+// @ts-expect-error Shared browser-safe integer math.
+import { positionPoolId, principalAmounts, protectedMinimums } from '@/lib/position-math.mjs';
+// @ts-expect-error Same exact tick and liquidity math as pool creation.
+import { deriveLiquidityForSeed, tickToSqrtPriceX96 } from '../../../../../scripts/deploy/mainnet-pool-config.mjs';
+
+const permitAbi = parseAbi([
+  'function allowance(address,address,address) view returns (uint160,uint48,uint48)',
+  'function approve(address,address,uint160,uint48)',
+]);
 const positionAbi = parseAbi([
+  'function permit2() view returns (address)',
+  'function getSlot0(bytes32) view returns (uint160,int24,uint24,uint24)',
+  'function seedPositionId() view returns (uint256)',
+  'function seedPositionId(bytes32) view returns (uint256)',
   'function ownerOf(uint256 tokenId) view returns (address)',
   'function getPoolAndPositionInfo(uint256 tokenId) view returns ((address currency0,address currency1,uint24 fee,int24 tickSpacing,address hooks),uint256 info)',
   'function getPositionLiquidity(uint256 tokenId) view returns (uint128)',
 ]);
 const explorer = 'https://robinhoodchain.blockscout.com/tx/';
-type Position = { id: bigint; pool: LivePool; liquidity: bigint; lower: number; upper: number };
+type PositionPool = Pick<LivePool, 'poolId' | 'hook' | 'token0' | 'token1' | 'legs' | 'stack'>;
+type Position = { manager: Address; id: bigint; pool: PositionPool; liquidity: bigint; lower: number; upper: number };
+
+// Published IDs remain usable if the worker or the provider's historical log service is offline.
+// Always compare them with the manager's actual key and check ownership on chain.
+function knownPools(): PositionPool[] {
+  const legacy = legacyDirectory.pools.map(p => ({ ...p, stack: 'legacy' as const }));
+  const shared = sharedDirectory.pools.filter(p => p.stack === 'v7.1').map(p => ({
+    ...p, stack: 'v7.1' as const, token0: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', pair: 'USDG/' + p.pair.split('/')[0],
+  }));
+  return [...legacy, ...shared].map(p => {
+    const [a, b] = p.pair.split('/');
+    return {
+      stack: p.stack, poolId: p.poolId as `0x${string}`, hook: p.hook as Address, token0: p.token0 as Address, token1: p.token1 as Address,
+      legs: [
+        { address: p.token0 as Address, symbol: a, decimals: a === 'USDG' ? 6 : 18 },
+        { address: p.token1 as Address, symbol: b, decimals: b === 'USDG' ? 6 : 18 },
+      ],
+    };
+  });
+}
+
+async function bounded<T>(read: Promise<T>): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([read, new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 10000); })]);
+  } catch { return null; }
+  finally { clearTimeout(timer); }
+}
 
 function tickRange(info: bigint) {
   return [Number(BigInt.asIntN(24, (info >> 8n) & 0xffffffn)), Number(BigInt.asIntN(24, (info >> 32n) & 0xffffffn))] as const;
 }
 
+function slotPrice(client: ReturnType<typeof makeClients>['publicClient'], position: Position) {
+  return client.readContract({
+    address: position.pool.stack === 'v7.1' ? V7_MAINNET.stateView : STATE_VIEW,
+    abi: positionAbi, functionName: 'getSlot0', args: [position.pool.poolId],
+  });
+}
+
 function PositionCard({ position, refresh }: { position: Position; refresh: () => void }) {
   const wallet = useWallet();
+  const manager = position.manager;
   const [mode, setMode] = useState<'none' | 'add' | 'remove'>('none');
   const [percent, setPercent] = useState(50);
   const [amount0, setAmount0] = useState('');
@@ -41,6 +91,24 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
   const [showModal, setShowModal] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const estimate = async () => {
+    if (!wallet.provider) return;
+    setBusy(true); setHash(''); setStatus('Checking current pool price…');
+    try {
+      const { publicClient } = makeClients(wallet.provider);
+      if (await publicClient.getChainId() !== MAINNET.chainId) throw new Error('Switch to Robinhood Chain.');
+      const [price] = await slotPrice(publicClient, position);
+      const principal = principalAmounts(position.liquidity * BigInt(percent) / 100n, price,
+        tickToSqrtPriceX96(position.lower), tickToSqrtPriceX96(position.upper));
+      const [a, b] = protectedMinimums(principal);
+      const [left, right] = position.pool.legs;
+      setMinimum0(formatUnits(a, left.decimals));
+      setMinimum1(formatUnits(b, right.decimals));
+      setStatus(`Estimated principal excluding fees: ${formatUnits(principal[0], left.decimals)} ${left.symbol} + ${formatUnits(principal[1], right.decimals)} ${right.symbol}. Minimums include a 0.5% buffer.`);
+    } catch (e) { setStatus(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(false); }
+  };
+
   const submit = async (operation: 'increase' | 'remove' | 'collect') => {
     if (!wallet.provider || !wallet.account) throw new Error('Connect your wallet first.');
     setActionOp(operation);
@@ -50,48 +118,81 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
     try {
       const { publicClient, walletClient } = makeClients(wallet.provider);
       if (await publicClient.getChainId() !== MAINNET.chainId) throw new Error('Switch your wallet to BELL Mainnet (4663).');
-      const chainNow = BigInt(Math.floor(Date.now() / 1000));
-      const amounts = [
-        parseUnits(amount0 || '0', position.pool.legs[0].decimals),
-        parseUnits(amount1 || '0', position.pool.legs[1].decimals),
-      ];
-      const minimums = [
-        parseUnits(minimum0 || '0', position.pool.legs[0].decimals),
-        parseUnits(minimum1 || '0', position.pool.legs[1].decimals),
-      ];
+      const account = wallet.account;
+      const nft = { address: manager, abi: positionAbi, args: [position.id] } as const;
+      const [owner, current, block] = await Promise.all([
+        publicClient.readContract({ ...nft, functionName: 'ownerOf' }),
+        publicClient.readContract({ ...nft, functionName: 'getPositionLiquidity' }),
+        publicClient.getBlock(),
+      ]);
+      if (owner.toLowerCase() !== account.toLowerCase() || current !== position.liquidity) {
+        throw new Error('Position changed. Refresh before submitting.');
+      }
+      const confirmed = async (hash: `0x${string}`) => {
+        if ((await publicClient.waitForTransactionReceipt({ hash })).status !== 'success') throw new Error('Transaction reverted.');
+      };
+      const { pool } = position;
+      const values = operation === 'increase' ? [amount0, amount1] : [minimum0, minimum1];
+      const amounts = operation === 'collect' ? [0n, 0n] : values.map((value, i) => {
+        const decimals = pool.legs[i].decimals;
+        if (!/^\d+(\.\d*)?$/.test(value) || (value.split('.')[1]?.length ?? 0) > decimals) {
+          throw new Error(`Enter a valid ${pool.legs[i].symbol} amount with up to ${decimals} decimals.`);
+        }
+        const parsed = parseUnits(value, decimals);
+        if (parsed <= 0n || parsed >= 1n << 128n) throw new Error('Both token amounts must be positive and fit in uint128.');
+        return parsed;
+      });
+      const minimums = amounts;
+      let liquidity = operation === 'remove' ? current * BigInt(percent) / 100n : 0n;
       if (operation === 'increase') {
-        if (amounts[0] === 0n && amounts[1] === 0n) throw new Error('Enter a maximum amount for at least one token.');
-        for (const [i, leg] of position.pool.legs.entries()) {
-          if (amounts[i] === 0n) continue;
-          const [balance, allowance] = await Promise.all([
-            publicClient.readContract({ address: leg.address, abi: tokenAbi, functionName: 'balanceOf', args: [wallet.account] }),
-            publicClient.readContract({ address: leg.address, abi: tokenAbi, functionName: 'allowance', args: [wallet.account, manager] }),
+        const [price] = await slotPrice(publicClient, position);
+        liquidity = deriveLiquidityForSeed({ sqrtPriceX96: price, tickLower: position.lower,
+          tickUpper: position.upper, amount0: amounts[0], amount1: amounts[1] });
+      }
+      if (operation !== 'collect' && liquidity <= 0n) throw new Error('Amount is below one liquidity unit.');
+      const build = (now: bigint) => buildPublicLpTransaction({
+        operation, account, positionManager: manager, recipient: account,
+        currency0: pool.token0, currency1: pool.token1,
+        tokenId: position.id.toString(), now: now.toString(), deadline: (now + 90n).toString(),
+        liquidity: liquidity.toString(),
+        ...(operation === 'increase' ? { amountMax: amounts.map(String) } : { amountMin: minimums.map(String) }),
+      });
+      let tx = build(block.timestamp);
+      if (operation === 'increase') {
+        const permit = await publicClient.readContract({ address: manager, abi: positionAbi, functionName: 'permit2' });
+        if (permit.toLowerCase() !== MAINNET.permit2.toLowerCase()) throw new Error('Unexpected Permit2 contract.');
+        const checks = await Promise.all(pool.legs.map(async (leg, i) => {
+          const token = { address: leg.address, abi: tokenAbi } as const;
+          const [balance, allowance, [budget, expiry]] = await Promise.all([
+            publicClient.readContract({ ...token, functionName: 'balanceOf', args: [account] }),
+            publicClient.readContract({ ...token, functionName: 'allowance', args: [account, permit] }),
+            publicClient.readContract({ address: permit, abi: permitAbi, functionName: 'allowance', args: [account, leg.address, manager] }),
           ]);
           if (balance < amounts[i]) throw new Error(`Insufficient ${leg.symbol} balance.`);
-          if (allowance < amounts[i]) {
-            setStatus(`Approve ${leg.symbol} for the PositionManager in your wallet…`);
-            const approval = await walletClient.writeContract({ address: leg.address, abi: tokenAbi, functionName: 'approve', args: [manager, amounts[i]], account: wallet.account, chain: undefined });
-            await publicClient.waitForTransactionReceipt({ hash: approval });
+          return { leg, token, allowance, budget, expiry, amount: amounts[i] };
+        }));
+        for (const { leg, token, allowance, budget, expiry, amount } of checks) {
+          if (allowance < amount) {
+            setStatus(`Approve ${leg.symbol} for Permit2 in your wallet…`);
+            const { request, result } = await publicClient.simulateContract({ ...token, functionName: 'approve', args: [permit, amount], account });
+            if (!result) throw new Error('Token approval rejected.');
+            await confirmed(await walletClient.writeContract({ ...request, chain: walletClient.chain }));
+          }
+          const now = Number((await publicClient.getBlock()).timestamp);
+          if (budget < amount || expiry < now + 120) {
+            setStatus(`Allow the PositionManager to spend ${leg.symbol} for 15 minutes…`);
+            const { request } = await publicClient.simulateContract({ address: permit, abi: permitAbi, functionName: 'approve', args: [leg.address, manager, amount, now + 900], account });
+            await confirmed(await walletClient.writeContract({ ...request, chain: walletClient.chain }));
           }
         }
+        tx = build((await publicClient.getBlock()).timestamp);
       }
-      const liquidity = operation === 'remove' ? position.liquidity * BigInt(percent) / 100n : 0n;
-      if (operation === 'remove' && liquidity === 0n) throw new Error('Selected exit is below the smallest removable liquidity unit.');
-      if (operation === 'remove' && (minimums[0] === 0n || minimums[1] === 0n)) {
-        throw new Error(`Set a minimum ${position.pool.legs[0].symbol} and ${position.pool.legs[1].symbol} amount above zero before removing. A zero minimum accepts any price.`);
-      }
-      const tx = buildPublicLpTransaction({
-        operation, account: wallet.account, positionManager: manager, recipient: wallet.account,
-        currency0: position.pool.token0, currency1: position.pool.token1,
-        tokenId: position.id.toString(), now: chainNow.toString(), deadline: (chainNow + 90n).toString(),
-        ...(operation === 'increase' ? { amountMax: amounts.map(String) } : operation === 'remove' ? { liquidity: liquidity.toString(), amountMin: minimums.map(String) } : { liquidity: '0', amountMin: ['0', '0'] }),
-      });
       setStatus('Checking the exact transaction on-chain…');
       await publicClient.call({ account: wallet.account, to: tx.to as Address, data: tx.data as `0x${string}`, value: tx.value });
       setStatus('Confirm this transaction in your wallet…');
-      const sent = await walletClient.sendTransaction({ account: wallet.account, to: tx.to as Address, data: tx.data as `0x${string}`, value: tx.value, chain: undefined });
+      const sent = await walletClient.sendTransaction({ account: wallet.account, to: tx.to as Address, data: tx.data as `0x${string}`, value: tx.value, chain: walletClient.chain });
       setHash(sent); setStatus('Transaction sent. Waiting for confirmation…');
-      await publicClient.waitForTransactionReceipt({ hash: sent });
+      await confirmed(sent);
       setStatus(`${operation === 'increase' ? 'Liquidity added' : operation === 'remove' ? 'Liquidity removed in-kind' : 'Fees collected'} successfully.`);
       refresh();
     } catch (error) {
@@ -106,8 +207,8 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
   return <article className="glass border border-line bg-surface/75 p-6">
     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
       <div><p className="font-mono text-xs text-dim">Position NFT #{position.id.toString()}</p>
-        <Link href={`/pool/?hook=${pool.hook}`} className="mt-2 inline-flex items-center gap-3 font-display text-2xl text-ink"><TokenPair symbols={[pool.legs[0].symbol, pool.legs[1].symbol]} size={32}/>{pool.legs[0].symbol} / {pool.legs[1].symbol}</Link>
-        <p className="mt-2 text-sm text-muted">BELL pool · hook {pool.hook.slice(0, 8)}…{pool.hook.slice(-6)}</p></div>
+        <Link href={`/pool/?id=${pool.poolId}`} className="mt-2 inline-flex items-center gap-3 font-display text-2xl text-ink"><TokenPair symbols={[pool.legs[0].symbol, pool.legs[1].symbol]} size={32}/>{pool.legs[0].symbol} / {pool.legs[1].symbol}</Link>
+        <p className="mt-2 text-sm text-muted">BELL {pool.stack ?? 'legacy'} · hook {pool.hook.slice(0, 8)}…{pool.hook.slice(-6)}</p></div>
       <dl className="text-left sm:text-right text-sm"><dt className="text-xs uppercase text-dim">Position range</dt><dd className="mt-1 text-ink">{position.lower} to {position.upper} ticks</dd><dt className="mt-3 text-xs uppercase text-dim">Liquidity units</dt><dd className="mt-1 font-mono text-ink">{position.liquidity.toString()}</dd></dl>
     </div>
     <p className="mt-5 text-sm text-muted">Current NFT ownership and liquidity units are read from Mainnet. Add uses your entered maximum amounts. A removal requires a nonzero minimum for both tokens — that minimum is the only price floor the PositionManager enforces, and it reverts if either received amount falls short. Collect sends accrued fees directly to your wallet; amounts are calculated on-chain when collected.</p>
@@ -121,7 +222,8 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
       <label className="text-xs text-dim">Max {pool.legs[1].symbol}<input value={amount1} onChange={e => setAmount1(e.target.value)} inputMode="decimal" placeholder="0" className="mt-1 block w-full border border-line bg-bg-1 p-3 text-sm text-ink"/></label>
       <Button className="w-full sm:w-auto sm:self-end min-h-11 sm:min-h-0 justify-center" disabled={busy} onClick={() => void submit('increase')}>Add</Button>
     </div>}
-    {mode === 'remove' && <div className="mt-4 space-y-3"><div className="flex flex-wrap items-center gap-3"><label className="text-sm text-muted">Remove <select value={percent} onChange={e => setPercent(Number(e.target.value))} className="mx-2 border border-line bg-bg-1 p-2 text-ink"><option value={25}>25%</option><option value={50}>50%</option><option value={100}>100%</option></select> of liquidity</label></div><div className="grid gap-3 sm:grid-cols-2"><label className="text-xs text-dim">Minimum {pool.legs[0].symbol} received<input value={minimum0} onChange={e => setMinimum0(e.target.value)} inputMode="decimal" className="mt-1 block w-full border border-line bg-bg-1 p-3 text-sm text-ink"/></label><label className="text-xs text-dim">Minimum {pool.legs[1].symbol} received<input value={minimum1} onChange={e => setMinimum1(e.target.value)} inputMode="decimal" className="mt-1 block w-full border border-line bg-bg-1 p-3 text-sm text-ink"/></label></div><Button className="w-full sm:w-auto min-h-11 sm:min-h-0 justify-center" disabled={busy} onClick={() => void submit('remove')}>Remove in-kind</Button></div>}
+    {mode === 'remove' && <div className="mt-4 space-y-3"><div className="flex flex-wrap items-center gap-3"><label className="text-sm text-muted">Remove <select value={percent} disabled={busy} onChange={e => { setPercent(Number(e.target.value)); setMinimum0(''); setMinimum1(''); setStatus(''); }} className="mx-2 border border-line bg-bg-1 p-2 text-ink"><option value={25}>25%</option><option value={50}>50%</option><option value={100}>100%</option></select> of liquidity</label>
+      <Button size="sm" variant="outline" disabled={busy || !position.liquidity} onClick={() => void estimate()}>Calculate minimums · 0.5%</Button></div><div className="grid gap-3 sm:grid-cols-2"><label className="text-xs text-dim">Minimum {pool.legs[0].symbol} received<input value={minimum0} onChange={e => setMinimum0(e.target.value)} inputMode="decimal" className="mt-1 block w-full border border-line bg-bg-1 p-3 text-sm text-ink"/></label><label className="text-xs text-dim">Minimum {pool.legs[1].symbol} received<input value={minimum1} onChange={e => setMinimum1(e.target.value)} inputMode="decimal" className="mt-1 block w-full border border-line bg-bg-1 p-3 text-sm text-ink"/></label></div><Button className="w-full sm:w-auto min-h-11 sm:min-h-0 justify-center" disabled={busy || !position.liquidity || !minimum0 || !minimum1} onClick={() => void submit('remove')}>Remove in-kind</Button></div>}
     {status && <p className="mt-4 break-words text-sm text-muted" role="status">{status} {hash && <a className="text-ion underline" href={`${explorer}${hash}`} target="_blank" rel="noreferrer">View transaction</a>}</p>}
 
     {/* Animated Position Action Modal */}
@@ -145,36 +247,98 @@ export default function PositionsPage() {
   const [positions, setPositions] = useState<Position[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const refresh = useCallback(async () => {
-    if (!wallet.account || !wallet.provider || wallet.chainId !== MAINNET.chainId) { setPositions([]); return; }
-    setLoading(true); setError('');
+  const generation = useRef(0);
+  const [lookup, setLookup] = useState('');
+  const refresh = useCallback(async (manualId?: string) => {
+    const request = ++generation.current;
+    const { account, provider } = wallet;
+    setError('');
+    if (!account || !provider || wallet.chainId !== MAINNET.chainId) { setLoading(false); return; }
+    setLoading(true);
     try {
-      const [pools, response] = await Promise.all([
-        readLivePools(), fetch(`${MAINNET.quoteUrl.replace(/\/quote$/, '/positions')}?owner=${wallet.account}`, { cache: 'no-store' }),
+      const { publicClient } = makeClients(provider);
+      if (await publicClient.getChainId() !== MAINNET.chainId) throw new Error('Wrong wallet network.');
+      const directory = async () => {
+        const response = await fetch(`${MAINNET.quoteUrl.replace(/\/quote$/, '/positions')}?owner=${account}`, {
+          cache: 'no-store', signal: AbortSignal.timeout(10000),
+        });
+        const body = await response.json();
+        if (!response.ok || body.chainId !== MAINNET.chainId || body.owner?.toLowerCase() !== account.toLowerCase() || !Array.isArray(body.tokenIds)) {
+          throw new Error('Position directory unavailable.');
+        }
+        return body.tokenIds.map((id: string) => BigInt(id)) as bigint[];
+      };
+      const [live, legacy, incoming] = await Promise.all([
+        bounded(readLivePools()), bounded(directory()),
+        bounded(publicClient.getLogs({
+          address: V7_MAINNET.positionManager, fromBlock: 140142143n, toBlock: 'latest',
+          event: parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)'),
+          args: { to: account }, strict: true,
+        })),
       ]);
-      const directory = await response.json();
-      if (!response.ok || directory.chainId !== MAINNET.chainId || directory.owner.toLowerCase() !== wallet.account.toLowerCase()) throw new Error(directory.error || 'Position directory returned an invalid response.');
-      const { publicClient } = makeClients(wallet.provider);
-      const rows = await Promise.all((directory.tokenIds as string[]).map(async id => {
-        try {
-          const tokenId = BigInt(id);
-          const [owner, [key, info], liquidity] = await Promise.all([
-            publicClient.readContract({ address: manager, abi: positionAbi, functionName: 'ownerOf', args: [tokenId] }),
-            publicClient.readContract({ address: manager, abi: positionAbi, functionName: 'getPoolAndPositionInfo', args: [tokenId] }),
-            publicClient.readContract({ address: manager, abi: positionAbi, functionName: 'getPositionLiquidity', args: [tokenId] }),
-          ]);
-          if (owner.toLowerCase() !== wallet.account!.toLowerCase()) return null;
-          const pool = pools.find(p => p.hook.toLowerCase() === key.hooks.toLowerCase() && p.token0.toLowerCase() === key.currency0.toLowerCase() && p.token1.toLowerCase() === key.currency1.toLowerCase());
-          if (!pool) return null;
-          const [lower, upper] = tickRange(info);
-          return { id: tokenId, pool, liquidity, lower, upper } satisfies Position;
-        } catch { return null; }
+      const warnings: string[] = [];
+      const pools: PositionPool[] = [...(live ?? [])];
+      for (const p of knownPools()) {
+        if (!pools.some(item => item.poolId.toLowerCase() === p.poolId.toLowerCase())) pools.push(p);
+      }
+      const candidates = new Map<string, { manager: Address; id: bigint }>();
+      const include = (manager: Address, id: bigint) => {
+        if (id > 0n) candidates.set(`${manager}:${id}`, { manager, id });
+      };
+      if (!legacy || !incoming) warnings.push('Transfer history is incomplete. Look up a missing NFT by number.');
+      if (!live?.some(p => p.stack === 'v7.1')) warnings.push('Using published v7.1 pool IDs.');
+      if (!live?.some(p => p.stack !== 'v7.1')) warnings.push('Using published legacy pool IDs.');
+      for (const id of legacy ?? []) include(MAINNET.positionManager, id);
+      for (const log of incoming ?? []) include(V7_MAINNET.positionManager, log.args.tokenId);
+      if (manualId) {
+        if (!/^[1-9]\d{0,76}$/.test(manualId)) throw new Error('Enter a positive NFT number.');
+        include(V7_MAINNET.positionManager, BigInt(manualId));
+        include(MAINNET.positionManager, BigInt(manualId));
+      }
+      const seeds = await Promise.allSettled(pools.map(async pool => {
+        if (pool.stack === 'v7.1') {
+          include(V7_MAINNET.positionManager, await publicClient.readContract({
+            address: V7_MAINNET.hook, abi: positionAbi, functionName: 'seedPositionId', args: [pool.poolId],
+          }));
+        } else if (!legacy) {
+          include(MAINNET.positionManager, await publicClient.readContract({
+            address: pool.hook, abi: positionAbi, functionName: 'seedPositionId', args: [],
+          }));
+        }
       }));
-      setPositions(rows.filter((row): row is Position => Boolean(row)));
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
-    finally { setLoading(false); }
+      if (seeds.some(s => s.status === 'rejected')) warnings.push('Some seed IDs could not be checked.');
+      const rows: Position[] = [];
+      const list = Array.from(candidates.values());
+      let incomplete = false;
+      for (let i = 0; i < list.length; i += 5) {
+        if (generation.current !== request) return;
+        await Promise.all(list.slice(i, i + 5).map(async ({ id, manager }) => {
+          const nft = { address: manager, abi: positionAbi, args: [id] } as const;
+          try {
+            const owner = await publicClient.readContract({ ...nft, functionName: 'ownerOf' });
+            if (owner.toLowerCase() !== account.toLowerCase()) return;
+            const [key, info] = await publicClient.readContract({ ...nft, functionName: 'getPoolAndPositionInfo' });
+            const poolId = positionPoolId(key);
+            const pool = pools.find(p => (p.stack === 'v7.1') === (manager === V7_MAINNET.positionManager)
+              && p.poolId.toLowerCase() === poolId && p.hook.toLowerCase() === key.hooks.toLowerCase()
+              && p.token0.toLowerCase() === key.currency0.toLowerCase() && p.token1.toLowerCase() === key.currency1.toLowerCase()
+              && p.legs[0].address.toLowerCase() === key.currency0.toLowerCase() && p.legs[1].address.toLowerCase() === key.currency1.toLowerCase());
+            if (!pool) return;
+            const liquidity = await publicClient.readContract({ ...nft, functionName: 'getPositionLiquidity' });
+            const [lower, upper] = tickRange(info);
+            rows.push({ id, manager, pool, liquidity, lower, upper });
+          } catch { if (String(id) !== manualId) incomplete = true; }
+        }));
+      }
+      if (request !== generation.current) return;
+      if (incomplete) warnings.push('Some position reads failed.');
+      if (manualId && !rows.some(row => String(row.id) === manualId)) warnings.push('Could not verify that NFT for this wallet.');
+      setPositions(rows.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      setError(warnings.join(' '));
+    } catch (e) { if (request === generation.current) setError(e instanceof Error ? e.message : String(e)); }
+    finally { if (request === generation.current) setLoading(false); }
   }, [wallet.account, wallet.chainId, wallet.provider]);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { setPositions([]); setLookup(''); void refresh(); return () => { generation.current++; }; }, [refresh]);
 
   return <div className="app-content-frame space-y-7">
     <header>
@@ -184,12 +348,18 @@ export default function PositionsPage() {
     </header>
     {!wallet.account ? <p className="border border-line bg-surface p-5 text-sm text-muted">Connect your wallet to read your positions.</p>
       : wallet.chainId !== MAINNET.chainId ? <p className="border border-warn/30 bg-warn/5 p-5 text-sm text-warn">Switch your wallet to BELL Mainnet (4663) to read positions.</p>
-      : <div className="flex items-center justify-between border border-line bg-surface p-4 text-sm text-muted" role="status" aria-live="polite"><span>{loading ? 'Reading wallet positions from Mainnet' : `${positions.length} BELL position${positions.length === 1 ? '' : 's'} found`}</span><Button variant="outline" size="sm" disabled={loading} onClick={() => void refresh()}><RefreshCw className={`h-4 w-4${loading ? ' animate-spin' : ''}`}/> Refresh</Button></div>}
+      : <div className="flex items-center justify-between border border-line bg-surface p-4 text-sm text-muted" role="status" aria-live="polite"><span>{loading ? 'Reading wallet positions from Mainnet' : `${positions.length} BELL position${positions.length === 1 ? '' : 's'} found`}</span><Button variant="outline" size="sm" disabled={loading} onClick={() => void refresh(lookup.trim())}><RefreshCw className={`h-4 w-4${loading ? ' animate-spin' : ''}`}/> Refresh</Button></div>}
+    {wallet.account && wallet.chainId === MAINNET.chainId && <form className="flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); void refresh(lookup.trim()); }}>
+      <label className="text-xs text-muted">Missing a position? Check both managers by NFT number
+        <input className="mt-1 block w-full border border-line bg-bg-1 p-3 text-ink" inputMode="numeric" placeholder="NFT number" value={lookup} onChange={e => setLookup(e.target.value)} />
+      </label>
+      <Button variant="outline" disabled={loading || !lookup.trim()} type="submit">Look up NFT</Button>
+    </form>}
     {loading && positions.length === 0 && wallet.account && wallet.chainId === MAINNET.chainId && <AppLoadingState label="Checking wallet NFTs against live BELL pools" variant="cards" />}
     {loading && positions.length > 0 && <AppLoadingState label="Refreshing wallet positions" variant="inline" />}
-    {error && <p role="alert" className="border border-warn/30 bg-warn/5 p-4 text-sm text-warn">Could not load live positions: {error}</p>}
-    {positions.length ? <div className="grid gap-4 md:grid-cols-2">{positions.map(position => <PositionCard key={position.id.toString()} position={position} refresh={() => void refresh()}/>)}</div>
+    {error && <p role="alert" className="border border-warn/30 bg-warn/5 p-4 text-sm text-warn">{error}</p>}
+    {positions.length ? <div className="grid gap-4 md:grid-cols-2">{positions.map(position => <PositionCard key={position.manager + ":" + position.id} position={position} refresh={() => void refresh(lookup.trim())}/>)}</div>
       : !loading && wallet.account && wallet.chainId === MAINNET.chainId && !error && <section className="border border-line bg-surface p-8"><h2 className="font-display text-2xl text-ink">No BELL positions in this wallet</h2><p className="mt-2 text-sm text-muted">Only NFTs verified against the live BELL pool directory appear here. Create a pool to mint its first position NFT.</p><Link className="mt-5 inline-block text-ion underline" href="/create">Create a pool</Link></section>}
-    <p className="text-xs text-dim">Position NFTs are also transferable. Add requires ERC-20 approval when needed. Removal uses zero minimum token outputs, and Collect displays the mined transaction receipt. The app filters out unrelated Uniswap v4 PositionManager NFTs.</p>
+    <p className="text-xs text-dim">Position NFTs are also transferable. Adding liquidity may require token and Permit2 approvals. Removal requires positive minimums for both tokens. Fees are excluded from the estimate. The app filters out unrelated Uniswap v4 PositionManager NFTs.</p>
   </div>;
 }

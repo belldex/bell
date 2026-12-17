@@ -1,7 +1,7 @@
 /**
  * Closing Bell + v6 Nest close-window keeper, run from Cloudflare.
  * `bell-keeper-b` calls it every minute through a service binding. It acts only on dates in CLOSE_DAYS
- * and stays idle until its secrets (RPC_URL, DEPLOYER_KEY, BUYER_KEY) are set.
+ * or on market days in recurring mode. Recurring mode simulates unless explicitly enabled.
  *
  * Pre-window: activates calendars, arms closing auctions, and prepares token allowances.
  * In-window (15:50-16:00 ET): submits v5 orders, ANT counterparty sell (except NEST_FALLBACK_ANT_DAYS),
@@ -13,7 +13,7 @@ import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, for
 import { privateKeyToAccount } from 'viem/accounts';
 import { buildCalendarActivation } from './calendar-maintenance.mjs';
 import { buildAntUpdate } from './ant-update.mjs';
-import { EARLY_CLOSES, HOLIDAYS } from '../../../scripts/calendar/et-market-calendar.mjs';
+import { EARLY_CLOSES, HOLIDAYS, etWallTimeToUnix } from '../../../scripts/calendar/et-market-calendar.mjs';
 import deploy from '../../../evidence/v5/deploy.json' with { type: 'json' };
 import nestDeploy from '../../../evidence/nest/deploy.json' with { type: 'json' };
 import specialist from '../../../evidence/v5/specialist-v2-4663-v5test.json' with { type: 'json' };
@@ -76,26 +76,34 @@ const csvSet = (raw) => new Set(String(raw ?? '').split(',').map((d) => d.trim()
 export function session(ts, closeDays) {
   const day = new Date(ts * 1000).toISOString().slice(0, 10);
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
-  if (!closeDays.includes(day) || weekday === 0 || weekday === 6 || HOLIDAYS.has(day)) return null;
-  const at = (hm) => Math.floor(Date.parse(`${day}T${hm}:00Z`) / 1000);
-  return { day, open: at('14:30'), close: at(EARLY_CLOSES.has(day) ? '18:00' : '21:00') }; // New York on standard time
+  const [year, month, date] = day.split('-').map(Number);
+  if ((!closeDays.includes('market') && !closeDays.includes(day)) ||
+      year < 2026 || year > 2028 || weekday === 0 || weekday === 6 || HOLIDAYS.has(day)) return null;
+  const at = (hour, minute = 0) => etWallTimeToUnix(year, month, date, hour, minute);
+  return { day, open: at(9, 30), close: at(EARLY_CLOSES.has(day) ? 13 : 16) };
 }
 
 export async function tick(env, { log = console.log, client, wallet, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), fetchImpl = fetch } = {}) {
-  if (!env.RPC_URL || !env.DEPLOYER_KEY || !env.BUYER_KEY) return 'not configured';
+  const closeDays = [...csvSet(env.CLOSE_DAYS)];
+  const recurring = closeDays.includes('market');
+  const simulateOnly = env.CLOSE_MODE === 'simulate' || (recurring && env.CLOSE_MODE !== 'execute');
+  const publicSender = recurring && simulateOnly && /^0x[0-9a-f]{40}$/i.test(env.SIMULATION_SENDER ?? '');
+  if (!env.RPC_URL || (!publicSender && !env.DEPLOYER_KEY) || (!recurring && !env.BUYER_KEY)) return 'not configured';
   const pc = client ?? createPublicClient({
     pollingInterval: 1500,
     transport: http(env.RPC_URL, { batch: { batchSize: 15, wait: 16 } }),
   });
   const key = (k) => privateKeyToAccount(k.startsWith('0x') ? k : `0x${k}`);
-  const deployer = key(env.DEPLOYER_KEY);
-  const buyer = key(env.BUYER_KEY);
+  const deployer = publicSender ? { address: env.SIMULATION_SENDER, type: 'json-rpc' } : key(env.DEPLOYER_KEY);
+  const buyer = recurring ? null : key(env.BUYER_KEY);
   const walletFor = wallet ?? ((account) => createWalletClient({ account, transport: http(env.RPC_URL) }));
   const now = Number((await pc.getBlock()).timestamp);
-  const closeDays = [...csvSet(env.CLOSE_DAYS)];
   const s = session(now, closeDays);
   if (!s || now < s.open || now > s.close + 3600) return 'idle';
 
+  if (typeof pc.getChainId === 'function' && await pc.getChainId() !== 4663) throw new Error('Wrong close chain');
+  // Recurring mode maintains auctions and Nest mandates only. The old demonstration
+  // orders and buyer funding are limited to explicitly selected rehearsal dates.
   const { NVDA, ANT } = deploy.auctions;
   const stocks = [['NVDA', NVDA], ['ANT', ANT]];
   const usdg = NVDA.config.quoteToken;
@@ -161,7 +169,7 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
   const antCfg = env.BELL_ANT_CONFIG ? JSON.parse(env.BELL_ANT_CONFIG) : null;
   let antRef = nearWindow ? [...(await read(ANT.address, AUCTION, 'referenceNow'))] : null;
 
-  if (nearWindow && !antRef?.[2] && env.ANT_DELEGATE_PRIVATE_KEY && antCfg?.adapters?.tokenPriceAdapter) {
+  if (!simulateOnly && nearWindow && !antRef?.[2] && env.ANT_DELEGATE_PRIVATE_KEY && antCfg?.adapters?.tokenPriceAdapter) {
     actions.push(async () => {
       const b = await buildAntUpdate({ cfg: antCfg, delegateKey: env.ANT_DELEGATE_PRIVATE_KEY, client: pc, fetchImpl });
       const sampleObj = Object.fromEntries(
@@ -194,7 +202,7 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
     }
   }
 
-  if (now < s.close - 600) {
+  if (!recurring && now < s.close - 600) {
     actions.push(async () => {
       if ((await read(usdg, ERC, 'balanceOf', [buyer.address])) >= BUY) return null;
       if ((await read(usdg, ERC, 'balanceOf', [deployer.address])) < parseUnits('1.5', 6)) return null;
@@ -203,14 +211,14 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
     actions.push(() => allowanceFor(buyer, usdg, NVDA.address, BUY, 'approve USDG (buyer)'));
     actions.push(() => allowanceFor(deployer, usdg, NVDA.address, SPECIALIST_BUY, 'approve USDG (specialist)'));
     actions.push(() => allowanceFor(deployer, nvda, NVDA.address, parseUnits('0.01', 18), 'approve NVDA (seller)'));
-    if (!fallbackAntToday) {
+    if (!recurring && !fallbackAntToday) {
       actions.push(() => allowanceFor(deployer, ant, ANT.address, parseUnits('0.01', 18), 'approve ANT (seller)'));
     }
   }
 
   if (inWindow) {
     const nvdaRef = await read(NVDA.address, AUCTION, 'referenceNow');
-    const nvdaPrice = Number(formatUnits(nvdaRef[0], 18));
+    const nvdaPrice = recurring ? 0 : Number(formatUnits(nvdaRef[0], 18));
     const wanted = nvdaPrice ? parseUnits((1 / nvdaPrice).toFixed(6), 18) : 0n;
     const heldNvda = nvdaPrice ? await read(nvda, ERC, 'balanceOf', [deployer.address]) : 0n;
     const sellAmount = heldNvda < wanted ? (heldNvda / 10n ** 12n) * 10n ** 12n : wanted;
@@ -221,7 +229,7 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
       { who: deployer, isBuyer: false, amount: sellAmount, limit: nvdaPrice * 0.999, token: nvda, minToken: sellAmount, label: 'sell order' },
       { who: deployer, isBuyer: true, amount: SPECIALIST_BUY, limit: nvdaPrice, token: usdg, minToken: SPECIALIST_BUY, label: 'specialist buy' },
     ];
-    for (const o of nvdaOrders) {
+    for (const o of recurring ? [] : nvdaOrders) {
       actions.push(async () => {
         if (!nvdaRef[2] || o.amount === 0n || (await read(NVDA.address, AUCTION, 'currentStage')) !== OPEN_STAGE) return null;
         if ((await read(o.token, ERC, 'balanceOf', [o.who.address])) < o.minToken) return null;
@@ -234,7 +242,7 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
     }
 
     // 2. v6 Nest counterparty ANT sell (skipped intentionally on NEST_FALLBACK_ANT_DAYS so N4 passes cleanly)
-    if (!fallbackAntToday) {
+    if (!recurring && !fallbackAntToday) {
       actions.push(async () => {
         if (!antRef[2] || antRef[0] === 0n || (await read(ANT.address, AUCTION, 'currentStage')) !== OPEN_STAGE) return null;
         if ((await read(ant, ERC, 'balanceOf', [deployer.address])) < ANT_SELL) return null;
@@ -257,7 +265,7 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
           const b = await read(nestRouter, NEST_ROUTER, 'batches', [a.config.baseToken, cycle]);
           if (b[9]) return null; // already submitted
           // On normal ANT days, let the deployer counterparty sell land first unless close is < 3 min away
-          if (symbol === 'ANT' && !fallbackAntToday && now < s.close - 180) {
+          if (!recurring && symbol === 'ANT' && !fallbackAntToday && now < s.close - 180) {
             const book = await mine(ANT.address, cycle);
             const hasSeller = book.some((x) => !x.isBuyer && !x.cancelled);
             const depAnt = await read(ant, ERC, 'balanceOf', [deployer.address]);
@@ -340,6 +348,10 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
       } catch (e) {
         if (quiet) continue;
         throw e;
+      }
+      if (simulateOnly) {
+        done.push(label + ': simulated');
+        continue;
       }
       const addrKey = account.address.toLowerCase();
       let usedNonce;

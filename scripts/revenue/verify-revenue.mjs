@@ -28,7 +28,7 @@ const COPY = 'apps/web/components/revenue/revenue-proof.json';
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const write = process.argv.includes('--write');
 const cfg = JSON.parse(readFileSync('config/revenue/config.json', 'utf8'));
-const RPC = arg('rpc') ?? process.env.RPC_URL ?? cfg.publicRpc;
+const RPC = arg('rpc') || process.env.RPC_URL || cfg.publicRpc;
 const low = (a) => a.toLowerCase();
 const hex = (n) => `0x${n.toString(16)}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

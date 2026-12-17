@@ -24,6 +24,7 @@ import {
   toEventSelector,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import sharedManifest from '../../../deployments/v7/mainnet-4663.json' with { type: 'json' };
 import { signYahooSourceSample } from '@bell/protocol/yahoo-attestation';
 import { hashCalendarLeaf } from '@bell/protocol/calendar';
 import { encodeOraclePullUpdates } from '@bell/protocol/swap-codec';
@@ -566,6 +567,67 @@ export async function refreshRecoveringPools(env, { nowSeconds = Math.floor(Date
   return { status: 'ok', pools: out };
 }
 
+// The shared hook keys its policy by pool id. Never call its legacy zero-argument selector.
+const sharedAddress = name => sharedManifest.entries.find(e => e.name === name).address;
+const sharedHook = sharedAddress('BellSharedHook');
+const sharedLens = sharedAddress('BellSharedLens');
+const sharedAbi = parseAbi([
+  'function listPools() view returns (bytes32[])',
+  'struct Policy { bool canSwap; uint8 mode; uint8 phase; uint16 flags; uint256 reasonBits; uint24 lpFeeUnits; uint16 bandBps; uint128[2] a; uint128[2] b; uint128[2] c; uint128[2] d; uint128[2] e; uint64 validUntil; uint64 closureNonce; bytes32 configHash; bytes32 stateHash; }',
+  'function getPolicy(bytes32) view returns (Policy)',
+  'function refreshState(bytes32) returns (Policy)',
+  'function state(bytes32) view returns ((uint8 lifecycle,uint8 mode,bool closedLatched,uint64 closureNonce,uint64 reopenCandidateAt,uint64 oldValidUntil,uint64[2] base,uint64[2] lastOpen,uint64 pauseNonce,uint64 bellStart,uint64 corporateUntil))',
+]);
+
+export function sharedRecoveryStep(policy, state, timestamp) {
+  if (policy.canSwap) return 'tradable';
+  if (policy.mode !== 3 || policy.reasonBits !== 4096n) return 'blocked';
+  const now = BigInt(timestamp);
+  const first = !state.reopenCandidateAt || now >= state.oldValidUntil;
+  if (first) return policy.validUntil > now + 120n ? 'start' : 'waiting';
+  return now >= state.reopenCandidateAt + 60n ? 'confirm' : 'waiting';
+}
+
+export async function refreshSharedPools(env, { client = null, wallet = null } = {}) {
+  const url = env.BELL_RPC_URL || env.RH_MAINNET_RPC_PRIMARY || env.RH_MAINNET_RPC_SECONDARY;
+  if (!client && !url) return { status: 'no RPC' };
+  const pc = client ?? createPublicClient({ transport: http(url) });
+  if (await pc.getChainId() !== sharedManifest.chainId) return { status: 'wrong chain' };
+  const ids = await pc.readContract({ address: sharedLens, abi: sharedAbi, functionName: 'listPools' });
+  const { timestamp } = await pc.getBlock();
+  const results = {};
+  // Bound the subrequest count and rotate fairly as the directory grows.
+  const start = ids.length ? Number(timestamp / 60n % BigInt(ids.length)) : 0;
+  for (const id of [...ids.slice(start), ...ids.slice(0, start)].slice(0, 2)) {
+    try {
+      const base = { address: sharedHook, abi: sharedAbi, args: [id] };
+      const policy = await pc.readContract({ ...base, functionName: 'getPolicy' });
+      if (policy.canSwap) { results[id] = 'tradable'; continue; }
+      const state = await pc.readContract({ ...base, functionName: 'state' });
+      const step = sharedRecoveryStep(policy, state, timestamp);
+      if (step !== 'start' && step !== 'confirm') { results[id] = step; continue; }
+      const call = { ...base, functionName: 'refreshState' };
+      const { result } = await pc.simulateContract(call);
+      if (step === 'confirm' ? !result.canSwap : (!result.canSwap && result.reasonBits !== 4096n)) {
+        results[id] = 'waiting';
+        continue;
+      }
+      if (env.BELL_V7_RECOVERY !== 'execute') { results[id] = 'simulate-' + step; continue; }
+      const signer = wallet ?? createWalletClient({ account: privateKeyToAccount(env.BELL_TRANSACTION_PRIVATE_KEY), transport: http(url) });
+      const gas = (await pc.estimateContractGas({ ...call, account: signer.account })) * 12n / 10n;
+      const gasPrice = (await pc.getGasPrice()) * 12n / 10n;
+      if (gas * gasPrice > 18000000000000n) { results[id] = 'over-gas-limit'; continue; }
+      const hash = await signer.writeContract({ ...call, chain: null, gas, gasPrice, type: 'legacy' });
+      const receipt = await pc.waitForTransactionReceipt({ hash });
+      results[id] = { step, hash, status: receipt.status };
+      break;
+    } catch (error) {
+      results[id] = { status: 'failed', reason: String(error?.shortMessage ?? error?.name ?? 'RPC error').slice(0, 120) };
+    }
+  }
+  return results;
+}
+
 /** Public read-only directory for pools emitted by the deployed Mainnet factory. */
 export async function runPools(env, { client, fetchImpl = fetch, cache = null } = {}) {
   const factory = env.BELL_POOL_FACTORY;
@@ -1015,6 +1077,16 @@ const worker = {
       } catch (error) {
         console.error('pool recovery failed', String(error?.message ?? error).slice(0, 160));
       }
+      let sharedRecovery = null;
+      if (['simulate', 'execute'].includes(env.BELL_V7_RECOVERY)) {
+        try {
+          sharedRecovery = await refreshSharedPools(env);
+          console.log('shared recovery', JSON.stringify(sharedRecovery));
+        } catch (error) {
+          sharedRecovery = { status: 'failed', reason: String(error?.shortMessage ?? error?.name ?? 'error').slice(0, 120) };
+          console.error('shared recovery failed', error?.name);
+        }
+      }
       // Opening Bell settlement is independent of feed freshness. The on-chain auction rechecks
       // every order and residual; if the pool-price proposal does not clear, simulation fails and
       // the permissionless refund path remains available at timeout.
@@ -1035,7 +1107,7 @@ const worker = {
         await env.KEEPER_DO.get(id).fetch(new Request('https://do/maintenance', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...result, poolRecovery, auctionSettlement }),
+          body: JSON.stringify({ ...result, poolRecovery, sharedRecovery, auctionSettlement }),
         }));
       } catch (error) {
         const detail = String(error?.message ?? error).slice(0, 140);

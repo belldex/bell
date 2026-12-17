@@ -1,20 +1,22 @@
 {
   "chainId": 4663,
-  "headBlock": 138505813,
+  "headBlock": 140339159,
   "from": {
-    "block": 114666946
+    "block": 116610122
   },
   "days": 30,
-  "time": "2026-12-15T07:38:55.000Z",
+  "time": "2026-12-17T13:25:19.000Z",
   "pools": [
     "NVDA/USDG",
-    "ANT/USDG"
+    "ANT/USDG",
+    "NVDA/USDG (v7.1)"
   ],
   "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
+  "canonicalPoolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
   "totals": {
     "team": {
-      "swaps": 14,
-      "usdg": "0.23"
+      "swaps": 11,
+      "usdg": "0.69"
     },
     "linked": {
       "swaps": 0,
@@ -27,6 +29,17 @@
   },
   "uniqueOutsideWallets": 1,
   "wallets": [
+    {
+      "wallet": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "kind": "team",
+      "swaps": 1,
+      "usdg": "0.5",
+      "firstBlock": 140148516,
+      "lastBlock": 140148516,
+      "tiedTo": [
+        "deployer"
+      ]
+    },
     {
       "wallet": "0xef4ae5048cdf3c2251bd7250d73e1d5830e21f33",
       "kind": "team",
@@ -41,9 +54,9 @@
     {
       "wallet": "0xf3784048450e72596cd18bf079aed441894176e4",
       "kind": "team",
-      "swaps": 7,
-      "usdg": "0.09",
-      "firstBlock": 115430878,
+      "swaps": 3,
+      "usdg": "0.05",
+      "firstBlock": 118528153,
       "lastBlock": 121947474,
       "tiedTo": [
         "test wallet (pool creator)"
