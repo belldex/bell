@@ -14,6 +14,9 @@ const foundryIntegrationOnlyTests = new Set([
   'BellSwapLens.t.sol',
   // Deploys the Perps clearinghouse, which needs the via-IR profile (foundry.toml, [profile.perps]).
   'PerpsBase.sol',
+  // Foundry-only test bases deploying v7 shared-hook and Nest stacks compiled with via-IR.
+  'SharedFixture.sol',
+  'NestTestBase.sol',
 ]);
 const pinnedDependencyRemappings = [
   ['@uniswap/v4-core/', 'contracts/lib/v4-core/'],

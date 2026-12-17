@@ -5,9 +5,8 @@ name: BELL rehearsal keeper and pool
 # refreshes health when the Worker cannot (cold start, secret rotation) and creates the pool
 # once a tradeable session exists.
 
+# Retired testnet rehearsal keeper (manual dispatch only; mainnet live on Robinhood Chain 4663).
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
