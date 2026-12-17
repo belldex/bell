@@ -8,7 +8,7 @@ All contracts deployed on **Robinhood Chain Mainnet (`4663`)** on **16 Dec 2026*
 - **`createAndSeed` tx:** [`0xbf6b4bfa...d5f4af`](https://robinhoodchain.blockscout.com/tx/0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af) (block `140,142,143`, `99.999990 USDG` + `0.782712 NVDA`, NFT `#4519327`)
 - **`BellSharedLens.register` tx:** [`0x8ae5d1d0...32147`](https://robinhoodchain.blockscout.com/tx/0x8ae5d1d06d2b5e192f95e6300c5477d4e5fbb9e96cfebe693c3aabb8e7f32147) (block `140,142,147`)
 - **First live swap tx (`0.50 USDG -> 0.003894 NVDA`):** [`0xd012111b...434e300`](https://robinhoodchain.blockscout.com/tx/0xd012111b286ed448d98241183fe4cc4fc21b2139d3d98a8d52f6e5281434e300) (block `140,148,516`)
-- **Verified 1% depth:** `$33.50 USDG` buy / `$33.84 USDG` sell (`evidence/integrations/depth.json`, block `140,143,598`)
+- **1% depth at block 140,339,152** · Buy 33.504556 USDG / sell 33.842137 USDG. See the [dated depth and volume checks](./integrations/submission-status.md#canonical-pool-verification) for the 5% liquidity limits.
 
 ## Core v7.1 Addresses
 
@@ -24,17 +24,21 @@ All contracts deployed on **Robinhood Chain Mainnet (`4663`)** on **16 Dec 2026*
 
 ---
 
-## 1. Uniswap Hooklist (GitHub) — Submitted
+## Uniswap Hooklist (GitHub) — Submitted
 
-- **Status:** Submitted 17 Dec 2026 via [Uniswap/hooklist#12420](https://github.com/Uniswap/hooklist/issues/12420).
+- **Status** · [Issue #12420](https://github.com/Uniswap/hooklist/issues/12420) opened on 17 Dec 2026. On the same day at 14:17 UTC, `0xsiff` [posted the pool update](https://github.com/Uniswap/hooklist/issues/12420#issuecomment-7808844691) with the two mainnet receipts and the routing form status.
 - **Hook:** `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0` (`BellSharedHook`, chain `robinhood` / `4663`).
 - **Legacy PRs still open:** [#12388](https://github.com/Uniswap/hooklist/pull/12388) (ANT) & [#12389](https://github.com/Uniswap/hooklist/pull/12389) (NVDA) on legacy `PoolManager` `0x8b26…7B56`.
 
 ---
 
-## 2. Uniswap Labs Routing Allowlisting Form — Ready Copy-Paste
+## Uniswap Labs routing
 
-Submit now at https://developers.uniswap.org/hook-allowlist (live `NVDA/USDG` v7.1 pool is active on canonical Uniswap v4):
+**Submitted on 17 Dec 2026 UTC.** The [official form](https://developers.uniswap.org/hook-allowlist) displayed “Submission successful”. Uniswap Labs said the team would email when review begins. Routing approval remains pending. The form did not display a public receipt ID.
+
+BELL supplied the [Solidity source](https://github.com/belldex/bell/blob/main/contracts/src/v7/BellSharedHook.sol), [Blockscout exact match](https://robinhoodchain.blockscout.com/address/0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0?tab=contract), and [integration page](https://bellstocks.tech/integrate/). The form described the shared hook, empty swap data, dynamic fees, flow limits and possible swap refusals. The independent audit field was left empty and the description disclosed the absence of an independent audit.
+
+### Technical reference
 
 - **Chain:** Robinhood Chain (`4663`)
 - **Hook Address:** `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`
@@ -42,7 +46,7 @@ Submit now at https://developers.uniswap.org/hook-allowlist (live `NVDA/USDG` v7
 - **PoolManager:** Canonical Uniswap v4 `0x8366a39CC670B4001A1121B8F6A443A643e40951`
 - **Hook Permission Flags (`0x2cc0`):** `beforeInitialize`, `beforeAddLiquidity`, `afterAddLiquidity`, `beforeSwap`, `afterSwap`. **No** `beforeRemoveLiquidity`, `afterRemoveLiquidity`, `beforeSwapReturnsDelta`, `afterSwapReturnsDelta`, or donate callbacks.
 - **Upgradeable / Proxy?** No. Immutable contract, no owner, no admin fee switch, no proxy.
-- **Requires custom `hookData` for swaps?** No — standard empty (`0x`) `hookData` works on standard routers (`UniversalRouter`, `PoolSwapTest`, `BellSharedRouter`).
+- **Swap data** · `_beforeSwap` requires empty `hookData` (`0x`). The mainnet test above used `BellSharedRouter`. No Universal Router execution is claimed.
 - **Dynamic fee behavior:** LP fee follows US stock market sessions (`0.05%` during Regular US market hours, `0.30%` Pre/Post, `0.50%` Overnight, `1.00%` Closed/fallback). Does not bypass or alter AMM protocol fees.
 - **Swap refusal conditions (deterministic & queryable via `BellSharedLens` `0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853`):**
   1. Opening auction window active (`AuctionActive`),
@@ -50,32 +54,23 @@ Submit now at https://developers.uniswap.org/hook-allowlist (live `NVDA/USDG` v7
   3. Per-trade / rolling-window gross cap exceeded (`TradeCapExceeded` / `WindowCapExceeded`) — caps scale automatically with 24-hour seasoned active liquidity (`1%` price-move depth per trade).
 - **Verified source:** 10/10 Sourcify `exact_match` (manifest in `deployments/v7/mainnet-4663.json`).
 - **Audit status (honest):** Not independently audited by a third-party firm; full unit, isolation-invariant, fuzz, differential, and mainnet-fork test suites are public at `https://github.com/belldex/bell`.
-- **Single-hook coverage question:** One `BellSharedHook` serves all BELL v7.1 pools on canonical `PoolManager` with strict per-pool storage isolation — does one allowlisting cover all pools sharing this hook address?
+- **Scope** · The submitted example was NVDA/USDG. Any future-pool coverage remains unconfirmed.
 
 ---
 
-## 3. 0x Follow-up (Ticket `#10609`) — Ready Copy-Paste
+## 0x ticket 10609
 
-Send now as a follow-up on 0x ticket `#10609`:
+**Follow-up sent on 17 Dec 2026 UTC.** BELL replied to 0x Support in the [custom v4 hook request](https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request) thread for ticket `#10609`. Support had acknowledged the original legacy request on 13 Dec. Gmail displayed “Message sent” for the v7.1 reply. A separate acknowledgement for v7.1 is still pending.
 
-> Hi 0x team, following up on ticket #10609 for BELL tokenized stock pools on Robinhood Chain (4663).
->
-> We have deployed **BELL v7.1** directly on the **canonical Uniswap v4 `PoolManager`** (`0x8366a39CC670B4001A1121B8F6A443A643e40951`) behind **one shared hook** (`BellSharedHook` `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`, Sourcify exact match, zero remove-liquidity callbacks, standard empty `hookData` swaps, and 24-hour dynamic depth-scaled flow caps).
->
-> The first live v7.1 pool (`NVDA/USDG`) is active with concentrated `±3%` liquidity:
-> - Pool ID: `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`
-> - Create & seed tx: `https://robinhoodchain.blockscout.com/tx/0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af`
-> - Live swap tx: `https://robinhoodchain.blockscout.com/tx/0xd012111b286ed448d98241183fe4cc4fc21b2139d3d98a8d52f6e5281434e300`
-> - Read-only preflight / quote Lens (`quoteExactIn`, `listPools`, `maxIn`): `0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853`
-> - SDK, refusal selectors, daily depth & 30d volume: `https://bellstocks.tech/integrate`
-> - DefiLlama listing: `https://defillama.com/protocol/bell-pools`
-> - Audit status: not independently audited.
->
-> Let us know if you need anything else for custom hook review on Robinhood Chain.
+The reply identified the canonical PoolManager, shared hook, Lens, and NVDA/USDG pool from the [deployment packet](https://github.com/belldex/bell/blob/0cea25d8de0c6163b723ea2be2ca59a96b20797c/docs/v7-allowlist-submissions.md). It linked the verified source, creation and test-swap transactions, and integration page. It described empty swap data, session fees, limits and refusal conditions, and disclosed the lack of an independent audit. BELL asked whether the same review covers future pool IDs sharing this hook.
+
+## Public indexing
+
+On 17 Dec 2026, [DEX Screener](https://dexscreener.com/robinhood/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) and the [GeckoTerminal pool API](https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) both returned the exact NVDA/USDG pool ID on Robinhood Chain. The [submission log](./integrations/submission-status.md) records the checks separately from routing approval.
 
 ---
 
-## 4. 1inch (`bd@1inch.com`) — Hold Until Depth & Organic Volume Grow
+## 1inch (`bd@1inch.com`) — Hold Until Depth & Organic Volume Grow
 
 Per Bruno's replies (14 Dec & 16 Dec 2026):
 - Technical review needs nothing further from BELL (1inch reviews each hook on-chain; 1 shared hook `0xD43D…eCC0` covers all v7.1 pools).
@@ -83,7 +78,7 @@ Per Bruno's replies (14 Dec & 16 Dec 2026):
 
 ---
 
-## 5. DefiLlama Adapters Status
+## DefiLlama Adapters Status
 
-- **TVL Adapter (`DefiLlama/DefiLlama-Adapters`):** **PR #22751 OPEN** (17 Dec 2026) — https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751 (adds `BellSharedFactory` `0x1564…5C84` on canonical `PoolManager` `0x8366…0951` + `StateView` `0xf333…673b` with `doublecounted: true`).
+- **TVL adapter** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) is open for canonical v7.1 TVL alongside the legacy pools. As of 17 Dec 2026, [CodeRabbit](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751#issuecomment-7799097363) passed at `65e8ee5`. GitHub still requires a reviewer. No maintainer review was recorded.
 - **Fees Adapter (`DefiLlama/dimension-adapters`):** **PR #11921 OPEN** (code updated on branch `add-bell-pools` to index `BellSharedFactory` + canonical `PoolManager` swaps; **do NOT ping `@bheluga` yet** until several days of sustained outside-wallet trading volume accumulate on v7.1).

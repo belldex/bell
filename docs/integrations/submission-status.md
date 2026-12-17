@@ -1,18 +1,18 @@
 # Indexer, Terminal, and Aggregator Submission Status
 
-Updated 10 November 2026. A prepared packet is not a submitted request, and a submitted request is not an accepted integration.
+Updated 17 December 2026 UTC. Each status records the last observed response. Only the destination can confirm routing approval.
 
 | Target | Official path / current requirement | Status | Next evidence |
 | --- | --- | --- | --- |
-| DEX Screener | Pool/token pages are generally indexed automatically after a pool exists and has a transaction; verify all BELL pairs through the public API. | CHECKED · BELL TOKEN NOT LISTED | On 10 November 2026, the public token query for `0xc5d6c1d90c8a87a07e2670b99b1556e818803228` returned `pairs: null`. This says nothing about unrelated stock/USDG pools. Check eligible pool creation and chain support before submitting. |
-| GeckoTerminal | Verify network/pool through the public API. Token metadata update form applies to token information; it is not proof a BELL pool is indexed. | CHECK REQUIRED | Save API response and, if needed, submit the verified token-information form. |
+| DEX Screener | [NVDA/USDG v7.1](https://dexscreener.com/robinhood/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) on Robinhood Chain | INDEXED | The [pair API](https://api.dexscreener.com/latest/dex/pairs/robinhood/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) returned the exact pool ID and both token contracts. The November BELL token query below is separate. |
+| GeckoTerminal | [NVDA/USDG v7.1](https://www.geckoterminal.com/robinhood/pools/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) on Robinhood Chain | INDEXED | The [pool API](https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) returned the exact pool ID, both tokens and DEX ID `uniswap-v4-robinhood`. |
 | fomo | Submission/contact route not yet confirmed. | PREPARED | Identify an official project-integration form/contact before sending the pack. |
 | GMGN | Official site exposes listing/social workflows, but suitability for a Robinhood Chain v4 pool is not established. | PREPARED | Confirm the exact official integration route and requested fields. |
 | 1inch | Custom hook behavior may need explicit integration support; a pool is not automatically routable merely because it is Uniswap v4. | PREPARED | Send the integration pack through the official partner/developer support route and ask about Robinhood Chain 4663 + hook support. |
-| 0x | Official docs provide a dedicated custom Uniswap v4 hook integration request form. | PREPARED | Submit the verified hook/pool list, status endpoint, receipt links, and exact router test evidence. |
+| 0x | [Custom v4 hook request](https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request) · ticket `#10609` | V7.1 FOLLOW-UP SENT | Await a reply on the existing ticket about the shared hook and future pools. |
 | KyberSwap | Official integration route and support status not yet confirmed. | PREPARED | Confirm supported chain and custom-hook requirements before submission. |
 | Odos | Official integration route and support status not yet confirmed. | PREPARED | Confirm supported chain and custom-hook requirements before submission. |
-| Uniswap v4 Hook Routing Allowlist | Official hook routing allowlist form exists for hook builders. | PREPARED | Submit verified hook code/addresses, pool list, integration pack, and exact standard-router rehearsal results. |
+| Uniswap v4 Hook Routing Allowlist | [Uniswap Labs form](https://developers.uniswap.org/hook-allowlist) | SUBMISSION CONFIRMED | Await the email announcing the start of review. [Hooklist metadata](https://github.com/Uniswap/hooklist/issues/12420) is a separate process. |
 
 Official references used for this status: [DEX Screener automatic token listing](https://docs.dexscreener.com/token-listing), [GeckoTerminal token-information form](https://www.geckoterminal.com/update-token-info), [GeckoTerminal API](https://api.geckoterminal.com/docs/index.html), [1inch custom-hook routing explanation](https://help.1inch.com/en/articles/16881967-why-1inch-may-not-route-through-certain-liquidity-pools), [0x custom v4 hook request](https://docs.0x.org/liquidity-integration/liquidity-integrations), and [Uniswap hook routing allowlist](https://developers.uniswap.org/hook-allowlist). DEX Screener documents that tokens become listed automatically when a pool exists and has at least one transaction; check the live API before filing a manual request.
 
@@ -34,10 +34,33 @@ Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/lat
 - 12 Dec 2026 · Uniswap hooklist · NVDA/USDG hook: issue https://github.com/Uniswap/hooklist/issues/12387, PR https://github.com/Uniswap/hooklist/pull/12389 (open, same disclosure).
 - 12 Dec 2026 · DefiLlama TVL: PR https://github.com/DefiLlama/DefiLlama-Adapters/pull/22686 (open, not merged).
 - 13 Dec 2026 · DefiLlama fees and revenue: PR https://github.com/DefiLlama/dimension-adapters/pull/11921 (open, not merged).
-- 13 Dec 2026 · 0x · Custom Uniswap v4 Hook Request form (https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request): sent, page confirmed the ticket. No reply yet.
+- 13 Dec 2026 · 0x · The original custom v4 hook request for the legacy deployment received ticket `#10609`. Support acknowledged receipt and said it would review the request.
 - 13 Dec 2026 · 1inch · email to support@1inch.com asking for Pathfinder support: sent. No reply yet.
 - 14–16 Dec 2026 · 1inch: Bruno confirmed Pathfinder reviews hooks one-by-one and nothing further is needed for technical review beyond live depth, volume, and execution price.
 - 17 Dec 2026 · Uniswap hooklist · v7.1 `BellSharedHook` (`0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`) on canonical `PoolManager`: issue https://github.com/Uniswap/hooklist/issues/12420 (open).
 - 17 Dec 2026 · First live BELL v7.1 `NVDA/USDG` pool created (`0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`, `createAndSeed` tx `0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af`) and test-swapped (`0xd012111b286ed448d98241183fe4cc4fc21b2139d3d98a8d52f6e5281434e300`).
 - 17 Dec 2026 · DefiLlama TVL v7.1 update: PR https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751 (open; #22686 merged 12 Dec).
 - 17 Dec 2026 · DefiLlama fees PR #11921 updated on branch `add-bell-pools` to index BELL v7.1 canonical swaps and `BellSharedFactory`; awaiting multi-day outside trading activity before pinging maintainer `@bheluga`.
+- 17 Dec 2026 UTC · BELL · [Uniswap Labs routing form](https://developers.uniswap.org/hook-allowlist) · The confirmation page displayed “Submission successful” for `BellSharedHook` on chain 4663. Uniswap will email when review begins. [Submission details](../v7-allowlist-submissions.md#uniswap-labs-routing).
+- 17 Dec 2026 UTC · BELL · 0x ticket `#10609` · Gmail displayed “Message sent” for the reply to 0x Support. The [v7.1 follow-up](../v7-allowlist-submissions.md#0x-ticket-10609) identifies the canonical manager and NVDA/USDG pool. No new ticket was opened.
+- 17 Dec 2026 14:17 UTC · `0xsiff` · [Hooklist comment on #12420](https://github.com/Uniswap/hooklist/issues/12420#issuecomment-7808844691) · Published the active pool ID, seed and swap receipts, verified source, and routing submission status. GitHub returned comment ID `7808844691`.
+- 17 Dec 2026 UTC · [DefiLlama TVL PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) · At head `65e8ee59b716b9b44b88a07317c74ae20280e76e`, the only reported check was [CodeRabbit](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751#issuecomment-7799097363) (success). GitHub reported `REVIEW_REQUIRED` with no human review or merge.
+
+## Canonical pool verification
+
+The [BELL v7.1 deployment packet](https://github.com/belldex/bell/blob/0cea25d8de0c6163b723ea2be2ca59a96b20797c/docs/v7-allowlist-submissions.md) identifies NVDA/USDG pool `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f` and hook `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`. Both public indexers returned the same pair on Robinhood Chain. These checks used the full 32-byte v4 pool ID. No manual listing request was made.
+
+[Production depth and volume](https://bellstocks.tech/integrate/#depth) · R1 and R7 in the depth and volume brief.
+
+| Snapshot | Evidence |
+| --- | --- |
+| [Depth at 140,339,152](../../evidence/integrations/depth.json) | 1% buy / sell of 33.504556 / 33.842137 USDG. At 5%, 101.013720 / 102.023794 USDG are the amounts before liquidity runs out. Neither side reaches 5%. Session and flow caps apply separately. |
+| [30 days through 140,339,159](../../evidence/integrations/volume.json) | The aggregate covers legacy NVDA/USDG, ANT/USDG and v7.1 NVDA/USDG. It includes one [v7.1 swap](https://robinhoodchain.blockscout.com/tx/0xd012111b286ed448d98241183fe4cc4fc21b2139d3d98a8d52f6e5281434e300) for 0.50 USDG. Across all three pools there were 11 team/linked swaps for 0.69 USDG and one outside-classified swap for 0.02 USDG. |
+
+### Regular session on 17 Dec 2026
+
+[Swap](https://bellstocks.tech/swap/) and [Lens](https://bellstocks.tech/integrate/) used the same canonical pool. During PRE at block 140,373,724, the fee was 0.30% and the USDG input limit was 4.999999. At 14:30:34 UTC (block 140,377,055), Lens reported REGULAR with a 0.05% fee, `PolicyBlocked` and zero `maxIn`. The hook reported `RECOVERING` with reason bit 4096. The swap panel initially retained its PRE reading and then showed the blocked state after refreshing.
+
+The scheduled keeper [started recovery](https://robinhoodchain.blockscout.com/tx/0xff4bbe889d50022ead492f191c8f784067460077a4127fbff767d19917f8bc24) at 14:33:08 UTC and [confirmed recovery](https://robinhoodchain.blockscout.com/tx/0x9fa92d1c228a5f5aca514c6731d1f007f981646c4c3d99dd3c4992efb52e3778) at 14:34:10 UTC. The swap panel then showed Active / Regular and TRADABLE. With no token allowance, the panel required approval before router simulation. All verification calls were read-only.
+
+At [block 140,379,523](https://robinhoodchain.blockscout.com/block/140379523) (14:34:41 UTC), the integration page returned CLEAR. `BellSharedLens` and the [canonical Uniswap Quoter](https://robinhoodchain.blockscout.com/address/0x8dc178efb8111bb0973dd9d722ebeff267c98f94) both quoted 0.000076483814348730 NVDA for 0.01 USDG and 0.013061 USDG for 0.0001 NVDA. The REGULAR fee was 0.05%. Lens accepted its USDG `maxIn` of 1.305974 and rejected 1.305975 with `WindowCapExceeded` (`0x13b6ae8d`). The per-trade cap was 9.999999 USDG. The remaining rolling allowance varies by block.
