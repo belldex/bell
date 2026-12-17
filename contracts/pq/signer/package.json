@@ -1,6 +1,10 @@
 {
   "dependencies": {
     "@quip.network/hashsigs-wasm": "0.2.1",
+    "bell-protocol-workspace": "file:../../..",
     "viem": "2.57.11"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }
