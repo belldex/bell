@@ -25,7 +25,7 @@ const CANONICAL_POOL_MANAGER = '0x8366a39CC670B4001A1121B8F6A443A643e40951'
 const CANONICAL_STATE_VIEW = '0xf3334192d15450cdd385c8b70e03f9a6bd9e673b'
 const V7_FACTORY = '0x1564ebA555b7a55FFd9A475bdB609fCf21065C84'
 const V7_HOOK = '0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0'
-const V7_FROM_BLOCK = 139400000
+const V7_FROM_BLOCK = 140142000
 
 const poolCreated = 'event PoolCreated(address indexed hook, bytes32 indexed poolId, bytes32 configHash, address indexed creator, address recipient)'
 const initialize = 'event Initialize(bytes32 indexed id, address indexed currency0, address indexed currency1, uint24 fee, int24 tickSpacing, address hooks, uint160 sqrtPriceX96, int24 tick)'

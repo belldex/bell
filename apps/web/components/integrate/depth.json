@@ -1,9 +1,11 @@
 {
   "chainId": 4663,
-  "block": 139537594,
-  "time": "2026-12-16T13:43:39.000Z",
+  "block": 140143598,
+  "time": "2026-12-17T07:33:28.000Z",
   "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
   "stateView": "0x840da6739baebfe1bd3a6dfb2f8544883828d463",
+  "canonicalPoolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
+  "canonicalStateView": "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b",
   "method": "USDG needed to move the pool price by 1 and 5 percent, from the pool's initialized ticks and active liquidity at one block. Before fees. The selling side is the stock amount valued in USDG at the current pool price.",
   "pools": [
     {
@@ -72,6 +74,44 @@
         "sell5": {
           "raw": "0",
           "usdg": "0",
+          "reachable": false
+        }
+      }
+    },
+    {
+      "pair": "NVDA/USDG (v7.1)",
+      "poolId": "0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f",
+      "hook": "0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0",
+      "stock": "NVDA",
+      "token1": "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec",
+      "tickSpacing": 60,
+      "tick": 227820,
+      "activeLiquidity": "594270939675306",
+      "priceUsdgPerStock": 127.76085,
+      "initializedTicksInWindow": 2,
+      "perTradeCapUsdg": "9.999999",
+      "poolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
+      "stateView": "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b",
+      "stack": "v7.1",
+      "depth": {
+        "buy1": {
+          "raw": "33502074",
+          "usdg": "33.502074",
+          "reachable": true
+        },
+        "sell1": {
+          "raw": "33839631",
+          "usdg": "33.839631",
+          "reachable": true
+        },
+        "buy5": {
+          "raw": "101511220",
+          "usdg": "101.51122",
+          "reachable": false
+        },
+        "sell5": {
+          "raw": "101511220",
+          "usdg": "101.51122",
           "reachable": false
         }
       }

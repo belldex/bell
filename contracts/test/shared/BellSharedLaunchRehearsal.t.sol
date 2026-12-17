@@ -5,11 +5,18 @@ import {CreateOfficialPool} from "../../script/v7/CreateOfficialPool.s.sol";
 import {CreateResultV7, BellSharedFactory} from "../../src/v7/BellSharedFactory.sol";
 import {BellSharedHook} from "../../src/v7/BellSharedHook.sol";
 import {BellSharedLens} from "../../src/v7/BellSharedLens.sol";
+import {Actions} from "../../lib/v4-periphery/src/libraries/Actions.sol";
+import {IPositionManager} from "../../lib/v4-periphery/src/interfaces/IPositionManager.sol";
+import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 interface VmRehearsal {
     function prank(address who) external;
     function warp(uint256 newTimestamp) external;
+}
+
+interface IERC721Owner {
+    function ownerOf(uint256 tokenId) external view returns (address);
 }
 
 interface ICalView {
@@ -81,5 +88,75 @@ contract BellSharedLaunchRehearsalTest {
 
         bytes32[] memory listed = BellSharedLens(V71_LENS).listPools();
         require(listed.length >= 1 && listed[listed.length - 1] == res.poolId, "pool listed in BellSharedLens");
+    }
+
+    event log_named_uint(string key, uint256 val);
+    event log_named_address(string key, address val);
+    event log_named_bytes32(string key, bytes32 val);
+
+    /// @notice Proves on a live Mainnet fork using ONLY the deployer's REAL live wallet balances (no cheatcode funding)
+    /// that launching NVDA/USDG on v7.1 and immediately withdrawing 100% of liquidity via canonical PositionManager
+    /// returns ~100% of both USDG and NVDA back to the deployer wallet.
+    function test_fork_liveDeployerSeedAndFullWithdrawal() external {
+        if (block.chainid != 4663 || V71_FACTORY.code.length == 0) return;
+        address posm = 0x58daec3116aae6D93017bAAea7749052E8a04fA7;
+
+        (, , , , uint64 intervalEnd, , ) = ICalView(CALENDAR).currentInterval(NVDA_ID);
+        if (intervalEnd == 0) vm.warp(block.timestamp - 600);
+
+        uint256 startUsdg = IERC20(USDG).balanceOf(DEPLOYER);
+        uint256 startNvda = IERC20(NVDA).balanceOf(DEPLOYER);
+        if (startUsdg < 69e6 || startNvda < 0.1e18) return; // skip if deployer wallet isn't funded on this fork block
+
+        // Use real deployer balances: reserve 49 USDG service fee + 1 USDG buffer, seed the rest
+        uint128 seedUsdg = uint128(startUsdg - 50e6);
+        uint128 seedNvda = uint128(startNvda);
+        int24 tick = 227820; // ~$127.76 USDG per NVDA (matches live Chainlink ~$127.51)
+        int24 halfRange = 300; // ±3%
+
+        emit log_named_uint("1_start_USDG_raw", startUsdg);
+        emit log_named_uint("1_start_NVDA_wei", startNvda);
+
+        CreateOfficialPool script = new CreateOfficialPool();
+        CreateResultV7 memory res = script.rehearse(
+            DEPLOYER, V71_FACTORY, V71_LENS, NVDA, NVDA_ID, seedUsdg, seedNvda, tick, halfRange
+        );
+
+        require(IERC721Owner(posm).ownerOf(res.tokenId) == DEPLOYER, "deployer owns LP NFT");
+        uint256 afterSeedUsdg = IERC20(USDG).balanceOf(DEPLOYER);
+        uint256 afterSeedNvda = IERC20(NVDA).balanceOf(DEPLOYER);
+        emit log_named_bytes32("2_poolId", res.poolId);
+        emit log_named_uint("2_tokenId", res.tokenId);
+        emit log_named_uint("2_liquidity", res.liquidity);
+        emit log_named_uint("2_seedPrincipal_USDG_raw", res.seedPrincipal[0]);
+        emit log_named_uint("2_seedPrincipal_NVDA_wei", res.seedPrincipal[1]);
+        emit log_named_uint("2_walletAfterSeed_USDG_raw", afterSeedUsdg);
+        emit log_named_uint("2_walletAfterSeed_NVDA_wei", afterSeedNvda);
+
+        // Immediately withdraw 100% of liquidity directly through canonical Uniswap v4 PositionManager
+        bytes memory actions = abi.encodePacked(uint8(Actions.DECREASE_LIQUIDITY), uint8(Actions.TAKE_PAIR));
+        bytes[] memory params = new bytes[](2);
+        params[0] = abi.encode(res.tokenId, uint256(res.liquidity), uint128(0), uint128(0), bytes(""));
+        params[1] = abi.encode(Currency.wrap(USDG), Currency.wrap(NVDA), DEPLOYER);
+
+        vm.prank(DEPLOYER);
+        IPositionManager(posm).modifyLiquidities(abi.encode(actions, params), block.timestamp + 300);
+
+        uint256 endUsdg = IERC20(USDG).balanceOf(DEPLOYER);
+        uint256 endNvda = IERC20(NVDA).balanceOf(DEPLOYER);
+        uint256 returnedUsdg = endUsdg - afterSeedUsdg;
+        uint256 returnedNvda = endNvda - afterSeedNvda;
+        emit log_named_uint("3_returned_USDG_raw", returnedUsdg);
+        emit log_named_uint("3_returned_NVDA_wei", returnedNvda);
+        emit log_named_uint("3_walletFinal_USDG_raw", endUsdg);
+        emit log_named_uint("3_walletFinal_NVDA_wei", endNvda);
+
+        require(IPositionManager(posm).getPositionLiquidity(res.tokenId) == 0, "position fully withdrawn");
+        // Uniswap v4 rounds down at most 1-2 wei on mint/burn; prove 100% principal minus <= 5 wei dust returned
+        require(returnedUsdg + 5 >= res.seedPrincipal[0], "full USDG principal returned");
+        require(returnedNvda + 1000 >= res.seedPrincipal[1], "full NVDA principal returned");
+        // Final wallet holds original balances minus ONLY the 49 USDG protocol service fee (which went to FEE_RECIPIENT)
+        require(endUsdg + 49e6 + 5 >= startUsdg, "no USDG lost");
+        require(endNvda + 1000 >= startNvda, "no NVDA lost");
     }
 }
