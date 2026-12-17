@@ -67,3 +67,14 @@ Send once the first v7.1 `NVDA/USDG` pool is live on canonical Uniswap v4:
 Per Bruno's replies (14 Dec & 16 Dec 2026):
 - Technical review needs nothing further from BELL (1inch reviews each hook on-chain; 1 shared hook `0xD43D…eCC0` covers all v7.1 pools).
 - **Do NOT email `bd@1inch.com` yet** until `NVDA/USDG` v7.1 reaches meaningful depth (Stage 1 `500+ USDG` per 1% move with sustained outside volume, ideally Stage 2 `2,500 USDG` per 1% move) and beats competing routes on execution price during US Regular hours (`0.05%` fee).
+
+---
+
+## 5. DefiLlama TVL Adapter Update (`projects/bell-pools/index.js`) — Ready After First v7.1 Pool
+
+Checked `DefiLlama/DefiLlama-Adapters/projects/uniswap-v4/index.js` on 17 Dec 2026:
+- DefiLlama's `uniswap-v4` adapter **already indexes the canonical Robinhood Chain `PoolManager` (`0x8366a39CC670B4001A1121B8F6A443A643e40951`, `fromBlock: 9070`)**.
+- Therefore, when opening the follow-up PR adding `BellSharedFactory` (`0x1564ebA555b7a55FFd9A475bdB609fCf21065C84`) to `projects/bell-pools/index.js` after the first v7.1 pool is live:
+  1. Keep scanning legacy `FACTORIES` against `POOL_MANAGER` (`0x8b26…7B56`) + `STATE_VIEW` (`0x840d…d463`).
+  2. Add a second pass scanning `BellSharedFactory` (`0x1564ebA555b7a55FFd9A475bdB609fCf21065C84`, `fromBlock: 139650000`) against canonical `PoolManager` (`0x8366a39CC670B4001A1121B8F6A443A643e40951`) + canonical `StateView` (`0xf3334192d15450cdd385c8b70e03f9a6bd9e673b`) using `addUniV4PoolReserves`.
+  3. Set `doublecounted: true` (standard for Uniswap v4 hook protocols on DefiLlama whose liquidity sits inside the canonical Uniswap v4 `PoolManager`) and note clearly in `methodology` that legacy pools sit on BELL's separate `PoolManager` while v7.1 pools sit on canonical Uniswap v4.
