@@ -3,20 +3,63 @@
 import { useMemo, useState } from 'react';
 import { Check, Clipboard, ExternalLink, Layers, Search, ShieldCheck } from 'lucide-react';
 import { TokenLogo } from '@/components/ui/TokenLogo';
+import v7Deployment from '../../../../deployments/v7/mainnet-4663.json';
 
-type Category = 'all' | 'core' | 'registries' | 'tokens' | 'governance';
+type Category = 'all' | 'v7' | 'core' | 'registries' | 'tokens' | 'governance';
 
 interface ContractRecord {
   name: string;
-  category: 'core' | 'registries' | 'tokens' | 'governance';
+  category: 'v7' | 'core' | 'registries' | 'tokens' | 'governance';
   tag: string;
   address: string;
   symbol?: string;
   description: string;
 }
 
+const V7_DESCRIPTIONS: Record<string, [string, string]> = {
+  BellSharedHook: ['Shared Hook · 0x2cc0', 'Single shared market-hours hook on canonical Uniswap v4 with 24-hour dynamic depth-scaled caps and zero remove-liquidity callbacks (Sourcify exact match).'],
+  BellSharedFactory: ['v7.1 Factory', 'Creates and seeds stock/USDG pools on the canonical Uniswap v4 PoolManager in one atomic transaction (49 USDG service fee).'],
+  BellSharedRouter: ['v7.1 Swap Router', 'Exact-input and exact-output swap router for v7.1 pools on canonical Uniswap v4, wired to canonical WETH9.'],
+  BellSharedLens: ['v7.1 Read-Only Lens', 'Ownerless quote, maxIn, and dynamic cap reader for every pool registered behind BellSharedHook.'],
+  BellSharedValidator: ['v7.1 Pair Validator', 'Validates token pair eligibility and AssetRegistry code fingerprints when creating a v7.1 pool.'],
+  BellSharedAuctionRegistry: ['v7.1 Auction Registry', 'Maps each v7.1 pool id to its per-pool Opening Bell auction contract.'],
+  BellSharedAuctionModule: ['v7.1 Auction Module', 'Deploys per-pool v7.1 Opening Bell auctions wired to HaltRegistry with armResume().'],
+  BellPolicyOracleV3: ['v7.1 Policy Oracle', 'Session, calendar, and halt-aware policy oracle for the v7.1 shared-hook stack.'],
+  BellPolicyDependencyReader: ['v7.1 Reader', 'Bounded staticcall dependency reader created by BellPolicyOracleV3.'],
+  BellModeEvaluator: ['v7.1 Mode Evaluator', 'Derives trade, window, and closure flow limits for v7.1 pools.'],
+};
+
+const V7_CONTRACTS: ContractRecord[] = [
+  ...v7Deployment.entries.map((entry) => {
+    const [tag, description] = V7_DESCRIPTIONS[entry.name] ?? ['BELL v7.1', 'BELL v7.1 canonical Uniswap v4 stack contract (Sourcify exact match).'];
+    return { name: entry.name, category: 'v7' as const, tag, address: entry.address, description };
+  }),
+  {
+    name: 'Canonical Uniswap v4 PoolManager',
+    category: 'v7',
+    tag: 'Canonical Uniswap v4',
+    address: '0x8366a39CC670B4001A1121B8F6A443A643e40951',
+    description: 'Official Uniswap v4 PoolManager on Robinhood Chain (4663) used by BELL v7.1 shared-hook pools.',
+  },
+  {
+    name: 'Canonical Uniswap v4 PositionManager',
+    category: 'v7',
+    tag: 'Canonical Liquidity NFTs',
+    address: '0x58daec3116aae6D93017bAAea7749052E8a04fA7',
+    description: 'Official Uniswap v4 PositionManager for v7.1 LP NFTs, in-kind exits, and fee collection.',
+  },
+  {
+    name: 'Canonical Uniswap v4 StateView',
+    category: 'v7',
+    tag: 'Canonical StateView',
+    address: '0xf3334192d15450cdd385c8b70e03f9a6bd9e673b',
+    description: 'Official Uniswap v4 StateView contract for reading active ticks and liquidity on canonical v4 pools.',
+  },
+];
+
 const CONTRACTS: ContractRecord[] = [
-  // Core Protocol
+  ...V7_CONTRACTS,
+  // Legacy Core Protocol
   {
     name: 'BellPoolFactory',
     category: 'core',
@@ -32,18 +75,18 @@ const CONTRACTS: ContractRecord[] = [
     description: 'Front-facing router executing exact-input and exact-output swaps with onchain slippage and budget bounds.',
   },
   {
-    name: 'Uniswap v4 PoolManager',
+    name: 'Legacy BELL PoolManager',
     category: 'core',
-    tag: 'AMM Core State',
+    tag: 'Legacy AMM Core',
     address: '0x8b26fefa276860592d45114cb30b335dddd87b56',
-    description: 'Canonical Uniswap v4 PoolManager contract handling core liquidity curves, balance tracking, and swap execution.',
+    description: 'BELL-deployed legacy Uniswap v4 PoolManager serving existing pre-v7 pools. New v7.1 pools use the canonical PoolManager at 0x8366…0951.',
   },
   {
-    name: 'PositionManager',
+    name: 'Legacy PositionManager',
     category: 'core',
-    tag: 'Liquidity NFTs',
+    tag: 'Legacy Liquidity NFTs',
     address: '0x84da249aafa359886c6a2ae1ebdc78a6059b662d',
-    description: 'Noncustodial ERC-721 position manager for adding liquidity, in-kind burning, and fee collections.',
+    description: 'Noncustodial ERC-721 position manager for existing legacy BELL pools (in-kind exits never touch the hook).',
   },
   {
     name: 'HookDeployer',
@@ -114,6 +157,14 @@ const CONTRACTS: ContractRecord[] = [
     description: 'Canonical Robinhood Stock Token tracking Apple Inc. with 4-session Chainlink feeds (18 decimals).',
   },
   {
+    name: 'Anthropic (ANT)',
+    category: 'tokens',
+    tag: 'Stock Token',
+    symbol: 'ANT',
+    address: '0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373',
+    description: 'Robinhood stock token tracking Anthropic (ANT) with halt-aware session rules (18 decimals).',
+  },
+  {
     name: 'NVIDIA Corporation (NVDA)',
     category: 'tokens',
     tag: 'Stock Token',
@@ -180,7 +231,8 @@ const CONTRACTS: ContractRecord[] = [
 
 const CATEGORY_TABS: { id: Category; label: string }[] = [
   { id: 'all', label: 'All Active' },
-  { id: 'core', label: 'Core Protocol' },
+  { id: 'v7', label: 'v7.1 Canonical v4' },
+  { id: 'core', label: 'Legacy Core' },
   { id: 'registries', label: 'Registries & Oracles' },
   { id: 'tokens', label: 'Admitted Tokens' },
   { id: 'governance', label: 'Accounts & Roles' },

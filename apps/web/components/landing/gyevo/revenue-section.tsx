@@ -25,7 +25,10 @@ export function RevenueSection() {
           <div className="lp-fact" data-spot><dt>Upstairs fees</dt><dd>{amount(t.upstairsBlockFees.usdg)} USDG</dd></div>
           <div className="lp-fact" data-spot><dt>Swap fees</dt><dd>Go to LPs · not protocol revenue</dd></div>
         </dl>
-        <p className="lp-lead" data-lp-reveal><Link href="/revenue" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>Open the revenue page: every transaction, linked →</Link></p>
+        <p className="lp-lead" data-lp-reveal style={{ display: "flex", flexWrap: "wrap", gap: "18px" }}>
+          <Link href="/revenue" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>Open the revenue page: every transaction, linked →</Link>
+          <a href="https://defillama.com/protocol/bell-pools" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>DefiLlama (BELL Pools) ↗</a>
+        </p>
       </div>
     </section>
   );

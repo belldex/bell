@@ -1,5 +1,6 @@
 import { getAddress } from 'viem';
 import deployment from '../../../evidence/deploy/mainnet-4663.json';
+import v7Deployment from '../../../deployments/v7/mainnet-4663.json';
 import targets from '../../../scripts/auction-cli/targets.json';
 import verified from '../../../scripts/auction-cli/verified.json';
 
@@ -48,7 +49,22 @@ const DETAIL: Record<string, string> = {
   SessionRegistry: 'Price health, close anchors and per-asset observation state.',
   BellAuctionRegistry: 'Write-once map from each pool to its Opening Bell Auction.',
   BellAuctionFactoryModule: 'Deploys one reusable auction per USDG/stock pool, atomically with pool creation.',
+  BellSharedHook: 'Single shared hook for all v7.1 pools on canonical Uniswap v4; 24h dynamic depth-scaled caps, mask 0x2cc0.',
+  BellSharedFactory: 'Creates and seeds v7.1 pools on the canonical Uniswap v4 PoolManager (49 USDG service fee).',
+  BellSharedRouter: 'Single-hop exact-in / exact-out swap router for v7.1 pools, wired to canonical WETH9.',
+  BellSharedLens: 'Ownerless read-only quote, maxIn, and session-status reader for every v7.1 pool.',
+  BellSharedValidator: 'Validates stock/USDG token pairs and AssetRegistry fingerprints at v7.1 pool creation.',
+  BellSharedAuctionRegistry: 'Maps each v7.1 pool id to its Opening Bell auction contract.',
+  BellSharedAuctionModule: 'Deploys per-pool v7.1 opening auctions wired to HaltRegistry with armResume().',
+  BellPolicyOracleV3: 'Session, calendar, and halt-aware policy oracle for the v7.1 shared hook stack.',
 };
+
+const V7_ROWS: ContractRow[] = v7Deployment.entries.map((entry) => ({
+  name: entry.name,
+  detail: DETAIL[entry.name] ?? 'BELL v7.1 canonical Uniswap v4 stack contract.',
+  address: checksum(entry.address),
+  verified: true,
+}));
 
 const bell = (label: string): ContractRow => {
   const t = TARGETS.find((x) => x.label === label);
@@ -74,13 +90,24 @@ const adapters: ContractRow[] = TARGETS.filter((t) => t.group.includes('adapters
 
 export const CONTRACT_GROUPS: ContractGroup[] = [
   {
+    id: 'v7',
+    title: 'BELL v7.1 · Canonical Uniswap v4',
+    blurb: 'One shared hook on the canonical Uniswap v4 PoolManager with 24-hour dynamic depth-scaled caps (10/10 Sourcify exact match).',
+    rows: [
+      ...V7_ROWS,
+      external('Uniswap v4 PoolManager', 'Canonical Uniswap v4 PoolManager on Robinhood Chain. Not a BELL contract.', '0x8366a39CC670B4001A1121B8F6A443A643e40951'),
+      external('Uniswap v4 PositionManager', 'Canonical Uniswap v4 PositionManager on Robinhood Chain. Not a BELL contract.', '0x58daec3116aae6D93017bAAea7749052E8a04fA7'),
+      external('Uniswap v4 StateView', 'Canonical Uniswap v4 StateView on Robinhood Chain. Not a BELL contract.', '0xf3334192d15450cdd385c8b70e03f9a6bd9e673b'),
+    ],
+  },
+  {
     id: 'core',
-    title: 'Core protocol',
-    blurb: 'Where pools are created, priced and swapped.',
+    title: 'Core protocol (legacy stack)',
+    blurb: 'Existing pools running on BELL\'s separate Uniswap v4 PoolManager deployment.',
     rows: [
       bell('poolFactory'), bell('router'), bell('hookDeployer'),
-      external('Uniswap v4 PoolManager', 'Canonical Uniswap v4 contract. Not a BELL contract.', deployment.poolManager),
-      external('Uniswap v4 PositionManager', 'Canonical Uniswap v4 contract. Not a BELL contract.', deployment.positionManager),
+      external('Legacy BELL PoolManager', 'BELL-deployed legacy Uniswap v4 PoolManager (existing legacy pools).', deployment.poolManager),
+      external('Legacy BELL PositionManager', 'BELL-deployed legacy PositionManager (existing legacy pools).', deployment.positionManager),
     ],
   },
   {
@@ -133,5 +160,6 @@ export const HOOK_FALLBACK: { pair: string; hook: string }[] = [
 
 export const HOOK_FLAGS = ['beforeInitialize', 'beforeAddLiquidity', 'afterAddLiquidity', 'beforeSwap', 'afterSwap'] as const;
 export const BELL_TOKEN = '0xc5d6c1d90c8a87a07e2670b99b1556e818803228';
-export const VERIFIED_COUNT = TARGETS.filter((t) => isVerified(t.address)).length;
-export const BELL_CONTRACT_COUNT = TARGETS.length;
+export const DEFILLAMA_URL = 'https://defillama.com/protocol/bell-pools';
+export const VERIFIED_COUNT = TARGETS.filter((t) => isVerified(t.address)).length + V7_ROWS.length;
+export const BELL_CONTRACT_COUNT = TARGETS.length + V7_ROWS.length;

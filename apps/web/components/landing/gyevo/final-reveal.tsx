@@ -111,7 +111,7 @@ export function FinalReveal({ appName }: { appName: string }) {
                 <BellWordmark>{appName}</BellWordmark>
               </Link>
               <p>
-                Mainnet pools for AAPL, NVDA, and TSLA with USDG, WETH, and MEME counterassets. Every pool can price from its own market, or from a live external check when one is configured. Fees and flow limits apply in every supported session.
+                Mainnet pools for AAPL, ANT, NVDA, and TSLA with USDG, WETH, and MEME counterassets — including BELL v7.1 on the canonical Uniswap v4 PoolManager. Fees and flow limits apply in every supported session.
               </p>
               <div className="lp-ecosystem" aria-label="Built on Robinhood Chain and Uniswap v4">
                 <span className="lp-ecosystem__item">
@@ -149,6 +149,7 @@ export function FinalReveal({ appName }: { appName: string }) {
                 <li><Link href="/revenue">Protocol revenue</Link></li>
                 <li><Link href="/v5">v5: Closing Bell</Link></li>
                 <li><Link href="/vault">v5.2: Einstein Vault</Link></li>
+                <li><Link href="/nest">v6: Nest</Link></li>
                 <li><Link href="/swap">Swap router</Link></li>
                 <li><Link href="/create">Create pool</Link></li>
                 <li><Link href="/positions">Manage positions</Link></li>
@@ -158,12 +159,18 @@ export function FinalReveal({ appName }: { appName: string }) {
               <h2>Protocol</h2>
               <ul>
                 <li><Link href="/protocol">Policy rules</Link></li>
-                <li><Link href="/protocol#contracts">Deployed contracts</Link></li>
+                <li><Link href="/protocol#contracts">Deployed contracts (v7.1)</Link></li>
+                <li><Link href="/integrate">Integrate &amp; Lens SDK</Link></li>
                 <li><Link href="/#facts">Mainnet snapshot</Link></li>
                 <li><Link href="/clock-relay">Clock Relay</Link></li>
                 <li><Link href="/einstein">Einstein</Link></li>
                 <li><Link href="/upstairs">Upstairs</Link></li>
                 <li><Link href="/specialist">Specialist</Link></li>
+                <li>
+                  <a href="https://defillama.com/protocol/bell-pools" target="_blank" rel="noopener noreferrer">
+                    DefiLlama <span className="arr" aria-hidden="true">↗</span>
+                  </a>
+                </li>
                 <li>
                   <a className="lp-footer-x" href="https://x.com/BELLdexFi" target="_blank" rel="noopener noreferrer">
                     <FaXTwitter aria-hidden="true" /> BELL on X <span className="arr" aria-hidden="true">↗</span>

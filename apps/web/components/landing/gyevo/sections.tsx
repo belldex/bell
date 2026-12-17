@@ -275,7 +275,7 @@ export function ProductPathsSection() {
         </div>
 
         <div className="lp-product__assets" data-lp-reveal>
-          <div><span className="lp-product__asset-label">Admitted stock assets</span><div className="lp-product__tokens">{["AAPL", "NVDA", "TSLA"].map((symbol) => <span key={symbol}><TokenLogo symbol={symbol} size={24} />{symbol}</span>)}</div></div>
+          <div><span className="lp-product__asset-label">Admitted stock assets</span><div className="lp-product__tokens">{["AAPL", "ANT", "NVDA", "TSLA"].map((symbol) => <span key={symbol}><TokenLogo symbol={symbol} size={24} />{symbol}</span>)}</div></div>
           <div><span className="lp-product__asset-label">Counterassets</span><div className="lp-product__tokens">{["USDG", "WETH", "MEME"].map((symbol) => <span key={symbol}><TokenLogo symbol={symbol} size={24} />{symbol}{symbol === "MEME" && <small>Market price</small>}</span>)}</div></div>
           <p>MEME is admitted without an external price feed, so pools holding it price from their own market liquidity. Eligibility is verified onchain before you seed.</p>
         </div>
@@ -373,8 +373,8 @@ const PHASES: readonly { n: string; name: string; status: PhaseStatus; items: re
     name: "Mainnet contracts",
     status: "live",
     items: [
-      "Protocol contracts, price adapters and AAPL, NVDA, TSLA, USDG, WETH and MEME are live on Robinhood Chain 4663",
-      "Pools are created and seeded today; every step is a wallet-confirmed transaction",
+      "Protocol contracts, price adapters and AAPL, ANT, NVDA, TSLA, USDG, WETH and MEME are live on Robinhood Chain 4663",
+      "BELL v7.1 shared hook (0xD43D…eCC0) is live on the canonical Uniswap v4 PoolManager with 10/10 Sourcify exact match",
       "Each pool publishes its liquidity, fee and trading policy onchain",
     ],
   },
@@ -394,7 +394,7 @@ const PHASES: readonly { n: string; name: string; status: PhaseStatus; items: re
     status: "live",
     items: [
       "Create and seed a pool in one wallet-confirmed transaction",
-      "Swap in any supported session through the live router",
+      "v7.1 shared-hook pools scale per-trade caps dynamically with 24-hour seasoned active depth",
       "You own the position as a transferable NFT and can withdraw at any time",
     ],
   },
@@ -472,24 +472,24 @@ export function FactsSection() {
             <h2 className="lp-facts__headline" id="facts-title">Mainnet snapshot</h2>
           </div>
           <div className="lp-facts__stamp">
-            <span className="lp-facts__stamp-label">Directory checked</span>
-            <time dateTime="2026-10-31T04:38:00Z"><span>31 Oct 2026</span><strong>04:38 UTC</strong></time>
-            <span className="lp-facts__stamp-note">Worker response · block {MAINNET_POOL_SNAPSHOT_BLOCK}</span>
+            <span className="lp-facts__stamp-label">Mainnet verified</span>
+            <time dateTime="2026-12-17T00:00:00Z"><span>17 Dec 2026</span><strong>v7.1 LIVE</strong></time>
+            <span className="lp-facts__stamp-note">Worker + canonical Uniswap v4 · block {MAINNET_POOL_SNAPSHOT_BLOCK}+</span>
           </div>
         </header>
         <dl className="lp-facts__grid" data-lp-reveal>
           <div className="lp-fact" data-spot><dt>Network</dt><dd>Robinhood Chain Mainnet · {ROBINHOOD_MAINNET_CHAIN_ID}</dd></div>
-          <div className="lp-fact" data-spot><dt>Contracts</dt><dd>Deployed · Mainnet verification evidence published</dd></div>
-          <div className="lp-fact" data-spot><dt>Price source</dt><dd>Market price from pool liquidity · optional external price check</dd></div>
-          <div className="lp-fact" data-spot><dt>Pool directory</dt><dd>Live onchain events · every pool is listed with its policy</dd></div>
-          <div className="lp-fact" data-spot><dt>Stock assets</dt><dd>AAPL · NVDA · TSLA admitted</dd></div>
+          <div className="lp-fact" data-spot><dt>v7.1 stack</dt><dd>Canonical Uniswap v4 · BellSharedHook 0xD43D…eCC0 · 10/10 Sourcify exact match</dd></div>
+          <div className="lp-fact" data-spot><dt>Dynamic caps</dt><dd>v7.1 scales maxIn with 24-hour seasoned depth · instant drop on exit</dd></div>
+          <div className="lp-fact" data-spot><dt>Pool directory</dt><dd>Live onchain events · dual-stack legacy &amp; v7.1 discovery</dd></div>
+          <div className="lp-fact" data-spot><dt>Stock assets</dt><dd>AAPL · ANT · NVDA · TSLA admitted</dd></div>
           <div className="lp-fact" data-spot><dt>Counterassets</dt><dd>USDG · WETH · MEME</dd></div>
           <div className="lp-fact" data-spot><dt>MEME pricing</dt><dd>Own-market liquidity · admitted without an external feed</dd></div>
           <div className="lp-fact" data-spot><dt>Off-hours</dt><dd>Market-price pools keep trading · checked pools step aside</dd></div>
           <div className="lp-fact" data-spot><dt>Trading hours</dt><dd>Pre-market · Regular · After-hours · Overnight</dd></div>
           <div className="lp-fact" data-spot><dt>Your position</dt><dd>Transferable NFT · withdraw in kind at any time</dd></div>
-          <div className="lp-fact" data-spot><dt>Deployment</dt><dd>21 verified addresses · 18 wiring pointers confirmed onchain</dd></div>
-          <div className="lp-fact" data-spot><dt>Pool types</dt><dd>Market price · or checked against a live external price</dd></div>
+          <div className="lp-fact" data-spot><dt>DefiLlama</dt><dd><a href="https://defillama.com/protocol/bell-pools" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>BELL Pools live listing ↗</a></dd></div>
+          <div className="lp-fact" data-spot><dt>Integrators</dt><dd><Link href="/integrate" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Unified &amp; v7.1 Lens · SDK · daily depth →</Link></dd></div>
         </dl>
       </div>
     </section>

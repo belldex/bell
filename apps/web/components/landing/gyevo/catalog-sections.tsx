@@ -131,8 +131,8 @@ export function BeyondSection() {
           </Link>
           <Link href="/integrate/" className="ct-tile" data-spot data-lp-reveal style={{ ["--i" as string]: 2 }}>
             <Badge status="mainnet" />
-            <h3><Emblem icon={ScanSearch} />The Lens</h3>
-            <p>Ask before you route: will the swap pass, what comes out, at what fee, and how large.</p>
+            <h3><Emblem icon={ScanSearch} />The Lens &amp; v7.1</h3>
+            <p>One shared hook on canonical Uniswap v4 with 24-hour dynamic caps, plus read-only preflight quotes and daily depth.</p>
             <code>quoteExactIn(poolId, side, amount)</code>
             <Marks items={[UNISWAP]} />
           </Link>
