@@ -6,16 +6,16 @@
 
 *Fees follow the session. Limits hold the line.*
 
-🌊 **Pools:** [`/pools`](apps/web/app/(app)/pools/page.tsx) · ➕ **Create:** [`/create`](apps/web/app/(app)/create/page.tsx) · 🔄 **Swap:** [`/swap`](apps/web/app/(app)/swap/page.tsx) · 💼 **Positions:** [`/positions`](apps/web/app/(app)/positions/page.tsx) · 📜 **Protocol:** [`/protocol`](apps/web/app/(app)/protocol/page.tsx) · 📖 **Brief:** [`docs/BELL-Developer-Brief-Final.md`](docs/BELL-Developer-Brief-Final.md)
+🌊 **Pools:** [`/pools`](<apps/web/app/(app)/pools/page.tsx>) · ➕ **Create:** [`/create`](<apps/web/app/(app)/create/page.tsx>) · 🔄 **Swap:** [`/swap`](<apps/web/app/(app)/swap/page.tsx>) · 💼 **Positions:** [`/positions`](<apps/web/app/(app)/positions/page.tsx>) · 📜 **Protocol:** [`/protocol`](<apps/web/app/(app)/protocol/page.tsx>) · 🔌 **Integrate:** [`/integrate`](apps/web/app/integrate/page.tsx) · 📊 **Revenue:** [`/revenue`](apps/web/app/revenue/page.tsx) · 🦙 **DefiLlama:** [BELL Pools](https://defillama.com/protocol/bell-pools) · 📖 **Brief:** [`docs/BELL-Developer-Brief-Final.md`](docs/BELL-Developer-Brief-Final.md)
 
 *Uniswap v4 pools whose fees and flow limits are set by the exchange session, enforced onchain by an immutable hook. Every limit is a contract check, not a policy promise.*
 
 [![Chain](https://img.shields.io/badge/Chain-Robinhood%20Mainnet%204663-CCFF00?style=flat-square&labelColor=0A081E)](#-live-robinhood-mainnet-deployments-chain-id-4663)
+[![Stack](https://img.shields.io/badge/Stack-v7.1%20·%20Canonical%20Uniswap%20v4-10B981?style=flat-square&labelColor=0A081E)](#bell-v71--canonical-uniswap-v4-stack)
 [![Runtime](https://img.shields.io/badge/Runtime-Next.js%2016%20·%20React%2019%20·%20TypeScript-7C3AED?style=flat-square&labelColor=0A081E)](#-tech-stack)
-[![Engine](https://img.shields.io/badge/Engine-Uniswap%20v4%20Hook%20·%20Dynamic%20Fee-10B981?style=flat-square&labelColor=0A081E)](#-protocol-architecture)
 [![Contracts](https://img.shields.io/badge/Contracts-Solidity%200.8.26%20·%20Cancun-F59E0B?style=flat-square&labelColor=0A081E)](#-smart-contracts)
-[![Tests](https://img.shields.io/badge/Tests-993%20Passing-10B981?style=flat-square&labelColor=0A081E)](#-testing--verification)
-[![Assets](https://img.shields.io/badge/Assets-AAPL%20·%20NVDA%20·%20TSLA-D4AF37?style=flat-square&labelColor=0A081E)](#-admitted-assets)
+[![DefiLlama](https://img.shields.io/badge/DefiLlama-BELL%20Pools%20Live-2172E5?style=flat-square&labelColor=0A081E)](https://defillama.com/protocol/bell-pools)
+[![Assets](https://img.shields.io/badge/Assets-AAPL%20·%20ANT%20·%20NVDA%20·%20TSLA-D4AF37?style=flat-square&labelColor=0A081E)](#-admitted-assets)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square&labelColor=0A081E)](#-license)
 
 </div>
@@ -24,10 +24,17 @@
 
 ## ⚡ Overview
 
-**BELL** is a session-aware automated market maker for stock tokens on Robinhood Chain (4663). It is built on Uniswap v4 and ships its entire trading policy as an immutable hook:
+**BELL** is a session-aware automated market maker for stock tokens on Robinhood Chain (4663). It is built on Uniswap v4 and ships its entire trading policy as an immutable hook.
+
+BELL currently operates across **two clearly labeled onchain stacks** on Robinhood Chain (`4663`):
+
+- **BELL v7.1 — Canonical Uniswap v4 Stack (current):** A single shared immutable hook (`BellSharedHook`, `0xD43D…eCC0`) deployed directly on the **canonical Uniswap v4 `PoolManager`** (`0x8366…0951`), with **24-hour dynamic depth-scaled flow caps**, standard empty-`hookData` swaps, per-pool storage isolation, and 10/10 Sourcify `exact_match` verification.
+- **Legacy Stack — BELL Separate `PoolManager`:** Existing earlier pools deployed on BELL's separate `PoolManager` (`0x8b26…7B56`), where each pool has its own per-pool hook and creation-bound caps. Both stacks remain live and readable through `/pools`, `/swap`, and `/integrate`.
+
+Core protocol behaviors:
 
 1. **Session-priced fees.** The base LP fee is chosen by the verified exchange session: `0.05%` in regular hours, `0.30%` in pre-market and after-hours, `0.50%` overnight, `1.00%` in a planned close. The hook returns that fee via `beforeSwap`, so it applies to the swap itself rather than to a config nobody enforces.
-2. **Two-sided flow limits.** Every trade is checked against a per-swap cap, then cumulative gross flow against a rolling window cap. Capacity returns only as older swaps age out; a deposit or a midnight rollover does not reset it.
+2. **Two-sided flow limits.** Every trade is checked against a per-swap cap, then cumulative gross flow against a rolling window cap. Capacity returns only as older swaps age out; a deposit or a midnight rollover does not reset it. On **BELL v7.1**, caps scale automatically with 24-hour seasoned active pool depth (and drop immediately on liquidity removal to block flash-LP manipulation); on **legacy pools**, caps stay fixed at creation.
 3. **Two ways to price a pool.** A **market-price** pool prices from its own liquidity and trades in every session. A **checked** pool follows a live external price while it is healthy and steps aside to its own market when it is not — with a higher fee and the tightest caps while it does.
 4. **User-owned liquidity.** Pools are seeded in one atomic `createAndSeed` transaction. The position is an ERC-721 in your wallet, transferable, withdrawable in kind at any time.
 5. **Fail-closed, never guessed.** A dependency read that fails is a recorded blocking reason. The hook never substitutes a healthy default for a read it could not complete.
@@ -37,7 +44,7 @@
 ## 🏛️ Core Value Proposition
 
 * **The session is the fee schedule.** A single immutable hook reads the committed exchange calendar and returns `lpFeeUnits` per swap. There is no admin call that quietly widens a fee mid-session.
-* **Limits are structural, not discretionary.** `tradeCap`, `windowCap` and `closureCap` are bound at pool creation and hashed into the config. A swap that would exceed them reverts; nobody can approve an exception.
+* **Limits are structural, not discretionary.** On **BELL v7.1**, `tradeCap` and `windowCap` are computed onchain by an immutable formula from 24-hour seasoned active liquidity (falling immediately on exit); on **legacy pools**, `tradeCap`, `windowCap` and `closureCap` are bound at pool creation and hashed into the config. A swap that exceeds them reverts; nobody can approve an exception.
 * **Closure is a budget, not an outage.** A scheduled close runs against a proven close anchor and a finite episode budget derived from the pool's own principal — never an unbounded window.
 * **Market-price pools are always open.** They need no external feed, so they keep trading through every session including overnight and weekends. That is a deliberate product choice, not a fallback.
 * **Policy is one STATICCALL away.** `BellPolicyOracle` aggregates every dependency reason into a single answer; the hook cannot diverge between what it displays and what it enforces.
@@ -46,6 +53,19 @@
 ---
 
 ## 🔬 Protocol Architecture
+
+### Which stack a pool is on
+
+| Dimension | BELL v7.1 (Canonical Uniswap v4) | Legacy Stack (BELL PoolManager) |
+|---|---|---|
+| **PoolManager** | Canonical Uniswap v4 (`0x8366…0951`) | BELL-deployed legacy (`0x8b26…7B56`) |
+| **PositionManager** | Canonical Uniswap v4 (`0x58da…4fA7`) | BELL-deployed legacy (`0x84da…662d`) |
+| **StateView** | Canonical (`0xf333…673b`) | Legacy (`0x840d…d463`) |
+| **Hook model** | **1 shared hook** (`BellSharedHook` `0xD43D…eCC0`, mask `0x2cc0`) | One deployed hook contract per pool |
+| **Flow caps** | Dynamic 24h seasoned active depth (instant drop on exit) | Fixed at pool creation (`configHash`) |
+| **Swap entry** | `BellSharedRouter` (`0x388C…ABD5`) or standard v4 routers (`hookData = 0x`) | `BellRouter` (`0x178d…16d5`) |
+| **Read-only Lens** | `BellSharedLens` (`0x9917…d853`) | Unified Lens (`0xd990…2456`) |
+| **Verification** | 10/10 Sourcify `exact_match` (`deployments/v7/mainnet-4663.json`) | Verified manifest (`evidence/deploy/mainnet-4663.json`) |
 
 ```mermaid
 flowchart LR
@@ -58,19 +78,20 @@ flowchart LR
 
     subgraph Policy["🧠 Policy"]
         Dep["BellPolicyDependencyReader<br/>bounded staticcalls"]
-        Ora["BellPolicyOracle<br/>one aggregated answer"]
-        Mode["BellModeEvaluator<br/>trade / window / closure budgets"]
+        Ora["BellPolicyOracleV3 / Oracle<br/>one aggregated answer"]
+        Mode["BellModeEvaluator<br/>session + flow budgets"]
     end
 
-    subgraph Pool["💧 Pool"]
-        Fac["BellPoolFactory<br/>atomic createAndSeed"]
-        Hook["BellHook<br/>beforeSwap fee + caps"]
-        PM["Uniswap v4 PoolManager"]
+    subgraph Pool["💧 Pool (v7.1 Canonical / Legacy)"]
+        Fac["BellSharedFactory / BellPoolFactory<br/>atomic createAndSeed"]
+        Hook["BellSharedHook (v7.1) / BellHook<br/>beforeSwap fee + caps"]
+        PM["Canonical Uniswap v4 PoolManager<br/>(or Legacy BELL PoolManager)"]
         NFT["PositionManager NFT<br/>owned by you"]
     end
 
-    subgraph Trade["🔄 Swap"]
-        Rtr["BellRouter<br/>simulate · settle · verify"]
+    subgraph Trade["🔄 Swap & Read"]
+        Rtr["BellSharedRouter / BellRouter<br/>simulate · settle · verify"]
+        Lens["BellSharedLens / Unified Lens<br/>quoteExactIn · listPools · maxIn"]
     end
 
     Cal --> Dep
@@ -86,6 +107,8 @@ flowchart LR
     Hook --> PM
     Rtr --> Hook
     Rtr --> PM
+    Lens --> Hook
+    Lens --> PM
 ```
 
 ### Swap pipeline, stage by stage
@@ -114,7 +137,7 @@ Both classes are **fixed at creation** and hashed into `configHash`. A pool cann
 ## 🖥️ Platform Interfaces
 
 ### 1. Pool Directory (`/pools`)
-Reads live `PoolCreated` events from the factory and, for each pool, reads **real depth from PoolManager storage** — not just the event. A pool whose liquidity was fully withdrawn shows `No liquidity` instead of advertising itself as tradable.
+Reads live pools across **both stacks** — `BellSharedLens` + canonical Uniswap v4 `StateView` for **BELL v7.1** pools, and factory events + legacy `PoolManager` storage for **legacy** pools — with explicit stack badges (`v7.1 Canonical` vs `Legacy`). A pool whose liquidity was fully withdrawn shows `No liquidity` instead of advertising itself as tradable.
 
 ### 2. Pool Details (`/pool`)
 Per-pool policy surface: lifecycle, mode, phase, effective caps, rolling room, closure remaining, hook address and pool id, all read from chain.
@@ -123,13 +146,19 @@ Per-pool policy surface: lifecycle, mode, phase, effective caps, rolling room, c
 Four steps: pair → pool class → seed → review. Shows the predicted hook address, pool id, tick range and the exact caps that will be bound before you sign. Approvals and the atomic `createAndSeed` are separate wallet confirmations.
 
 ### 4. Swap (`/swap`)
-Exact-input and exact-output quoting against the live router, with slippage bounds. Approve is driven by the allowance itself, so a fresh pool works on the first try. A pool with no liquidity disables the action and says why.
+Dual-stack exact-input and exact-output quoting and execution — routing v7.1 pools through `BellSharedLens` / `BellSharedRouter` and legacy pools through `BellRouter` — with slippage bounds and allowance-driven approvals. A pool with no liquidity disables the action and says why.
 
 ### 5. Positions (`/positions`)
 Your position NFTs, verified against the live pool directory. Add liquidity, remove in kind with a nonzero minimum on both legs, and collect fees — all sent directly from your wallet.
 
 ### 6. Protocol (`/protocol`)
-The rules the contracts enforce, written for readers rather than auditors.
+The rules the contracts enforce plus the live mainnet contract directory grouped by stack (`BELL v7.1 · Canonical Uniswap v4`, legacy core, auction, registries, admitted tokens, and Chainlink adapters).
+
+### 7. Integrate (`/integrate`)
+Integrator surface for aggregators and routers: live unified + v7.1 Lens desk, single-file [`bell-lens.mjs`](apps/web/public/integrate/bell-lens.mjs) SDK (`listPools`, `listV7Pools`, `quoteExactIn`, `quoteExactInV7`), refusal selector map, daily executable depth snapshots, and 30-day outside-wallet volume tracking.
+
+### 8. Revenue & Proof (`/revenue`, `/proof`, `/verify`)
+Onchain LP fee and protocol revenue proof, live [DefiLlama (`bell-pools`)](https://defillama.com/protocol/bell-pools) link, and public verification views.
 
 ---
 
@@ -137,58 +166,63 @@ The rules the contracts enforce, written for readers rather than auditors.
 
 ```text
 bell/
-├── apps/web/                          # Next.js 16 App Router frontend
+├── apps/web/                          # Next.js 16 App Router frontend (Cloudflare Pages)
 │   ├── app/
-│   │   ├── (app)/                     # Product surfaces
-│   │   │   ├── pools/                 # Live directory, reads real pool depth
+│   │   ├── (app)/                     # Core product surfaces
+│   │   │   ├── pools/                 # Dual-stack live directory (v7.1 + legacy)
 │   │   │   ├── pool/                  # Single-pool policy detail
 │   │   │   ├── create/                # Four-step create and seed wizard
-│   │   │   ├── swap/                  # Exact-in / exact-out swap desk
+│   │   │   ├── swap/                  # Dual-stack exact-in / exact-out swap desk
 │   │   │   ├── positions/             # NFT positions, add / remove / collect
-│   │   │   ├── protocol/              # Policy explained
-│   │   │   └── terms/ privacy/ cookies/
+│   │   │   ├── protocol/              # Policy & deployed mainnet contracts
+│   │   │   └── vault/ auction/
+│   │   ├── integrate/                 # Lens SDK, v7.1 + legacy quotes, depth & volume
+│   │   ├── revenue/ proof/ verify/    # Fee proof, DefiLlama links & verification UI
+│   │   ├── nest/ v5/ perps/ einstein/ # Extended protocol surfaces
 │   │   └── page.tsx                   # Landing
-│   ├── components/
-│   │   ├── landing/gyevo/             # Scroll-driven landing (Three.js + GSAP)
-│   │   ├── app/                       # Shell, loading states, status banners
-│   │   ├── create/ swap/ positions/   # Flow components + progress modals
-│   │   └── ui/                        # Primitives, token marks, selects
-│   ├── lib/                           # Browser-safe protocol helpers
-│   │   ├── mainnet-live.ts            # Pool + position directory reads
-│   │   ├── mainnet-create-flow.ts     # Create wizard orchestration
-│   │   ├── mainnet-pool-config.mjs    # Config, TickMath, SqrtPriceMath, caps
-│   │   ├── swap-quote.mjs             # Slippage bounds
-│   │   └── wallet.tsx                 # viem clients pinned to 4663
-│   └── test/                          # 31 node:test files
+│   ├── config/mainnet.ts              # Single source for displayed mainnet addresses
+│   ├── components/                    # Landing, app shell, integrate desk, flows
+│   ├── lib/                           # Browser-safe protocol helpers & dual-stack reads
+│   ├── public/integrate/bell-lens.mjs # Single-file viem Lens SDK (legacy + v7.1)
+│   └── test/                          # node:test web unit & dual-stack suites
 ├── contracts/                         # Solidity 0.8.26 (Cancun)
 │   ├── src/
-│   │   ├── BellPoolFactory.sol        # Atomic create → seed → activate
-│   │   ├── BellRouter.sol             # Swap entry point, settle + verify
-│   │   ├── BellHook.sol               # Session fee + flow caps per pool
-│   │   ├── BellHookDeployer.sol       # Deterministic hook mining
-│   │   ├── BellPolicyOracle.sol       # Single aggregated policy answer
-│   │   ├── BellModeEvaluator.sol      # Budgets from pool principal
+│   │   ├── v7/                        # BELL v7.1 canonical Uniswap v4 shared-hook stack
+│   │   │   ├── BellSharedHook.sol     # Single shared hook (0x2cc0, 24h dynamic caps)
+│   │   │   ├── BellSharedFactory.sol  # Creates & seeds pools on canonical PoolManager
+│   │   │   ├── BellSharedRouter.sol   # Single-hop v7.1 swap router
+│   │   │   ├── BellSharedLens.sol     # Ownerless read-only quote & maxIn lens
+│   │   │   ├── BellSharedValidator.sol
+│   │   │   ├── BellSharedAuctionRegistry.sol
+│   │   │   ├── BellSharedAuctionModule.sol
+│   │   │   └── BellSharedOpeningAuction.sol
+│   │   ├── BellPoolFactory.sol        # Legacy atomic create → seed → activate
+│   │   ├── BellRouter.sol             # Legacy swap entry point
+│   │   ├── BellHook.sol               # Legacy per-pool session hook
+│   │   ├── BellPolicyOracle.sol       # Aggregated policy oracle (v1–v3)
+│   │   ├── BellModeEvaluator.sol      # Budgets from pool principal / depth
 │   │   ├── BellPolicyDependencyReader.sol
-│   │   ├── registries/                # Asset · Calendar · Session
-│   │   ├── adapters/                  # Chainlink · Equity · Yahoo sources
+│   │   ├── registries/                # Asset · Calendar · Session · Halt
+│   │   ├── adapters/                  # Chainlink · Delegated-attested (ANT) · Equity
 │   │   └── libraries/                 # ModePolicy · FlowBudget · ClosureBudget
-│   ├── test/                          # 36 suites, 429 tests
+│   ├── script/v7/                     # v7.1 deploy & CreateOfficialPool scripts
+│   ├── test/                          # Foundry unit, fuzz, isolation & fork tests
 │   └── lib/v4-core, v4-periphery/     # Pinned Uniswap v4
+├── deployments/v7/                    # v7.1 mainnet-4663 manifest, build & frozen hashes
 ├── packages/
+│   ├── v7/                            # Reproducible v7.1 build & Sourcify exact-match tool
 │   ├── domain/                        # Runtime-neutral domain logic
 │   ├── protocol/                      # ABIs, codecs, calendar, swap codec
 │   └── test-vectors/                  # Shared fixtures
-├── workers/keeper-b/                  # Cloudflare Worker
-│   ├── src/index.ts                   # /quote /pools /positions /status
-│   ├── src/tick-policy.mjs            # Session windows, close capture
-│   └── src/calendar-maintenance.mjs   # Merkle proof construction
+├── workers/keeper-b/                  # Cloudflare Worker (/pools /auctions /ant-update)
 ├── scripts/
+│   ├── integrations/                  # depth-snapshot.mjs · volume-report.mjs · lens tools
 │   ├── deploy/                        # Mainnet + testnet deployment
 │   ├── calendar/                      # Session dataset builder
 │   ├── evidence/                      # Manifest + ABI generation
 │   └── tooling/                       # Compile, salt mining, guards
-├── evidence/deploy/                   # Manifests and verification records
-├── docs/                              # Brief, plan, runbooks, decisions
+├── evidence/deploy/                   # Legacy manifests and verification records
+├── docs/                              # Specs, runbooks, allowlist pack & submission status
 └── tests/reference/                   # Python engineering + infra checks
 ```
 
@@ -201,9 +235,9 @@ bell/
 - **Web3 client:** Viem 2.57 + Wagmi 2.19 + RainbowKit 2.2
 - **AMM:** Uniswap v4 Core + v4 Periphery (pinned submodules)
 - **Contracts:** Solidity `0.8.26` (Cancun), Foundry for tests, native `solc` for artifacts
-- **Oracle:** Chainlink AggregatorV3 onchain feeds, with a BELL EIP-712 reporter path
-- **Runtime:** Cloudflare Workers (keeper), Durable Object state
-- **Testing:** `forge` (429) + `node:test` (484) + `vitest` (80) = **993**
+- **Oracle:** Chainlink AggregatorV3 onchain feeds (AAPL, NVDA, TSLA) and delegated-attested signed updates (ANT)
+- **Runtime:** Cloudflare Pages (frontend) + Cloudflare Workers (keeper), Durable Object state
+- **Testing & Verification:** Foundry (`forge`), `node:test`, Vitest, reproducible v7.1 build checks (`@bell/v7`), and Sourcify `exact_match`
 
 ---
 
@@ -248,13 +282,14 @@ Serves on `http://localhost:3100`, pointed at Robinhood Chain mainnet 4663.
 pnpm --filter @bell/keeper-b dev
 ```
 
-### 6. Run every test
+### 6. Run tests & v7.1 verification
 
 ```bash
-pnpm test:contracts      # forge, 429 tests
-pnpm test:unit           # node:test, 484 tests
-pnpm test:workers        # vitest, 80 tests
-pnpm check               # the full gate, including reference checks
+pnpm test:contracts      # Foundry contract suites (core + v7.1)
+pnpm test:unit           # node:test unit suites (domain, protocol, web, scripts)
+pnpm test:workers        # Vitest worker suites
+pnpm v7:check            # Reproducible v7.1 source & bytecode hash check
+pnpm check               # Full workspace gate, including reference checks
 ```
 
 ### 7. Build
@@ -269,11 +304,22 @@ pnpm build
 
 BELL contracts are built for verifiability: the hook never custodies funds, the router verifies what actually moved, and every limit is a contract check.
 
-* **`BellPoolFactory.sol`** — Deploys the hook at a mined address, initialises the pool, seeds it, verifies the position NFT and activates the pool in **one atomic transaction**. Verifies the spend against the seed principal before refunding the remainder.
-* **`BellRouter.sol`** — The only swap entry point. Validates recipient, deadline, nonce, config hash and amounts, then unlocks the PoolManager, settles, and verifies the pool is clean afterwards.
-* **`BellHook.sol`** — Immutable per-pool hook. Returns the session fee from `beforeSwap`, enforces per-trade and rolling-window caps in `afterSwap`, and takes no `beforeRemoveLiquidity` permission so exits are never gated.
+### BELL v7.1 shared-hook stack (canonical Uniswap v4)
+
+* **`BellSharedHook.sol`** — Single immutable shared hook for all v7.1 pools on the canonical Uniswap v4 `PoolManager` (`0x8366…0951`), permission mask `0x2cc0` (`beforeInitialize`, `beforeAddLiquidity`, `afterAddLiquidity`, `beforeSwap`, `afterSwap`, **no** remove-liquidity callbacks). Scales per-trade and rolling-window caps dynamically with 24-hour seasoned active liquidity (dropping immediately on exit to block flash-LP manipulation) and works with standard empty `hookData`.
+* **`BellSharedFactory.sol`** — Validates token pairs via `BellSharedValidator`, initializes the pool on canonical `PoolManager`, seeds liquidity through canonical `PositionManager`, and binds an opening auction in one transaction (`49 USDG` service fee).
+* **`BellSharedRouter.sol`** — Single-hop exact-in / exact-out swap router for v7.1 pools on canonical `PoolManager`, wired to canonical `WETH9`.
+* **`BellSharedLens.sol`** — Ownerless read-only aggregator lens returning `listPools`, `quoteExactIn`, `getSwapStatus`, `maxIn`, session state, and deterministic refusal selectors for every registered v7.1 pool.
+* **`BellSharedAuctionRegistry.sol` / `BellSharedAuctionModule.sol`** — Maps each v7.1 pool id to its Opening Bell auction contract with `HaltRegistry` resume arming.
+* **`BellPolicyOracleV3.sol`** — Session, calendar, and halt-aware policy oracle serving the v7.1 stack.
+
+### Core & legacy contracts
+
+* **`BellPoolFactory.sol`** — Legacy factory on BELL's separate `PoolManager` (`0x8b26…7B56`): deploys a per-pool hook at a mined address, initialises, seeds and activates in one atomic transaction.
+* **`BellRouter.sol`** — Legacy swap entry point on BELL's separate `PoolManager`.
+* **`BellHook.sol`** — Legacy immutable per-pool hook with creation-bound caps and no `beforeRemoveLiquidity` permission.
 * **`BellPolicyOracle.sol`** — Aggregates every dependency reason into one `Output`. STATICCALL only: it can answer, never mutate or authorise.
-* **`BellModeEvaluator.sol`** — Derives `maximumClosureCap` and settles swap budgets from the pool's own principal, so a closure budget cannot exceed what the pool actually holds.
+* **`BellModeEvaluator.sol`** — Derives trade, window and closure budgets from pool principal / depth.
 * **`BellPolicyDependencyReader.sol`** — Every external read is bounded and every failure becomes a recorded `ReasonBits` entry rather than a healthy default.
 * **`CalendarRegistry.sol`** — Merkle-committed market sessions. Advances only with a valid proof; `currentInterval` returns zero rather than a stale leaf.
 * **`AssetRegistry.sol`** — Admitted assets with code fingerprints, capability masks and evidence hashes. A descriptor change is a new admission, not an edit.
@@ -284,24 +330,61 @@ BELL contracts are built for verifiability: the hook never custodies funds, the 
 
 ## 🌐 Live Robinhood Mainnet Deployments (Chain ID: 4663)
 
-**Core deployment range:** blocks 103,948,123–103,948,148 · **verified at block** 103,948,602
+### BELL v7.1 — Canonical Uniswap v4 Stack
 
-Every address below was read back from chain and its deployed bytecode size matched the recorded deployment.
+**Deployed:** 16 Dec 2026 · **Verification:** 10/10 Sourcify `exact_match` · **Manifest:** [`deployments/v7/mainnet-4663.json`](deployments/v7/mainnet-4663.json)
+
+`BellSharedHook` was deployed via `CREATE2` (`salt = 0xf1db`, permission mask `0x2cc0`, `22,548` runtime bytes) directly against the **canonical Uniswap v4 `PoolManager`**.
+
+| Contract | Address | Bytes | Sourcify |
+|---|---|---|---|
+| **BellSharedHook** | [`0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`](https://robinhoodchain.blockscout.com/address/0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0) | 22,548 | `exact_match` |
+| **BellSharedFactory** | [`0x1564ebA555b7a55FFd9A475bdB609fCf21065C84`](https://robinhoodchain.blockscout.com/address/0x1564ebA555b7a55FFd9A475bdB609fCf21065C84) | 14,153 | `exact_match` |
+| **BellSharedRouter** | [`0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5`](https://robinhoodchain.blockscout.com/address/0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5) | 6,307 | `exact_match` |
+| **BellSharedLens** | [`0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853`](https://robinhoodchain.blockscout.com/address/0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853) | 23,439 | `exact_match` |
+| **BellSharedValidator** | [`0xe1990d87a71003A777c85764be867838126EB387`](https://robinhoodchain.blockscout.com/address/0xe1990d87a71003A777c85764be867838126EB387) | 1,849 | `exact_match` |
+| **BellSharedAuctionRegistry** | [`0x2131ad19F02EF4b305C6691a664cEa18034f67f1`](https://robinhoodchain.blockscout.com/address/0x2131ad19F02EF4b305C6691a664cEa18034f67f1) | 859 | `exact_match` |
+| **BellSharedAuctionModule** | [`0xbb5Fb4DDF718606F48362829E75a144F1225e5e4`](https://robinhoodchain.blockscout.com/address/0xbb5Fb4DDF718606F48362829E75a144F1225e5e4) | 18,900 | `exact_match` |
+| **BellPolicyOracleV3** | [`0x6512b7cA61aa473E67DaD16144c15DAC22270b0A`](https://robinhoodchain.blockscout.com/address/0x6512b7cA61aa473E67DaD16144c15DAC22270b0A) | 19,616 | `exact_match` |
+| **BellPolicyDependencyReader (v7.1)** | [`0x899440830FB46c8869b9C1E122ed35bac32bCa54`](https://robinhoodchain.blockscout.com/address/0x899440830FB46c8869b9C1E122ed35bac32bCa54) | 9,344 | `exact_match` |
+| **BellModeEvaluator (v7.1)** | [`0xce8E686FA34A85aee5135f004986675ea923fB92`](https://robinhoodchain.blockscout.com/address/0xce8E686FA34A85aee5135f004986675ea923fB92) | 14,071 | `exact_match` |
+
+### Canonical dependencies (Robinhood Chain 4663)
+
+External canonical contracts used by **BELL v7.1** (not BELL-deployed):
+
+| Contract | Address |
+|---|---|
+| **Canonical Uniswap v4 PoolManager** | [`0x8366a39CC670B4001A1121B8F6A443A643e40951`](https://robinhoodchain.blockscout.com/address/0x8366a39CC670B4001A1121B8F6A443A643e40951) |
+| **Canonical Uniswap v4 PositionManager** | [`0x58daec3116aae6D93017bAAea7749052E8a04fA7`](https://robinhoodchain.blockscout.com/address/0x58daec3116aae6D93017bAAea7749052E8a04fA7) |
+| **Canonical Uniswap v4 StateView** | [`0xf3334192d15450cdd385c8b70e03f9a6bd9e673b`](https://robinhoodchain.blockscout.com/address/0xf3334192d15450cdd385c8b70e03f9a6bd9e673b) |
+| **Permit2** | [`0x000000000022D473030F116dDEE9F6B43aC78BA3`](https://robinhoodchain.blockscout.com/address/0x000000000022D473030F116dDEE9F6B43aC78BA3) |
+| **WETH** | [`0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73`](https://robinhoodchain.blockscout.com/address/0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73) |
+| **USDG** (6 decimals, fee token) | [`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`](https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168) |
+
+### Legacy Core Deployment (BELL Separate PoolManager)
+
+Existing earlier pools run on BELL's separate Uniswap v4 `PoolManager` deployment (shared registries `SafetyController`, `AssetRegistry`, `CalendarRegistry`, and `SessionRegistry` are reused across both stacks):
+
+**Legacy core deployment range:** blocks 103,948,123–103,948,148 · **verified at block** 103,948,602
 
 | Contract | Address | Bytes |
 |---|---|---|
+| **Legacy BELL PoolManager** *(not canonical)* | [`0x8b26FEfa276860592D45114Cb30B335DdDd87B56`](https://robinhoodchain.blockscout.com/address/0x8b26FEfa276860592D45114Cb30B335DdDd87B56) | — |
+| **Legacy BELL PositionManager** *(not canonical)* | [`0x84da249Aafa359886C6A2Ae1ebDC78a6059B662D`](https://robinhoodchain.blockscout.com/address/0x84da249Aafa359886C6A2Ae1ebDC78a6059B662D) | — |
+| **Legacy Unified Lens** | [`0xd9903a30447aab0a1c5fbdaffeb2568d98a42456`](https://robinhoodchain.blockscout.com/address/0xd9903a30447aab0a1c5fbdaffeb2568d98a42456) | — |
 | **BellPoolFactory** | [`0xf677edc6346be53686E6DD42374A744cab9d0A5B`](https://robinhoodchain.blockscout.com/address/0xf677edc6346be53686E6DD42374A744cab9d0A5B) | 22,652 |
 | **BellRouter** | [`0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5`](https://robinhoodchain.blockscout.com/address/0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5) | 9,505 |
 | **BellHookDeployer** | [`0x3e5cEBb068ac71D742f700Db918908a15B8c45C5`](https://robinhoodchain.blockscout.com/address/0x3e5cEBb068ac71D742f700Db918908a15B8c45C5) | 3,305 |
 | **BellPolicyOracle** | [`0x908bea5cd3C5297Ad69aCb19279c413d594cd335`](https://robinhoodchain.blockscout.com/address/0x908bea5cd3C5297Ad69aCb19279c413d594cd335) | 18,807 |
 | **BellModeEvaluator** | [`0xEBDb2291f07F10490E7f34a5cD5C37dF95F877F4`](https://robinhoodchain.blockscout.com/address/0xEBDb2291f07F10490E7f34a5cD5C37dF95F877F4) | 15,254 |
 | **BellPolicyDependencyReader** | [`0x2354D314c1Dbd9fc7BE9a4b568D6024C6A05408f`](https://robinhoodchain.blockscout.com/address/0x2354D314c1Dbd9fc7BE9a4b568D6024C6A05408f) | 10,064 |
-| **SafetyController** | [`0x7243cf13f0308edd4a0397551042fea3cf9da179`](https://robinhoodchain.blockscout.com/address/0x7243cf13f0308edd4a0397551042fea3cf9da179) | 5,292 |
-| **AssetRegistry** | [`0x0d9c0c8b2065b08a8ad4abc861eb128385ef18c6`](https://robinhoodchain.blockscout.com/address/0x0d9c0c8b2065b08a8ad4abc861eb128385ef18c6) | 12,798 |
-| **CalendarRegistry** | [`0x394983bff2715d57197389f323d807b0d61c05a3`](https://robinhoodchain.blockscout.com/address/0x394983bff2715d57197389f323d807b0d61c05a3) | 10,849 |
-| **SessionRegistry** | [`0x5f1b0212dc6167cbc1883f910640a685b1243795`](https://robinhoodchain.blockscout.com/address/0x5f1b0212dc6167cbc1883f910640a685b1243795) | 23,800 |
+| **SafetyController** *(shared)* | [`0x7243cf13f0308edd4a0397551042fea3cf9da179`](https://robinhoodchain.blockscout.com/address/0x7243cf13f0308edd4a0397551042fea3cf9da179) | 5,292 |
+| **AssetRegistry** *(shared)* | [`0x0d9c0c8b2065b08a8ad4abc861eb128385ef18c6`](https://robinhoodchain.blockscout.com/address/0x0d9c0c8b2065b08a8ad4abc861eb128385ef18c6) | 12,798 |
+| **CalendarRegistry** *(shared)* | [`0x394983bff2715d57197389f323d807b0d61c05a3`](https://robinhoodchain.blockscout.com/address/0x394983bff2715d57197389f323d807b0d61c05a3) | 10,849 |
+| **SessionRegistry** *(shared)* | [`0x5f1b0212dc6167cbc1883f910640a685b1243795`](https://robinhoodchain.blockscout.com/address/0x5f1b0212dc6167cbc1883f910640a685b1243795) | 23,800 |
 
-### Deploy transactions (core range)
+### Legacy deploy transactions (core range)
 
 | Contract | Deploy Tx | Block |
 |---|---|---|
@@ -310,17 +393,7 @@ Every address below was read back from chain and its deployed bytecode size matc
 | BellHookDeployer | [`0xeb656b64…beb7`](https://robinhoodchain.blockscout.com/tx/0xeb656b64ee49cb4664bbdd45386f3aece09d2b5b83b1180b2918282bf531beb7) | 103,948,141 |
 | BellPoolFactory | [`0x5d0a42cd…b99f`](https://robinhoodchain.blockscout.com/tx/0x5d0a42cd499c2a08da3a04f1173432c8f698a300118a4030b282c0e871fbb99f) | 103,948,148 |
 
-> Router, dependency reader and the four registries are reused from the earlier deployment and therefore have no creation transaction inside this block range.
-
-### Canonical dependencies
-
-| Contract | Address |
-|---|---|
-| **Uniswap v4 PoolManager** | [`0x8b26FEfa276860592D45114Cb30B335DdDd87B56`](https://robinhoodchain.blockscout.com/address/0x8b26FEfa276860592D45114Cb30B335DdDd87B56) |
-| **Uniswap v4 PositionManager** | [`0x84da249Aafa359886C6A2Ae1ebDC78a6059B662D`](https://robinhoodchain.blockscout.com/address/0x84da249Aafa359886C6A2Ae1ebDC78a6059B662D) |
-| **Permit2** | [`0x000000000022D473030F116dDEE9F6B43aC78BA3`](https://robinhoodchain.blockscout.com/address/0x000000000022D473030F116dDEE9F6B43aC78BA3) |
-| **WETH** | [`0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73`](https://robinhoodchain.blockscout.com/address/0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73) |
-| **USDG** (6 decimals, fee token) | [`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`](https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168) |
+> Legacy router, dependency reader and the four registries are reused from the earlier deployment and therefore have no creation transaction inside this block range. Full live contract inventory is also published at [`/protocol`](https://bellstocks.tech/protocol) and [`apps/web/config/mainnet.ts`](apps/web/config/mainnet.ts).
 
 ### Roles
 
@@ -342,6 +415,7 @@ Service fee: **49 USDG** per pool creation, paid to the service recipient, separ
 | Asset | Token | Decimals | Capability mask | Calendar |
 |---|---|---|---|---|
 | **AAPL** | [`0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9`](https://robinhoodchain.blockscout.com/address/0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9) | 18 | 30 | PRE · REGULAR · POST · OVERNIGHT |
+| **ANT** | [`0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373`](https://robinhoodchain.blockscout.com/address/0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373) | 18 | 30 | PRE · REGULAR · POST · OVERNIGHT |
 | **NVDA** | [`0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC`](https://robinhoodchain.blockscout.com/address/0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC) | 18 | 30 | PRE · REGULAR · POST · OVERNIGHT |
 | **TSLA** | [`0x322F0929c4625eD5bAd873c95208D54E1c003b2d`](https://robinhoodchain.blockscout.com/address/0x322F0929c4625eD5bAd873c95208D54E1c003b2d) | 18 | 30 | PRE · REGULAR · POST · OVERNIGHT |
 | **MEME** | [`0x385F4f8ae47651ce5F58F5265395a669f8281e18`](https://robinhoodchain.blockscout.com/address/0x385F4f8ae47651ce5F58F5265395a669f8281e18) | 18 | 0 | none (own-market) |
@@ -352,6 +426,7 @@ Service fee: **49 USDG** per pool creation, paid to the service recipient, separ
 
 ```
 AAPL  0x846db71c8d321ca12d7708c8158112a62f5c770799bbb1e9786beb977c0e6746
+ANT   0x20c51040b2883238f3a070778b4fafe3f42bf072e07d762511ffe4380643ecea
 NVDA  0x8be195d306480811443a54e01bb2e8dc85444fa62a7addc55c347ca50ee3fe8b
 TSLA  0x9bd48cfd4fa29ebe281de6e1ec774a799d39a914d380ac07bf9a3119eaeb7ae8
 MEME  0x13c864074b482dc9f85395e5f47f0a9464dd3444ea3784e8bfc19ef578403a03
@@ -361,18 +436,19 @@ WETH  0x97ee8f8dffff3c09ee5b72aeabc111f64385e66e447d860bd9b9677c788b5d58
 
 ### Price adapters
 
-AAPL, NVDA and TSLA each carry four adapters — direct, regular, extended and overnight — reading Chainlink AggregatorV3 feeds. MEME, USDG and WETH carry none: they are admitted without an external price source and price from pool liquidity only.
+AAPL, NVDA and TSLA each carry four adapters — direct, regular, extended and overnight — reading Chainlink AggregatorV3 feeds. ANT carries four delegated-attestation adapters (`DelegatedAttestedSourceAdapter`) authorized via post-quantum hybrid governance (`docs/einstein-ant-launch.md`). MEME, USDG and WETH carry none: they are admitted without an external price source and price from pool liquidity only.
 
 ---
 
 ## 🧪 Testing & Verification
 
-| Suite | Count | Command |
+| Suite | Scope | Command |
 |---|---|---|
-| Contract tests (Foundry) | **429** | `pnpm test:contracts` |
-| Unit tests (node:test) | **484** | `pnpm test:unit` |
-| Worker tests (Vitest) | **80** | `pnpm test:workers` |
-| **Total** | **993** | `pnpm check` |
+| Contract tests (Foundry) | Core, auction, v7.1 shared-hook, isolation, fuzz & fork tests | `pnpm test:contracts` |
+| Unit tests (`node:test`) | Domain, protocol, web (including `v7-dual-stack.test.mjs`) & scripts | `pnpm test:unit` |
+| Worker tests (Vitest) | Cloudflare Worker routes, session crons & calendar proofs | `pnpm test:workers` |
+| v7.1 reproducible build | Frozen source hashes & exact-match bytecode checks | `pnpm v7:check` |
+| Full gate | All workspace suites + reference, ABI & policy checks | `pnpm check` |
 
 ### Loss-of-funds audit
 
@@ -380,7 +456,8 @@ AAPL, NVDA and TSLA each carry four adapters — direct, regular, extended and o
 
 ### Deployment verification
 
-`evidence/deploy/mainnet-4663-verification.json` records, for every contract: address, deployed bytecode size, bytecode hash, and every wiring pointer read back from the deployed contract rather than from the manifest.
+- **BELL v7.1:** [`deployments/v7/mainnet-4663.json`](deployments/v7/mainnet-4663.json), [`deployments/v7/build.json`](deployments/v7/build.json), and [`deployments/v7/frozen-sources.json`](deployments/v7/frozen-sources.json) pin all 10 deployed addresses, runtime bytecode hashes, and source hashes (`10/10` Sourcify `exact_match`).
+- **Legacy stack:** `evidence/deploy/mainnet-4663-verification.json` records address, deployed bytecode size, bytecode hash, and wiring pointers read back from chain.
 
 ### Responsive audit
 
@@ -394,15 +471,16 @@ Every product surface was rendered at 375, 393, 430, 768, 1024, 1280, 1440 and 1
 
 - The hook never holds funds. `createAndSeed` funds, mints, verifies and refunds in one transaction.
 - The router verifies the pool is clean after settlement; a swap that leaves residue reverts.
-- Withdrawals cannot be blocked. The hook takes no `beforeRemoveLiquidity` permission, so no policy state can gate an exit.
+- Withdrawals cannot be blocked. Neither `BellSharedHook` (v7.1) nor legacy `BellHook` takes `beforeRemoveLiquidity`, so no policy state can gate an exit.
 - A failed dependency read is a blocking reason, never a healthy default.
-- Flow caps are bound at creation and hashed into `configHash`. Changing them means creating a new pool.
+- On **BELL v7.1**, flow caps are computed by an immutable onchain formula from 24-hour seasoned active liquidity (dropping immediately on exit) with no admin override; on **legacy pools**, flow caps are bound at creation and hashed into `configHash`.
 
 **What this repository does not claim**
 
 - Neither pool class guarantees a fixed or maximum loss. AMM liquidity, price divergence, arbitrage and market depth remain economic risks.
 - The deployed profile is `PUBLIC` only. The treasury-only liquidity path has no live deployment.
 - A pool still requires admitted assets, a valid calendar, seed funds and available swap liquidity before it can trade.
+- Aggregator routing (1inch Pathfinder, 0x, Uniswap Labs routing) is subject to third-party review, live depth, and organic volume — deploying on the canonical `PoolManager` does not automatically enable aggregator routing.
 - An independent third-party security review has not been completed. The contract suite and the 27-scenario loss-of-funds index are internal evidence, not a substitute for one.
 
 ---
@@ -421,28 +499,34 @@ A market-price pool trades in every session and needs no external feed. A checke
 
 ---
 
-## 📚 Documentation
+## 📚 Documentation & Ecosystem
 
-| Document | Contents |
+| Document / Link | Contents |
 |---|---|
+| [`deployments/v7/mainnet-4663.json`](deployments/v7/mainnet-4663.json) | Live BELL v7.1 canonical Uniswap v4 manifest (10/10 Sourcify `exact_match`) |
+| [`docs/v7-allowlist-submissions.md`](docs/v7-allowlist-submissions.md) | Uniswap Hooklist, Labs allowlist, 0x, 1inch & DefiLlama integration status |
+| [`docs/integrations/submission-status.md`](docs/integrations/submission-status.md) | Ecosystem tracker (Uniswap Hooklist [`#12420`](https://github.com/Uniswap/hooklist/issues/12420), DefiLlama [`bell-pools`](https://defillama.com/protocol/bell-pools)) |
 | [`docs/BELL-Developer-Brief-Final.md`](docs/BELL-Developer-Brief-Final.md) | Normative specification (hash-pinned) |
 | [`docs/BELL-Implementation-Plan-Final.md`](docs/BELL-Implementation-Plan-Final.md) | Milestone and task plan (hash-pinned) |
-| [`docs/CURRENT-STATE.md`](docs/CURRENT-STATE.md) | What is live, what is not, and the evidence |
+| [`docs/CURRENT-STATE.md`](docs/CURRENT-STATE.md) | Historical mainnet snapshot, deployment notes, and evidence |
 | [`docs/MAINNET-DEPLOY.md`](docs/MAINNET-DEPLOY.md) | Mainnet deployment runbook |
+| [`docs/einstein-ant-launch.md`](docs/einstein-ant-launch.md) | ANT delegated-attestation launch & post-quantum renewal path |
 | [`docs/runbooks/keeper.md`](docs/runbooks/keeper.md) | Worker design, crons and session windows |
 | [`docs/runbooks/indexer.md`](docs/runbooks/indexer.md) | Directory indexing and subrequest budget |
 | [`docs/runbooks/recovery.md`](docs/runbooks/recovery.md) | Recovery and closure procedures |
-| [`evidence/task-status.json`](evidence/task-status.json) | Per-task ledger |
-| [`evidence/deploy/`](evidence/deploy/) | Manifests and verification records |
+| [`evidence/deploy/`](evidence/deploy/) | Legacy manifests and verification records |
 
-If any document conflicts with `docs/CURRENT-STATE.md`, that document is out of date.
+Live web surfaces: [bellstocks.tech](https://bellstocks.tech) · [Integrate & Lens SDK](https://bellstocks.tech/integrate) · [Protocol Contracts](https://bellstocks.tech/protocol) · [DefiLlama (`bell-pools`)](https://defillama.com/protocol/bell-pools)
 
 ## 🔎 Verify BELL onchain
 
-Run the public, read-only verifier from the repository root:
+Run the public, read-only verifiers from the repository root:
 
 ```bash
-pnpm verify:bell
+pnpm v7:check                                           # Verify v7.1 frozen source hashes
+pnpm v7:verify-exact                                    # Verify v7.1 Sourcify exact_match onchain
+node scripts/integrations/depth-snapshot.mjs --verify   # Reproduce live executable depth snapshot (legacy + v7.1)
+pnpm verify:bell                                        # Legacy pool & session-fee onchain verifier
 ```
 
 It reads Robinhood Chain Mainnet events and the rule-test ledger, checks each pool's hook permission bits, reports the latest observed swap fee by session, and writes a block-stamped `verify-output.json`. A missing rule-test receipt or a permission mismatch is reported as incomplete/failed; the script does not submit transactions.
