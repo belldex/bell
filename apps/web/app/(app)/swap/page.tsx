@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { parseUnits } from 'viem';
 import { AlertTriangle, ArrowDownUp, CheckCircle2, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
 import { makeClients, useWallet } from '@/lib/wallet';
-import { EINSTEIN_HOOK, MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, type LivePool } from '@/lib/mainnet-live';
+import { EINSTEIN_HOOK, MAINNET, V7_MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, v7HookAbi, v7RouterAbi, type LivePool } from '@/lib/mainnet-live';
 import { LogoSelect } from '@/components/ui/LogoSelect';
 import { AppLoadingState } from '@/components/app/AppLoadingState';
 import { SwapProgressModal, type SwapActionType } from '@/components/swap/SwapProgressModal';
@@ -46,8 +46,14 @@ function SwapInner() {
     readSwapPools().then((items) => {
       if (!active) return;
       setPools(items);
-      const requested = params.get('hook')?.toLowerCase();
-      setPool((current) => items.find((item) => item.hook.toLowerCase() === (requested ?? current?.hook.toLowerCase())) ?? items[0] ?? null);
+      const requestedPoolId = params.get('poolId')?.toLowerCase();
+      const requestedHook = params.get('hook')?.toLowerCase();
+      setPool((current) => {
+        if (requestedPoolId) return items.find((item) => item.poolId.toLowerCase() === requestedPoolId) ?? items[0] ?? null;
+        if (requestedHook) return items.find((item) => item.hook.toLowerCase() === requestedHook) ?? items[0] ?? null;
+        if (current) return items.find((item) => item.poolId.toLowerCase() === current.poolId.toLowerCase()) ?? items[0] ?? null;
+        return items[0] ?? null;
+      });
     }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Could not read Mainnet pool state'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -56,6 +62,8 @@ function SwapInner() {
   const input = pool?.legs[direction ? 0 : 1];
   const output = pool?.legs[direction ? 1 : 0];
   const zeroForOne = direction;
+  const isV7 = pool?.stack === 'v7.1';
+  const activeRouter = pool?.routerAddress ?? MAINNET.router;
   const rawSpecified = useMemo(() => {
     const token = exactInput ? input : output;
     try { return token && amount ? parseUnits(amount, token.decimals) : 0n; } catch { return 0n; }
@@ -81,15 +89,15 @@ function SwapInner() {
       const { publicClient: connectedClient } = makeClients(provider);
       const [b, a] = await Promise.all([
         connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'balanceOf', args: [account] }),
-        connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'allowance', args: [account, MAINNET.router] }),
+        connectedClient.readContract({ address: input.address, abi: tokenAbi, functionName: 'allowance', args: [account, activeRouter] }),
       ]);
       setBalance(b); setAllowance(a); setWalletError('');
     } catch { setBalance(null); setAllowance(null); setWalletError('Could not read your balance. Check that your wallet is on Robinhood Chain, then press Refresh.'); }
-  }, [account, input, provider, wrongChain, refreshKey]);
+  }, [account, activeRouter, input, provider, wrongChain, refreshKey]);
   useEffect(() => { void loadWalletState(); }, [loadWalletState]);
 
   const buildUpdates = async () => {
-    if (!pool) return [];
+    if (!pool || isV7) return [];
     // ANT is priced from Robinhood's pricing API through a delegated attester, and the swap itself carries the signed report.
     if (pool.legs.some((leg) => leg.symbol === 'ANT')) {
       // In a closed session (weekend, holiday) there is no report to sign: the pool prices from its closing anchor and needs no update.
@@ -115,17 +123,26 @@ function SwapInner() {
       if (!provider || !account) throw new Error('Connect your Robinhood Chain wallet first');
       const { publicClient: connectedClient } = makeClients(provider);
       const updates = await buildUpdates();
-      const nonce = await connectedClient.readContract({ address: MAINNET.router, abi: routerAbi, functionName: 'nonces', args: [account] }) as bigint;
+      const activeAbi = isV7 ? v7RouterAbi : routerAbi;
+      const nonce = await connectedClient.readContract({ address: activeRouter, abi: activeAbi, functionName: 'nonces', args: [account] }) as bigint;
       const deadline = BigInt(Math.floor(Date.now() / 1000) + 90);
-      const request = {
-        hook: pool.hook, zeroForOne, exactInput, amountSpecified: rawSpecified,
-        limitAmount: exactInput ? 1n : (1n << 128n) - 1n,
-        sqrtPriceLimitX96: zeroForOne ? 4295128740n : MAX_SQRT,
-        recipient: account, nonce, deadline,
-        expectedConfigHash: pool.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false,
-        oracleUpdates: updates,
-      };
-      const simulation: any = await connectedClient.simulateContract({ address: MAINNET.router, abi: routerAbi, functionName: 'swap', args: [request], account } as any);
+      const request = isV7
+        ? {
+            hook: pool.hook, poolId: pool.poolId, zeroForOne, exactInput, amountSpecified: rawSpecified,
+            limitAmount: exactInput ? 1n : (1n << 128n) - 1n,
+            sqrtPriceLimitX96: zeroForOne ? 4295128740n : MAX_SQRT,
+            recipient: account, nonce, deadline,
+            expectedConfigHash: pool.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false,
+          }
+        : {
+            hook: pool.hook, zeroForOne, exactInput, amountSpecified: rawSpecified,
+            limitAmount: exactInput ? 1n : (1n << 128n) - 1n,
+            sqrtPriceLimitX96: zeroForOne ? 4295128740n : MAX_SQRT,
+            recipient: account, nonce, deadline,
+            expectedConfigHash: pool.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false,
+            oracleUpdates: updates,
+          };
+      const simulation: any = await connectedClient.simulateContract({ address: activeRouter, abi: activeAbi, functionName: 'swap', args: [request], account } as any);
       const amountIn = BigInt(simulation.result[0]);
       const amountOut = BigInt(simulation.result[1]);
       const { maxIn, minOut } = calculateSwapBounds({ exactInput, amountIn, amountOut, slippageBps: slippage });
@@ -150,7 +167,7 @@ function SwapInner() {
       // "ABI encoding params/values length mismatch" before the wallet ever saw the transaction.
       const hash = await walletClient.writeContract({
         address: input.address, abi: tokenAbi, functionName: 'approve',
-        args: [MAINNET.router, approvalAmount], account,
+        args: [activeRouter, approvalAmount], account,
       } as any);
       setMessage('Waiting for approval confirmation…');
       const { publicClient: connectedClient } = makeClients(provider);
@@ -178,16 +195,25 @@ function SwapInner() {
     try {
       const { publicClient: walletProvider, walletClient } = makeClients(provider);
       const updates = await buildUpdates();
-      const nonce = await walletProvider.readContract({ address: MAINNET.router, abi: routerAbi, functionName: 'nonces', args: [account] }) as bigint;
-      const request = {
-        hook: pool.hook, zeroForOne, exactInput, amountSpecified: rawSpecified,
-        limitAmount: exactInput ? quote.minOut : quote.maxIn,
-        sqrtPriceLimitX96: zeroForOne ? 4295128740n : MAX_SQRT,
-        recipient: account, nonce, deadline: BigInt(Math.floor(Date.now() / 1000) + 90),
-        expectedConfigHash: pool.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false,
-        oracleUpdates: updates,
-      };
-      const simulation: any = await walletProvider.simulateContract({ address: MAINNET.router, abi: routerAbi, functionName: 'swap', args: [request], account } as any);
+      const activeAbi = isV7 ? v7RouterAbi : routerAbi;
+      const nonce = await walletProvider.readContract({ address: activeRouter, abi: activeAbi, functionName: 'nonces', args: [account] }) as bigint;
+      const request = isV7
+        ? {
+            hook: pool.hook, poolId: pool.poolId, zeroForOne, exactInput, amountSpecified: rawSpecified,
+            limitAmount: exactInput ? quote.minOut : quote.maxIn,
+            sqrtPriceLimitX96: zeroForOne ? 4295128740n : MAX_SQRT,
+            recipient: account, nonce, deadline: BigInt(Math.floor(Date.now() / 1000) + 90),
+            expectedConfigHash: pool.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false,
+          }
+        : {
+            hook: pool.hook, zeroForOne, exactInput, amountSpecified: rawSpecified,
+            limitAmount: exactInput ? quote.minOut : quote.maxIn,
+            sqrtPriceLimitX96: zeroForOne ? 4295128740n : MAX_SQRT,
+            recipient: account, nonce, deadline: BigInt(Math.floor(Date.now() / 1000) + 90),
+            expectedConfigHash: pool.configHash, wrapInput: false, unwrapOutput: false, unwrapRefund: false,
+            oracleUpdates: updates,
+          };
+      const simulation: any = await walletProvider.simulateContract({ address: activeRouter, abi: activeAbi, functionName: 'swap', args: [request], account } as any);
       setMessage('Confirm swap in your wallet…');
       const hash = await walletClient.writeContract(simulation.request as any);
       setTxHash(hash); setMessage('Swap submitted. Waiting for Mainnet confirmation…');
@@ -206,7 +232,9 @@ function SwapInner() {
     setBusy(true); setError(''); setMessage('Confirm the onchain policy checkpoint in your wallet…');
     try {
       const { publicClient: client, walletClient } = makeClients(provider);
-      const simulation = await client.simulateContract({ address: pool.hook, abi: hookAbi, functionName: 'refreshState', account } as any);
+      const simulation = isV7
+        ? await client.simulateContract({ address: pool.hook, abi: v7HookAbi, functionName: 'refreshState', args: [pool.poolId], account } as any)
+        : await client.simulateContract({ address: pool.hook, abi: hookAbi, functionName: 'refreshState', account } as any);
       const hash = await walletClient.writeContract(simulation.request as any);
       setMessage('Waiting for the recovery checkpoint…');
       const receipt = await client.waitForTransactionReceipt({ hash });
@@ -228,7 +256,7 @@ function SwapInner() {
     {pools.length > 0 && pool && input && output && <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
       <section className="border border-line bg-surface p-5 sm:p-7">
         <label id="swap-live-pool-label" className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Live pool</label>
-        <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.hook} className="mt-2" options={pools.map((item) => ({ value: item.hook, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}`, detail: `${item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={(hook) => { setPool(pools.find((item) => item.hook === hook) ?? null); setQuote(null); setError(''); }}/>
+        <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.poolId} className="mt-2" options={pools.map((item) => ({ value: item.poolId, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}${item.stack === 'v7.1' ? ' (v7.1)' : ''}`, detail: `${item.stack === 'v7.1' ? 'Canonical v4' : item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={(poolId) => { setPool(pools.find((item) => item.poolId === poolId) ?? null); setQuote(null); setError(''); }}/>
         {pool.hook === EINSTEIN_HOOK && <p className="mt-4 border border-line bg-bg-1 p-3 text-sm text-muted">This pool is very thin. Swap about 0.01 to 0.02 USDG; much larger amounts are rejected. You also need a little ETH on Robinhood Chain for gas.</p>}
         {pool.lifecycle === 3 && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">Pool is staged and not tradable yet. Refresh its policy state to check whether the factory has activated it.</p>}
         {pool.funded === false && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">This pool has no liquidity, so there is nothing to trade against. Add liquidity from Positions, or pick another pool.</p>}
@@ -317,6 +345,8 @@ function SwapInner() {
         <section className="border border-line bg-surface p-5">
           <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Live contract</h2>
           <dl className="mt-3 space-y-3">
+            <div><dt className="font-mono text-[10px] uppercase text-dim">Stack</dt><dd className="mt-1 font-mono text-xs leading-relaxed text-ink">{isV7 ? `Canonical Uniswap v4 (v7.1) · ${V7_MAINNET.poolManager.slice(0, 10)}…` : 'Legacy BELL PoolManager'}</dd></div>
+            <div><dt className="font-mono text-[10px] uppercase text-dim">Router</dt><dd className="mt-1 break-all font-mono text-xs leading-relaxed text-ink">{activeRouter}</dd></div>
             <div><dt className="font-mono text-[10px] uppercase text-dim">Hook</dt><dd className="mt-1 break-all font-mono text-xs leading-relaxed text-ink">{pool.hook}</dd></div>
             <div><dt className="font-mono text-[10px] uppercase text-dim">Pool ID</dt><dd className="mt-1 break-all font-mono text-xs leading-relaxed text-ink">{pool.poolId}</dd></div>
           </dl>

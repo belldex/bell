@@ -23,22 +23,29 @@ function statusFor(pool: LivePool) {
 }
 
 function PoolCard({ pool }: { pool: LivePool }) {
-  const [liveFee, setLiveFee] = useState<number | null>(null);
+  const isV7 = pool.stack === 'v7.1';
+  const [liveFee, setLiveFee] = useState<number | null>(isV7 && pool.policy.lpFeeUnits > 0 ? pool.policy.lpFeeUnits : null);
   useEffect(() => {
+    if (isV7) {
+      setLiveFee(pool.policy.lpFeeUnits > 0 ? pool.policy.lpFeeUnits : null);
+      return;
+    }
     const controller = new AbortController();
     fetch(`${KEEPER_URL}/pools/${pool.poolId}/status?zeroForOne=true&amountIn=0`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
       .then((body) => { const fee = Number(body?.status?.currentFeePips); setLiveFee(Number.isFinite(fee) && fee > 0 ? fee : null); })
       .catch(() => {});
     return () => controller.abort();
-  }, [pool.poolId]);
+  }, [isV7, pool.policy.lpFeeUnits, pool.poolId]);
   const status = statusFor(pool);
   const [left, right] = pool.legs;
   const mode = MODE_LABEL[pool.policy.mode] ?? `Mode ${pool.policy.mode}`;
   const phase = PHASE_LABEL[pool.policy.phase] ?? `Phase ${pool.policy.phase}`;
   const fee = liveFee === null ? 'Unavailable' : `${(liveFee / 10_000).toFixed(3)}%`;
-  const detailsHref = lensMap.pools.some((entry) => entry.poolId.toLowerCase() === pool.poolId.toLowerCase())
-    ? `/pool/${pool.poolId}/` : `/pool/?id=${pool.poolId}`;
+  const detailsHref = isV7
+    ? '/integrate/#v7'
+    : lensMap.pools.some((entry) => entry.poolId.toLowerCase() === pool.poolId.toLowerCase())
+      ? `/pool/${pool.poolId}/` : `/pool/?id=${pool.poolId}`;
   return (
     <li className="glass border border-line bg-surface/75 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -49,7 +56,7 @@ function PoolCard({ pool }: { pool: LivePool }) {
               {left.symbol} / {right.symbol}
             </span>
             <span className="mt-1 block font-mono text-[10px] text-dim">
-              {pool.poolClass === 0 ? 'Price guarded' : 'Market price'} · hook {pool.hook.slice(0, 8)}…{pool.hook.slice(-6)}
+              {isV7 ? 'Canonical v4 · v7.1' : pool.poolClass === 0 ? 'Price guarded' : 'Market price'} · hook {pool.hook.slice(0, 8)}…{pool.hook.slice(-6)}
             </span>
           </span>
         </Link>
@@ -96,7 +103,7 @@ function PoolCard({ pool }: { pool: LivePool }) {
         </Link>
         {pool.lifecycle !== 3 && (
           <Link
-            href={`/swap?hook=${pool.hook}`}
+            href={isV7 ? `/swap?poolId=${pool.poolId}` : `/swap?hook=${pool.hook}`}
             className="inline-flex min-h-10 flex-1 sm:flex-none justify-center items-center gap-2 border border-ion/40 px-3 font-mono text-[11px] uppercase text-ion transition-colors hover:bg-ion/10"
           >
             Open swap <ArrowUpRight size={14} aria-hidden="true" />
@@ -170,7 +177,7 @@ export default function PoolsPage() {
     </section>}
 
     {pools.length > 0 && <ul className="grid gap-4 md:grid-cols-2">
-      {pools.map((pool) => <PoolCard key={pool.hook} pool={pool} />)}
+      {pools.map((pool) => <PoolCard key={`${pool.stack ?? 'legacy'}-${pool.poolId}`} pool={pool} />)}
     </ul>}
   </div>;
 }
