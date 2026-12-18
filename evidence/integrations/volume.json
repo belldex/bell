@@ -1,11 +1,11 @@
 {
   "chainId": 4663,
-  "headBlock": 140993136,
+  "headBlock": 140995026,
   "from": {
-    "block": 117269640
+    "block": 117271706
   },
   "days": 30,
-  "time": "2026-12-18T08:39:51.000Z",
+  "time": "2026-12-18T08:43:27.000Z",
   "pools": [
     "NVDA/USDG",
     "ANT/USDG",
