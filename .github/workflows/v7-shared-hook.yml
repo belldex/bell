@@ -9,12 +9,20 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - "main"
       - "v7/**"
+    paths:
+      - "contracts/src/v7/**"
+      - "contracts/test/shared/**"
+      - "packages/v7/**"
+      - "scripts/tooling/run-fork-with-rpc-limit.mjs"
+      - ".github/workflows/v7-shared-hook.yml"
   pull_request:
     paths:
       - "contracts/src/v7/**"
       - "contracts/test/shared/**"
       - "packages/v7/**"
+      - "scripts/tooling/run-fork-with-rpc-limit.mjs"
       - ".github/workflows/v7-shared-hook.yml"
 
 permissions:
