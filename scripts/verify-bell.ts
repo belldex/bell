@@ -44,6 +44,19 @@ export function isLaterSwap(log, prior) {
     || (log.blockNumber === BigInt(prior.blockNumber) && log.logIndex > prior.logIndex);
 }
 
+export async function readWithRetry(read, pause = (ms) => new Promise(resolve => setTimeout(resolve, ms))) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try { return await read(); }
+    catch (error) {
+      const detail = [error?.shortMessage, error?.details, error?.message, error?.cause?.details].filter(Boolean).join(' ');
+      if (!/429|rate.?limit|resource not available|fetch failed|timed? ?out|timeout|503|502|temporarily unavailable/i.test(detail) || attempt === 4) {
+        throw new Error('RPC preflight failed; check provider availability and retry');
+      }
+      await pause(2000 * 2 ** attempt);
+    }
+  }
+}
+
 export function checkRuleReceipt(entry, receipt) {
   if (entry.status !== 'DONE') return { id: entry.id, status: entry.status ?? 'PENDING' };
   if (!receipt) return { id: entry.id, status: 'FAIL', expected: entry.expect, actual: 'MISSING', error: entry.error ?? null };
@@ -131,12 +144,12 @@ async function verify() {
     || DEFAULT_RPC;
   const client = createPublicClient({ transport: http(rpcUrl, { timeout: 30_000 }) });
   console.log('Checking public RPC chain and block...');
-  const chainId = await client.getChainId();
+  const chainId = await readWithRetry(() => client.getChainId());
   if (chainId !== 4663 || Number(deployment.chainId) !== 4663 || Number(ruleTests.mainnet?.chainId) !== 4663) {
     throw new Error(`Expected Robinhood Chain Mainnet 4663; RPC returned ${chainId}`);
   }
 
-  const head = await client.getBlockNumber();
+  const head = await readWithRetry(() => client.getBlockNumber());
   const factories = [...new Set([
     firstDeployment.contracts.BellPoolFactory.address,
     priorFactory.poolFactory,

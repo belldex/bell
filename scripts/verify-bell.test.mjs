@@ -7,7 +7,19 @@ import {
   phaseSessionLabel,
   getLogsChunked,
   isLaterSwap,
+  readWithRetry,
 } from './verify-bell.ts';
+
+test('preflight retries unavailable RPC and fails closed on persistent errors', async () => {
+  const pauses = [];
+  let calls = 0;
+  assert.equal(await readWithRetry(async () => {
+    if (++calls < 3) throw new Error('Requested resource not available.');
+    return 4663;
+  }, async ms => { pauses.push(ms); }), 4663);
+  assert.deepEqual(pauses, [2000, 4000]);
+  await assert.rejects(readWithRetry(async () => { throw new Error('invalid credentials'); }, async () => {}), /preflight failed/);
+});
 
 test('extracts the low fourteen permission bits from a hook address', () => {
   assert.equal(hookFlags('0x0000000000000000000000000000000000002cc0'), 0x2cc0);
