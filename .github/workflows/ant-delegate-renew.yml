@@ -9,8 +9,9 @@ name: ANT delegate renewal
 # saved after it even if the run failed, and only this workflow signs with it. The concurrency group below makes sure two runs never overlap.
 
 on:
-  schedule:
-    - cron: "17 */4 * * *"
+  # Paused in v7.1 lean-gas mode (ANT legacy pool has 0 active liquidity; re-enable when ANT v7.1 launches).
+  # schedule:
+  #   - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       force:

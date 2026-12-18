@@ -8,10 +8,11 @@ name: v3 Evolve run 4 bot
 # the log is published as a gap. The bot wallet is a dedicated wallet that only holds this run's test funds.
 
 on:
-  schedule:
-    - cron: "10 14 27 11 *"
-    - cron: "40 13 30 11 *"
-    - cron: "7 */3 26-30 11 *"
+  # Paused in v7.1 lean-gas mode (Nov 2026 experiment completed).
+  # schedule:
+  #   - cron: "10 14 27 11 *"
+  #   - cron: "40 13 30 11 *"
+  #   - cron: "7 */3 26-30 11 *"
   workflow_dispatch:
     inputs:
       minutes:

@@ -7,8 +7,9 @@ name: ANT session swaps (self-chaining)
 # A swap that is sent but does not match the expected fee stops the chain on purpose (it fails the run) instead of retrying with real money.
 
 on:
-  schedule:
-    - cron: "7 */6 * * *"
+  # Paused in v7.1 lean-gas mode (legacy ANT proof swaps already completed).
+  # schedule:
+  #   - cron: "7 */6 * * *"
   workflow_dispatch:
 
 permissions:

@@ -6,8 +6,9 @@ name: Clock Relay
 # needed and the wallet cannot pay, so the owner is told to top it up.
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
+  # Paused in v7.1 lean-gas mode (Base clock relay is unused by canonical v7.1 on Robinhood Chain).
+  # schedule:
+  #   - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:

@@ -53,3 +53,18 @@ test('per-manager volume reconciles with every wallet bucket in micro-USDG', () 
   assert.equal(sum(byPool, p => units(p.outsideUsdg)), units(totals.outside.usdg));
   assert.equal(sum(byPool, p => p.outsideSwaps), BigInt(totals.outside.swaps));
 });
+
+test('v7.1 lean-gas mode pauses legacy crons while keeping v7.1 shared recovery active', () => {
+  const mainCfg = readFileSync('workers/keeper-b/wrangler.jsonc', 'utf8');
+  assert.match(mainCfg, /"BELL_LEGACY_MAINTENANCE"\s*:\s*"off"/);
+  assert.match(mainCfg, /"BELL_ANT_KEEPER"\s*:\s*"off"/);
+  for (const retired of ['wrangler.pq.jsonc', 'wrangler.run4.jsonc']) {
+    const cfg = readFileSync('workers/keeper-b/' + retired, 'utf8');
+    assert.match(cfg, /"crons"\s*:\s*\[\s*\]/);
+  }
+  for (const wf of ['clock-relay', 'ant-delegate-renew', 'ant-session-swaps', 'ant-session-chain', 'einstein-auction', 'v3-evolve-bot']) {
+    const yml = readFileSync('.github/workflows/' + wf + '.yml', 'utf8');
+    assert.doesNotMatch(yml, /^\s*schedule:/m, `${wf}.yml should not have an active schedule`);
+    assert.match(yml, /^\s*workflow_dispatch:/m, `${wf}.yml should keep manual dispatch`);
+  }
+});

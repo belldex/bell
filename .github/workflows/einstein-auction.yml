@@ -14,10 +14,11 @@ name: Einstein auction cycle
 # It does nothing once a cycle with matched volume is recorded, so the later weekly runs are a harmless retry for the case where a window is missed.
 
 on:
-  schedule:
-    - cron: "50 23 26 11 *"
-    - cron: "20 0 27 11 *"
-    - cron: "20 0 * * 1"
+  # Paused in v7.1 lean-gas mode (legacy Einstein auction cycle already recorded).
+  # schedule:
+  #   - cron: "50 23 26 11 *"
+  #   - cron: "20 0 27 11 *"
+  #   - cron: "20 0 * * 1"
   workflow_dispatch:
     inputs:
       status_only:

@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bell-run4-bot",
+  "main": "src/run4-bot.ts",
+  "compatibility_date": "2026-10-24",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "triggers": {
+    "crons": []
+  },
+  "vars": {
+    "RUN4_CONFIG": "{\"endTs\":1796050800,\"feed\":\"0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15\",\"tokens\":{\"nvda\":\"0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC\",\"usdg\":\"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168\"},\"poolManager\":\"0x8b26fefa276860592d45114cb30b335dddd87b56\",\"router\":\"0x178d78419e8b7cd1f5e1e4a65f71d86c7f6516d5\",\"executor\":\"0x831c9272a482bbb8c84686a1c07be1f9acb2e405\",\"maxUsdg\":0.5,\"minUsdg\":0.01,\"lossCapUsd\":0.5,\"startValueUsd\":3.8881939549914772,\"pools\":{\"bell\":{\"poolId\":\"0x8a96c3e3ef5a1cca5c4db6254b3451b959877c2595fed7b04c124eb9d3bfffef\",\"hook\":\"0x745a56cA016502c3e5571070ac64E3Be9EBd2cc0\"},\"control\":{\"poolId\":\"0x3bb34a44f1b2b5f32c034c38a53065a521a47b199700fa9bd19d60985ff24bf1\",\"fee\":3000,\"key\":{\"currency0\":\"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168\",\"currency1\":\"0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC\",\"fee\":3000,\"tickSpacing\":60,\"hooks\":\"0x0000000000000000000000000000000000000000\"}}}}"
+  }
+}

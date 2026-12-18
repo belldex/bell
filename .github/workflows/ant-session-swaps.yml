@@ -7,21 +7,22 @@ name: ANT session swaps
 # more often than needed. Two extra one-off runs on 24 Nov (06:35 and 07:05 UTC) take the V4 swap right after the second halt lapsed (06:17 UTC). Times are UTC and fixed to US standard time; the script's own session check keeps it correct after the clocks change.
 
 on:
-  schedule:
-    - cron: "5 1 * * *"
-    - cron: "5 9 * * *"
-    - cron: "35 14 * * *"
-    - cron: "5 21 * * *"
-    - cron: "35 1 * * *"
-    - cron: "32 9 * * *"
-    - cron: "3 15 * * *"
-    - cron: "3 22 * * *"
-    - cron: "40 9 * * *"
-    - cron: "10 15 * * *"
-    - cron: "10 22 * * *"
-    - cron: "10 2 * * *"
-    - cron: "35 6 24 11 *"
-    - cron: "5 7 24 11 *"
+  # Paused in v7.1 lean-gas mode (legacy ANT proof swaps already completed).
+  # schedule:
+  #   - cron: "5 1 * * *"
+  #   - cron: "5 9 * * *"
+  #   - cron: "35 14 * * *"
+  #   - cron: "5 21 * * *"
+  #   - cron: "35 1 * * *"
+  #   - cron: "32 9 * * *"
+  #   - cron: "3 15 * * *"
+  #   - cron: "3 22 * * *"
+  #   - cron: "40 9 * * *"
+  #   - cron: "10 15 * * *"
+  #   - cron: "10 22 * * *"
+  #   - cron: "10 2 * * *"
+  #   - cron: "35 6 24 11 *"
+  #   - cron: "5 7 24 11 *"
   workflow_dispatch:
     inputs:
       force:

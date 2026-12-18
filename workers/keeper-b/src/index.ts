@@ -1018,23 +1018,25 @@ export async function runTick(env, { nowSeconds = Math.floor(Date.now() / 1000),
 const worker = {
   async scheduled(controller, env, ctx) {
     const nowSeconds = Math.floor(controller.scheduledTime / 1000);
+    const legacyOn = env.BELL_LEGACY_MAINTENANCE !== 'off';
+    const antOn = env.BELL_ANT_KEEPER !== 'off';
     // v3 Evolve run 4: the arbitrage bot ticks every five minutes on this Worker, so the run does not depend on GitHub Actions. Isolated: it cannot affect the work below.
-    if (env.RUN4_CONFIG && env.V3_EVOLVE_BOT_PRIVATE_KEY && Math.floor(nowSeconds / 60) % 5 === 0) {
+    if (legacyOn && env.RUN4_CONFIG && env.V3_EVOLVE_BOT_PRIVATE_KEY && Math.floor(nowSeconds / 60) % 5 === 0) {
       ctx.waitUntil(run4BotTick(env).catch((e) => console.error('run4 bot tick failed', String(e?.shortMessage ?? e?.message ?? e).slice(0, 160))));
     }
     // The Specialist registry: record finished auction cycles, score finished epochs, take floor checkpoints, and (for the test Specialist) place the
     // Opening Bell orders. Every call is simulated first. Isolated like the bot above.
     // The Specialist keeper is its own Worker (own subrequest budget), called through a service binding every minute.
-    if (env.SPECIALIST) {
+    if (legacyOn && env.SPECIALIST) {
       ctx.waitUntil(env.SPECIALIST.fetch('https://specialist/tick').catch((e) => console.error('specialist call failed', String(e?.message ?? e).slice(0, 160))));
-    } else if (env.SPECIALIST_CONFIG && Math.floor(nowSeconds / 60) % 2 === 0) {
+    } else if (legacyOn && env.SPECIALIST_CONFIG && Math.floor(nowSeconds / 60) % 2 === 0) {
       ctx.waitUntil(specialistTick(env).catch((e) => console.error('specialist tick failed', String(e?.shortMessage ?? e?.message ?? e).slice(0, 160))));
     }
     // Closing Bell is its own Worker too (its own CPU and subrequest budget); it does nothing until its secrets are set.
     if (env.CLOSE) {
       ctx.waitUntil(env.CLOSE.fetch('https://close/tick').catch((e) => console.error('closing bell call failed', String(e?.message ?? e).slice(0, 160))));
     }
-    // ANT's calendar interval is switched on here, not from the owner's computer; its price rides in the swap. Independent of the work below.
+    // PQ/v7.1 calendar intervals (NVDA on 0x7781...9003, plus ANT when BELL_ANT_KEEPER !== 'off') are switched on here. Independent of the work below.
     ctx.waitUntil((async () => {
       try {
         if (!env.BELL_ANT_CONFIG || !env.BELL_TRANSACTION_PRIVATE_KEY) return;
@@ -1043,39 +1045,48 @@ const worker = {
         const account = privateKeyToAccount(env.BELL_TRANSACTION_PRIVATE_KEY);
         const client = createPublicClient({ transport: http(rpcUrl) });
         const wallet = createWalletClient({ account, transport: http(rpcUrl) });
-        const result = await runAntCalendar({ cfg: JSON.parse(env.BELL_ANT_CONFIG), client, wallet, account, nowSeconds });
-        if (result.status !== 'calendar-current' && result.status !== 'skipped') console.log('scheduled ANT calendar', JSON.stringify(result));
         const cfg = JSON.parse(env.BELL_ANT_CONFIG);
-        // Other assets on the same PQ calendar registry (the NVDA pool) get their intervals activated too; nothing else is done for them here.
+        if (antOn) {
+          const result = await runAntCalendar({ cfg, client, wallet, account, nowSeconds });
+          if (result.status !== 'calendar-current' && result.status !== 'skipped') console.log('scheduled ANT calendar', JSON.stringify(result));
+        }
+        // Active v7.1 / PQ assets on the shared calendar registry (NVDA) always get their intervals activated.
         for (const extra of cfg.extraCalendars ?? []) {
           try {
             const r = await runAntCalendar({ cfg: { ...cfg, ...extra }, client, wallet, account, nowSeconds });
             if (r.status === 'calendar-activated') console.log('scheduled calendar', extra.label, JSON.stringify(r));
           } catch (extraError) { console.error('scheduled calendar failed', extra.label, String(extraError?.shortMessage ?? extraError?.message ?? extraError).slice(0, 140)); }
         }
-        const keeper = await runAntKeeper({ cfg, delegateKey: env.ANT_DELEGATE_PRIVATE_KEY, client, wallet, account });
-        if (keeper.status === 'acted') console.log('scheduled ANT keeper', JSON.stringify(keeper));
+        if (antOn) {
+          const keeper = await runAntKeeper({ cfg, delegateKey: env.ANT_DELEGATE_PRIVATE_KEY, client, wallet, account });
+          if (keeper.status === 'acted') console.log('scheduled ANT keeper', JSON.stringify(keeper));
+        }
       } catch (error) {
         console.error('scheduled ANT calendar failed', String(error?.shortMessage ?? error?.message ?? error).replace(/https?:\/\/[^\s"'`]+/g, '[url]').slice(0, 180));
       }
     })());
     // force=true: every cron tick repairs an empty calendar regardless of the boundary guard.
-    // Boundary-only work (close capture) still self-gates inside the run.
-    ctx.waitUntil(runScheduledMaintenance(env, { nowSeconds, force: true }).then(async (result) => {
+    // When BELL_LEGACY_MAINTENANCE === 'off', skip legacy calendar/hook/auction writes and run only v7.1 shared recovery.
+    const maintenancePromise = legacyOn
+      ? runScheduledMaintenance(env, { nowSeconds, force: true })
+      : Promise.resolve({ status: 'ok', mode: 'v7.1-lean', assets: {} });
+    ctx.waitUntil(maintenancePromise.then(async (result) => {
       console.log('scheduled market maintenance', JSON.stringify(result));
       // Bring any recovering pool back to tradable. Without this a missed boundary leaves a pool
       // the visitor cannot trade against until someone finds the checkpoint button.
       let poolRecovery = null;
-      try {
-        const id = env.KEEPER_DO.idFromName('bell-keeper');
-        const hooksRes = await env.KEEPER_DO.get(id).fetch(new Request('https://do/hooks'));
-        const { hooks } = await hooksRes.json();
-        if (Array.isArray(hooks) && hooks.length > 0) {
-          poolRecovery = await refreshRecoveringPools(env, { nowSeconds, hooks });
-          console.log('scheduled pool recovery', JSON.stringify(poolRecovery));
+      if (legacyOn) {
+        try {
+          const id = env.KEEPER_DO.idFromName('bell-keeper');
+          const hooksRes = await env.KEEPER_DO.get(id).fetch(new Request('https://do/hooks'));
+          const { hooks } = await hooksRes.json();
+          if (Array.isArray(hooks) && hooks.length > 0) {
+            poolRecovery = await refreshRecoveringPools(env, { nowSeconds, hooks });
+            console.log('scheduled pool recovery', JSON.stringify(poolRecovery));
+          }
+        } catch (error) {
+          console.error('pool recovery failed', String(error?.message ?? error).slice(0, 160));
         }
-      } catch (error) {
-        console.error('pool recovery failed', String(error?.message ?? error).slice(0, 160));
       }
       let sharedRecovery = null;
       if (['simulate', 'execute'].includes(env.BELL_V7_RECOVERY)) {
@@ -1091,14 +1102,16 @@ const worker = {
       // every order and residual; if the pool-price proposal does not clear, simulation fails and
       // the permissionless refund path remains available at timeout.
       let auctionSettlement = null;
-      try {
-        auctionSettlement = await settleBellAuctions(env, { nowSeconds });
-        console.log('scheduled auction settlement', JSON.stringify(auctionSettlement));
-      } catch (error) {
-        const reason = String(error?.shortMessage ?? error?.message ?? error)
-          .replace(/https?:\/\/[^\s"'`]+/g, '[url]').slice(0, 180);
-        auctionSettlement = { status: 'threw', reason, results: [] };
-        console.error('scheduled auction settlement failed', reason);
+      if (legacyOn) {
+        try {
+          auctionSettlement = await settleBellAuctions(env, { nowSeconds });
+          console.log('scheduled auction settlement', JSON.stringify(auctionSettlement));
+        } catch (error) {
+          const reason = String(error?.shortMessage ?? error?.message ?? error)
+            .replace(/https?:\/\/[^\s"'`]+/g, '[url]').slice(0, 180);
+          auctionSettlement = { status: 'threw', reason, results: [] };
+          console.error('scheduled auction settlement failed', reason);
+        }
       }
       // Persist the outcome where /status can read it. A repair that only exists in the log is a
       // repair nobody notices failing, which is how the calendar stayed empty for two days.
