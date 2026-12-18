@@ -17,7 +17,11 @@ test('principal rounds down, includes no fees and clamps to the active range', (
   assert.deepEqual(principalAmounts(1000n, q * 3n, q / 2n, q * 2n), [0n, 1500n]);
   assert.deepEqual(principalAmounts(1000n, 1n, q / 2n, q * 2n), [1500n, 0n]);
   assert.deepEqual(protectedMinimums([501n, 10000n]), [498n, 9950n]);
-  assert.throws(() => protectedMinimums([0n, 10n]));
+  assert.deepEqual(protectedMinimums([0n, 10n]), [0n, 9n]);
+  assert.deepEqual(protectedMinimums([10n, 0n]), [9n, 0n]);
+  assert.deepEqual(protectedMinimums([1n, 0n]), [1n, 0n]);
+  assert.throws(() => protectedMinimums([0n, 0n]));
+  assert.throws(() => protectedMinimums([-1n, 10n]));
   assert.throws(() => principalAmounts(1n, 0n, 5n, 10n));
 });
 

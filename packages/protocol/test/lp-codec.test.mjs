@@ -51,11 +51,21 @@ test('remove and fee collect encode in-kind TAKE_PAIR without policy/backend inp
 });
 
 test('a remove cannot be encoded with zero slippage protection', () => {
-  // The pinned PM enforces amountMin as the only exit floor; both-zero means any price is accepted.
-  for (const amountMin of [['0', '0'], [0n, 0n], ['0', '5'], ['5', '0']]) {
+  // Out-of-range positions can contain one token; both-zero accepts any price.
+  for (const amountMin of [['0', '0'], [0n, 0n]]) {
     assert.throws(() => buildPublicLpTransaction({
       ...request, operation: 'remove', liquidity: request.liquidity, amountMin,
     }), /minimum/, `expected zero minima ${amountMin.map(String).join('/')} to be rejected`);
+  }
+});
+
+test('a one-sided remove preserves the positive principal floor', () => {
+  for (const amountMin of [['0', '5'], ['5', '0']]) {
+    const { params } = decode(buildPublicLpTransaction({ ...request, operation: 'remove', amountMin }));
+    const [, , a0, a1] = decodeAbiParameters([
+      { type: 'uint256' }, { type: 'uint256' }, { type: 'uint128' }, { type: 'uint128' }, { type: 'bytes' },
+    ], params[0]);
+    assert.deepEqual([a0, a1], amountMin.map(BigInt));
   }
 });
 

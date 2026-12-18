@@ -52,4 +52,11 @@ jobs:
         env:
           FOUNDRY_PROFILE: v7
           RH_MAINNET_RPC_SECONDARY: ${{ secrets.RH_MAINNET_RPC_SECONDARY }}
-        run: forge test --root contracts --match-path "test/shared/fork/*" -vv
+        # The configured RPC has a 120 calls/minute limit. Limit concurrent
+        # fork reads and use a conservative compute budget to avoid 429s.
+        run: |
+          if [ -z "$RH_MAINNET_RPC_SECONDARY" ]; then
+            echo "::error::RH_MAINNET_RPC_SECONDARY is required for fork verification"
+            exit 1
+          fi
+          forge test --root contracts --match-path "test/shared/fork/*" --threads 1 --compute-units-per-second 10 -vv

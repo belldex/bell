@@ -74,22 +74,33 @@ function loadEnv() {
   }
 }
 
-export async function getLogsChunked(client, options) {
+export async function getLogsChunked(client, options, pause = (ms) => new Promise(resolve => setTimeout(resolve, ms))) {
   let requests = 0;
   const scan = async (fromBlock, toBlock) => {
-    if (++requests > 512) throw new Error('RPC log scan exceeded its request limit; configure an archive or secondary RPC with wider eth_getLogs ranges');
-    try {
-      return await client.getLogs({ ...options, fromBlock, toBlock });
-    } catch (error) {
-      const detail = String(error?.shortMessage ?? error?.message ?? error);
-      if (fromBlock >= toBlock || !/range|too many|more than|limit|response size|block span/i.test(detail)) {
-        throw new Error('RPC log scan failed; configure an archive or secondary RPC and retry');
+    let detail = '';
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (++requests > 512) throw new Error('RPC log scan exceeded its request limit; configure an archive or secondary RPC with wider eth_getLogs ranges');
+      try {
+        return await client.getLogs({ ...options, fromBlock, toBlock });
+      } catch (error) {
+        // Viem often puts provider-specific range and quota errors in details.
+        // Never print raw errors because they can contain a credential-bearing URL.
+        detail = [error?.shortMessage, error?.details, error?.message, error?.cause?.details].filter(Boolean).join(' ');
+        if (/429|rate.?limit|too many requests|requests per minute/i.test(detail)) {
+          if (attempt === 3) throw new Error('RPC log scan rate limited; retry later or use a higher-capacity archive RPC');
+          await pause(2000 * 2 ** attempt);
+          continue;
+        }
+        break;
       }
-      const middle = fromBlock + (toBlock - fromBlock) / 2n;
-      const left = await scan(fromBlock, middle);
-      const right = await scan(middle + 1n, toBlock);
-      return [...left, ...right];
     }
+    if (fromBlock >= toBlock || !/range|too many|more than|limit|response size|block span/i.test(detail)) {
+      throw new Error('RPC log scan failed; configure an archive or secondary RPC and retry');
+    }
+    const middle = fromBlock + (toBlock - fromBlock) / 2n;
+    const left = await scan(fromBlock, middle);
+    const right = await scan(middle + 1n, toBlock);
+    return [...left, ...right];
   };
   const logs = [];
   for (let start = options.fromBlock; start <= options.toBlock; start += LOG_PAGE) {
@@ -133,15 +144,16 @@ async function verify() {
     deployment.poolFactory,
   ].map((address) => String(address).toLowerCase()))];
   console.log(`Scanning ${factories.length} BELL factory generations from block ${FIRST_BELL_FACTORY_BLOCK} through ${head}...`);
-  const factoryLogs = await Promise.all(factories.map(async (factory) => ({
-    factory,
-    logs: await getLogsChunked(client, {
+  const factoryLogs = [];
+  for (const factory of factories) {
+    const logs = await getLogsChunked(client, {
       address: factory,
       event: poolCreatedEvent,
       fromBlock: FIRST_BELL_FACTORY_BLOCK,
       toBlock: head,
-    }),
-  })));
+    });
+    factoryLogs.push({ factory, logs });
+  }
   const allCreated = factoryLogs.flatMap(({ factory, logs }) => logs.map((log) => ({ ...log, factory })));
   const unique = [...new Map(allCreated.map((log) => [String(log.args.poolId).toLowerCase(), log])).values()];
   const pools = [];
@@ -291,10 +303,12 @@ async function verify() {
     block: swap.blockNumber, tx: short(swap.tx),
   }))));
   console.table(ruleEntries.map(({ id, status, expected, actual, error }) => ({ id, status, expected, actual, error })));
-  await writeFile(resolve(process.cwd(), 'verify-output.json'), `${JSON.stringify(output, null, 2)}\n`);
-  await writeFile(resolve(ROOT, 'apps/web/content/mainnet-verification.json'), `${JSON.stringify(output, null, 2)}\n`);
-  await writeFile(lensMapPath, `${JSON.stringify(webLensMap, null, 2)}\n`);
-  console.log(`Wrote verify-output.json (${pools.length} pools, ${ruleEntries.length} rule tests): ${output.status}`);
+  if (!process.argv.includes('--no-write')) {
+    await writeFile(resolve(process.cwd(), 'verify-output.json'), `${JSON.stringify(output, null, 2)}\n`);
+    await writeFile(resolve(ROOT, 'apps/web/content/mainnet-verification.json'), `${JSON.stringify(output, null, 2)}\n`);
+    await writeFile(lensMapPath, `${JSON.stringify(webLensMap, null, 2)}\n`);
+  }
+  console.log(`${process.argv.includes('--no-write') ? 'Read-only verification' : 'Wrote verify-output.json'} (${pools.length} pools, ${ruleEntries.length} rule tests): ${output.status}`);
   if (failed || (incomplete && process.argv.includes('--require-complete'))) process.exitCode = 1;
 }
 

@@ -50,6 +50,13 @@ Read-only check: [DEX Screener BELL token query](https://api.dexscreener.com/lat
 
 ## Canonical pool verification
 
+### 18 Dec 2026 UTC read-only checks
+
+- [DefiLlama public API](https://api.llama.fi/protocol/bell-pools) now describes the v7.1 canonical pools in its methodology. Its latest aggregate Robinhood Chain snapshot was approximately $204.07, including 203.01847 USDG and 0.00799 NVDA, dated 17 Dec 05:44 UTC. That snapshot predates the adapter merge and does not establish separate v7.1 TVL. A fresh snapshot is still needed.
+- [Fees PR #11921](https://github.com/DefiLlama/dimension-adapters/pull/11921) remains open. GitHub reports an approved review and a successful CodeRabbit check. Merge remains pending. The maintainer previously requested sustained outside trading before another ping.
+- At [block 140,928,040](https://robinhoodchain.blockscout.com/block/140928040), canonical NVDA/USDG had zero active liquidity at tick -887272. [NFT #4519327](https://robinhoodchain.blockscout.com/token/0x58daec3116aae6D93017bAAea7749052E8a04fA7/instance/4519327) still had 594270939675306 liquidity units, with range 227520–228120. Its estimated principal was 201.511210 USDG and 0 NVDA, excluding fees. A direct PositionManager removal simulation succeeded at block 140,928,217 using a 0.5% minimum buffer. No transaction was sent.
+- The position UI now supports one-sided removal when the position holds one token. The application requires a positive minimum for each token currently held and simulates the transaction before wallet confirmation. Active liquidity and position balances are separate measurements.
+
 The [BELL v7.1 deployment packet](https://github.com/belldex/bell/blob/0cea25d8de0c6163b723ea2be2ca59a96b20797c/docs/v7-allowlist-submissions.md) identifies NVDA/USDG pool `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f` and hook `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0`. Both public indexers returned the same pair on Robinhood Chain. These checks used the full 32-byte v4 pool ID. No manual listing request was made.
 
 [Production depth and volume](https://bellstocks.tech/integrate/#depth) · R1 and R7 in the depth and volume brief.

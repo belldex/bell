@@ -16,9 +16,12 @@ export function principalAmounts(liquidity, price, lower, upper) {
 }
 
 export function protectedMinimums(principal) {
-  const bounds = principal.map(value => value * 995n / 1000n);
-  if (bounds.some(value => value <= 0n)) throw new Error('This size or price cannot support two positive minimums. Check the range or choose a larger share.');
-  return bounds;
+  if (principal.length !== 2 || principal.some(value => value < 0n) || principal.every(value => value === 0n)) {
+    throw new Error('This share has no withdrawable principal. Choose a larger share.');
+  }
+  // A position outside its range contains only one token. Preserve its floor,
+  // and keep a one-unit floor when applying slippage would round dust to zero.
+  return principal.map(value => value === 0n ? 0n : (value * 995n / 1000n || 1n));
 }
 
 // A complete set of verified BELL positions can prove coverage even without eth_getLogs.

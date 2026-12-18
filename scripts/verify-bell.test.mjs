@@ -64,3 +64,26 @@ test('splits RPC range limits into bounded pages', async () => {
   } }, { fromBlock: 1n, toBlock: 8n });
   assert.equal(result.length, 4);
 });
+
+test('uses provider details for range errors and retries rate limits without splitting', async () => {
+  let calls = 0;
+  const pauses = [];
+  const result = await getLogsChunked({ getLogs: async ({ fromBlock, toBlock }) => {
+    calls++;
+    if (calls === 1) throw Object.assign(new Error('HTTP request failed'), { details: '429 rate limit exceeded' });
+    if (toBlock - fromBlock > 1n) throw Object.assign(new Error('Invalid request'), { details: 'up to 2 block range' });
+    return [fromBlock, toBlock];
+  } }, { fromBlock: 1n, toBlock: 4n }, async ms => { pauses.push(ms); });
+  assert.deepEqual(pauses, [2000]);
+  assert.deepEqual(result, [1n, 2n, 3n, 4n]);
+  assert.equal(calls, 4);
+});
+
+test('fails closed after bounded rate-limit retries', async () => {
+  let calls = 0;
+  await assert.rejects(getLogsChunked({ getLogs: async () => {
+    calls++;
+    throw Object.assign(new Error('HTTP request failed'), { details: '429 rate limit exceeded' });
+  } }, { fromBlock: 1n, toBlock: 100n }, async () => {}), /rate limited/);
+  assert.equal(calls, 4);
+});

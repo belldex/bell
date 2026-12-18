@@ -80,5 +80,5 @@ Per Bruno's replies (14 Dec & 16 Dec 2026):
 
 ## DefiLlama Adapters Status
 
-- **TVL** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) merged on 17 Dec 2026 at 14:42:04 UTC. The public API still returned a pre-merge snapshot at the subsequent check. See [evidence and timestamps](./integrations/submission-status.md#submission-log).
-- **Fees** · [PR #11921](https://github.com/DefiLlama/dimension-adapters/pull/11921) remains open. [Commit 2c4f829](https://github.com/0xsiff/dimension-adapters/commit/2c4f8299dcd3ed6a6ade5dab2868a3bc6bf6c305) discloses the partial overlap with Uniswap v4 swap fees. Wait for regular trading from outside users over several days before contacting the maintainer again.
+- **TVL** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) merged on 17 Dec 2026 at 14:42:04 UTC. The [18 Dec public API](https://api.llama.fi/protocol/bell-pools) includes v7.1 in its methodology and reports aggregate TVL. See [the read-only check](./integrations/submission-status.md#18-dec-2026-utc-read-only-checks).
+- **Fees** · [PR #11921](https://github.com/DefiLlama/dimension-adapters/pull/11921) remains open with an approved review and a successful CodeRabbit check as of 18 Dec. [Commit 2c4f829](https://github.com/0xsiff/dimension-adapters/commit/2c4f8299dcd3ed6a6ade5dab2868a3bc6bf6c305) discloses the partial overlap with Uniswap v4 swap fees. Wait for regular trading from outside users over several days before contacting the maintainer again.

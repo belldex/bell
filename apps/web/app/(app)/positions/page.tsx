@@ -140,11 +140,18 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
           throw new Error(`Enter a valid ${pool.legs[i].symbol} amount with up to ${decimals} decimals.`);
         }
         const parsed = parseUnits(value, decimals);
-        if (parsed <= 0n || parsed >= 1n << 128n) throw new Error('Both token amounts must be positive and fit in uint128.');
+        if (parsed >= 1n << 128n || (operation === 'increase' && parsed === 0n)) throw new Error('Amounts must fit in uint128 and additions must be positive.');
         return parsed;
       });
       const minimums = amounts;
       let liquidity = operation === 'remove' ? current * BigInt(percent) / 100n : 0n;
+      if (operation === 'remove' && minimums.some(value => value === 0n)) {
+        const [price] = await slotPrice(publicClient, position);
+        const principal: bigint[] = principalAmounts(liquidity, price, tickToSqrtPriceX96(position.lower), tickToSqrtPriceX96(position.upper));
+        if (minimums.every(value => value === 0n) || principal.some((value, i) => value > 0n && minimums[i] === 0n)) {
+          throw new Error('A positive minimum is required for each token currently in the position. Recalculate minimums.');
+        }
+      }
       if (operation === 'increase') {
         const [price] = await slotPrice(publicClient, position);
         liquidity = deriveLiquidityForSeed({ sqrtPriceX96: price, tickLower: position.lower,
@@ -212,7 +219,7 @@ function PositionCard({ position, refresh }: { position: Position; refresh: () =
         <p className="mt-2 text-sm text-muted">BELL {pool.stack ?? 'legacy'} · hook {pool.hook.slice(0, 8)}…{pool.hook.slice(-6)}</p></div>
       <dl className="text-left sm:text-right text-sm"><dt className="text-xs uppercase text-dim">Position range</dt><dd className="mt-1 text-ink">{position.lower} to {position.upper} ticks</dd><dt className="mt-3 text-xs uppercase text-dim">Liquidity units</dt><dd className="mt-1 font-mono text-ink">{position.liquidity.toString()}</dd></dl>
     </div>
-    <p className="mt-5 text-sm text-muted">Current NFT ownership and liquidity units are read from Mainnet. Add uses your entered maximum amounts. A removal requires a nonzero minimum for both tokens — that minimum is the only price floor the PositionManager enforces, and it reverts if either received amount falls short. Collect sends accrued fees directly to your wallet; amounts are calculated on-chain when collected.</p>
+    <p className="mt-5 text-sm text-muted">Current NFT ownership and liquidity units are read from Mainnet. Add uses your entered maximum amounts. Removal sets a minimum for each token held by the position. An out-of-range position may hold one token. The PositionManager reverts if a received amount falls below its minimum. Collect sends accrued fees directly to your wallet.</p>
     <div className="mt-5 flex flex-wrap gap-2">
       <Button variant="outline" size="sm" className="flex-1 sm:flex-none justify-center" onClick={() => setMode(mode === 'add' ? 'none' : 'add')}><Plus className="h-4 w-4"/> Add liquidity</Button>
       <Button variant="outline" size="sm" className="flex-1 sm:flex-none justify-center" onClick={() => setMode(mode === 'remove' ? 'none' : 'remove')}><Minus className="h-4 w-4"/> Remove liquidity</Button>
@@ -390,6 +397,6 @@ export default function PositionsPage() {
     {error && <p role="alert" className="border border-warn/30 bg-warn/5 p-4 text-sm text-warn">{error}</p>}
     {positions.length ? <div className="grid gap-4 md:grid-cols-2">{positions.map(position => <PositionCard key={position.manager + ":" + position.id} position={position} refresh={() => void refresh(lookup.trim())}/>)}</div>
       : !loading && wallet.account && wallet.chainId === MAINNET.chainId && !error && <section className="border border-line bg-surface p-8"><h2 className="font-display text-2xl text-ink">No BELL positions in this wallet</h2><p className="mt-2 text-sm text-muted">Only NFTs verified against the live BELL pool directory appear here. Create a pool to mint its first position NFT.</p><Link className="mt-5 inline-block text-ion underline" href="/create">Create a pool</Link></section>}
-    <p className="text-xs text-dim">Position NFTs are also transferable. Adding liquidity may require token and Permit2 approvals. Removal requires positive minimums for both tokens. Fees are excluded from the estimate. The app filters out unrelated Uniswap v4 PositionManager NFTs.</p>
+    <p className="text-xs text-dim">Position NFTs are also transferable. Adding liquidity may require token and Permit2 approvals. Removal requires a positive minimum for each token held by the position. Fees are excluded from the estimate. The app filters out unrelated Uniswap v4 PositionManager NFTs.</p>
   </div>;
 }
