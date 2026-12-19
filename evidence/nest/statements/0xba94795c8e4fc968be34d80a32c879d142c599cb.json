@@ -293,6 +293,96 @@
       ],
       "feesUsdg": "0.000025",
       "skipped": []
+    },
+    {
+      "tradingDay": 20261217,
+      "date": "2026-12-17",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "0.131345",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "0.131345"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0.000477077558367132",
+          "closePriceUsdg": "173.495538785766782168",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.08277"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0.000458664436648339",
+          "closePriceUsdg": "87.273588233976500823",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.040029"
+        }
+      ],
+      "totalValueUsdg": "0.254144",
+      "changeUsdg": "0.005236",
+      "fills": [],
+      "feesUsdg": "0",
+      "skipped": [
+        {
+          "asset": "NVDA",
+          "reason": "FALLBACK_CLOSE",
+          "tx": "0x0f4e8c55e3e1ebca6dd43ffbc56e24721bdbaa887e785250c8a2f168ca296a52",
+          "block": 140606971
+        },
+        {
+          "asset": "ANT",
+          "reason": "FALLBACK_CLOSE",
+          "tx": "0x954f91b69df7e4827861cdc0b621b83f072a3c6e41614f5c8801637e3a31b142",
+          "block": 140606981
+        }
+      ]
+    },
+    {
+      "tradingDay": 20261218,
+      "date": "2026-12-18",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "0.131345",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "0.131345"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0.000477077558367132",
+          "closePriceUsdg": "173.495538785766782168",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.08277"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0.000458664436648339",
+          "closePriceUsdg": "87.273588233976500823",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.040029"
+        }
+      ],
+      "totalValueUsdg": "0.254144",
+      "changeUsdg": "0",
+      "fills": [],
+      "feesUsdg": "0",
+      "skipped": [
+        {
+          "asset": "NVDA",
+          "reason": "FALLBACK_CLOSE",
+          "tx": "0xada4307fa20a6ec039a2fb168a046af7b385cc8e9824e7507a7990ff1ae7f7c5",
+          "block": 141418763
+        }
+      ]
     }
   ],
   "activity": [
@@ -382,7 +472,31 @@
       "closeTx": "0x4053ba3bb12a7742ba236e8af38160cf1a9fef80e98b4348327c09d0ac4190e5",
       "block": 138970873,
       "tradingDay": 20261215
+    },
+    {
+      "type": "SKIPPED",
+      "tradingDay": 20261217,
+      "asset": "NVDA",
+      "reason": "FALLBACK_CLOSE",
+      "tx": "0x0f4e8c55e3e1ebca6dd43ffbc56e24721bdbaa887e785250c8a2f168ca296a52",
+      "block": 140606971
+    },
+    {
+      "type": "SKIPPED",
+      "tradingDay": 20261217,
+      "asset": "ANT",
+      "reason": "FALLBACK_CLOSE",
+      "tx": "0x954f91b69df7e4827861cdc0b621b83f072a3c6e41614f5c8801637e3a31b142",
+      "block": 140606981
+    },
+    {
+      "type": "SKIPPED",
+      "tradingDay": 20261218,
+      "asset": "NVDA",
+      "reason": "FALLBACK_CLOSE",
+      "tx": "0xada4307fa20a6ec039a2fb168a046af7b385cc8e9824e7507a7990ff1ae7f7c5",
+      "block": 141418763
     }
   ],
-  "generatedAt": "2026-12-17T08:46:56.093Z"
+  "generatedAt": "2026-12-19T08:26:52.433Z"
 }
