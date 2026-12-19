@@ -2,13 +2,14 @@
 
 All contracts deployed on **Robinhood Chain Mainnet (`4663`)** on **16 Dec 2026**, **10/10 Sourcify `exact_match`** ([deployments/v7/mainnet-4663.json](../deployments/v7/mainnet-4663.json)).
 
-**First Official Pool Live (17 Dec 2026):**
-- **Pair:** `USDG / NVDA` (`±3%`, tick `227520..228120`)
+**First Official Pool Live (17 Dec 2026, rebalanced 18 Dec 2026):**
+- **Pair:** `USDG / NVDA` (current active LP range `±6%`, ticks `226680..227880`, ~$127.00 to $143.19, `L = 293,309,937,091,213`)
 - **`poolId`:** `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`
-- **`createAndSeed` tx:** [`0xbf6b4bfa...d5f4af`](https://robinhoodchain.blockscout.com/tx/0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af) (block `140,142,143`, `99.999990 USDG` + `0.782712 NVDA`, NFT `#4519327`)
+- **`createAndSeed` tx (17 Dec):** [`0xbf6b4bfa...d5f4af`](https://robinhoodchain.blockscout.com/tx/0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af) (block `140,142,143`, initial tight `±3%` range `227520..228120`, NFT `#4519327`)
 - **`BellSharedLens.register` tx:** [`0x8ae5d1d0...32147`](https://robinhoodchain.blockscout.com/tx/0x8ae5d1d06d2b5e192f95e6300c5477d4e5fbb9e96cfebe693c3aabb8e7f32147) (block `140,142,147`)
 - **First live swap tx (`0.50 USDG -> 0.003894 NVDA`):** [`0xd012111b...434e300`](https://robinhoodchain.blockscout.com/tx/0xd012111b286ed448d98241183fe4cc4fc21b2139d3d98a8d52f6e5281434e300) (block `140,148,516`)
-- **1% depth at block 140,339,152** · Buy 33.504556 USDG / sell 33.842137 USDG. See the [dated depth and volume checks](./integrations/submission-status.md#canonical-pool-verification) for the 5% liquidity limits.
+- **Unblocked 100% exit + `±6%` rebalance (18 Dec):** full removal of out-of-range NFT `#4519327` ([`0xcc1d6e3a...d39c9d`](https://robinhoodchain.blockscout.com/tx/0xcc1d6e3aafaf081701e416fc5f954d94412ed097fc3d6a718301327e20d39c9d), block `140,991,486`), UniversalRouter rebalance ([`0x759e9893...cb458`](https://robinhoodchain.blockscout.com/tx/0x759e9893ea230a65bb3f43b0fdc674248054c19287f1f0f73c4ea6c471fcb458)), and new balanced `±6%` NFT `#4528257` ([`0xb39389a2...81488`](https://robinhoodchain.blockscout.com/tx/0xb39389a2393a4894c8449da534759b5ac6dd1b68192d7d942c684c1c2f181488), block `140,992,198`).
+- **Latest depth & 24h volume:** at block `140,995,777`, 1% depth was `16.995532` buy / `17.166774` sell USDG and 5% depth was `84.150525` buy / `88.523393` sell USDG (`9.999999 USDG` per-trade cap). By `19 Dec 2026 00:52 UTC` (block `141,546,819`), DEX Screener / GeckoTerminal recorded `$184.71` 24h volume across `22 buys / 8 sells` (`11` unique traders). See [dated depth and volume checks](./integrations/submission-status.md#canonical-pool-verification).
 
 ## Core v7.1 Addresses
 
@@ -70,15 +71,15 @@ On 17 Dec 2026, [DEX Screener](https://dexscreener.com/robinhood/0x9d13e95307b27
 
 ---
 
-## 1inch (`bd@1inch.com`) — Hold Until Depth & Organic Volume Grow
+## 1inch (`bd@1inch.com`): Submitted (18 Dec 2026 UTC)
 
-Per Bruno's replies (14 Dec & 16 Dec 2026):
-- Technical review needs nothing further from BELL (1inch reviews each hook on-chain; 1 shared hook `0xD43D…eCC0` covers all v7.1 pools).
-- **Do NOT email `bd@1inch.com` yet** until `NVDA/USDG` v7.1 reaches meaningful depth (Stage 1 `500+ USDG` per 1% move with sustained outside volume, ideally Stage 2 `2,500 USDG` per 1% move) and beats competing routes on execution price during US Regular hours (`0.05%` fee).
+Per Bruno's replies (14 Dec & 16 Dec 2026), Pathfinder reviews custom hooks one by one on-chain and evaluates pools by liquidity, volume, and execution price.
+- **Submitted on 18 Dec 2026 UTC:** Sent the full BELL v7.1 canonical Uniswap v4 pool details (`BellSharedHook`, `NVDA/USDG` pool ID, `BellSharedLens`, 10/10 Sourcify `exact_match`, DefiLlama/DEX Screener/GeckoTerminal links, and honest early depth/volume figures) to `bd@1inch.com`, and replied to Bruno's support thread confirming the v7.1 migration from the legacy `0.03 USDG` pool.
+- **Next milestone:** Await BD reply while continuing to grow live depth and sustained organic volume.
 
 ---
 
 ## DefiLlama Adapters Status
 
-- **TVL** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) merged on 17 Dec 2026 at 14:42:04 UTC. The [18 Dec public API](https://api.llama.fi/protocol/bell-pools) includes v7.1 in its methodology and reports aggregate TVL. See [the read-only check](./integrations/submission-status.md#18-dec-2026-utc-read-only-checks).
-- **Fees** · [PR #11921](https://github.com/DefiLlama/dimension-adapters/pull/11921) remains open with an approved review and a successful CodeRabbit check as of 18 Dec. [Commit 2c4f829](https://github.com/0xsiff/dimension-adapters/commit/2c4f8299dcd3ed6a6ade5dab2868a3bc6bf6c305) discloses the partial overlap with Uniswap v4 swap fees. Wait for regular trading from outside users over several days before contacting the maintainer again.
+- **TVL** · [PR #22751](https://github.com/DefiLlama/DefiLlama-Adapters/pull/22751) merged on 17 Dec 2026 at 14:42:04 UTC. Confirmed live on the [public API](https://api.llama.fi/protocol/bell-pools) as of `19 Dec 2026 00:52 UTC`: Robinhood Chain TVL is `$206.87` with updated v7.1 token breakdown (`USDG: $186.94`, `NVDA: $19.93`). See [the 19 Dec read-only checks](./integrations/submission-status.md#19-dec-2026-utc-read-only-checks).
+- **Fees** · [PR #11921](https://github.com/DefiLlama/dimension-adapters/pull/11921) remains open with an approved review and a successful CodeRabbit check as of 19 Dec. [Commit 2c4f829](https://github.com/0xsiff/dimension-adapters/commit/2c4f8299dcd3ed6a6ade5dab2868a3bc6bf6c305) discloses the partial overlap with Uniswap v4 swap fees. Organic outside trading has now spanned consecutive sessions (17 Dec and 18 Dec, reaching `$184.71` 24h volume across `11` unique traders) before the next follow-up to `@bheluga`.

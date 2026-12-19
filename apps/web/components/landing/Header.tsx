@@ -40,7 +40,7 @@ const MENUS: Menu[] = [
       { label: 'BELL overview', href: '/protocol' },
       { label: 'Sessions and risk', href: '/protocol#sessions' },
       { label: 'Planned closure', href: '/protocol#closure' },
-      { label: 'X', href: 'https://x.com/bell_exchange', ext: true },
+      { label: 'X', href: 'https://x.com/BELLdexFi', ext: true },
     ],
   },
 ];

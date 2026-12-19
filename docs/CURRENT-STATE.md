@@ -1,8 +1,20 @@
-# BELL — Current State (Mainnet snapshot 2026-10-31)
+# BELL: Current State (Updated 2026-12-19)
 
 Single source of truth. Mainnet claims below are checked against deployment evidence and live chain reads.
 
-## Opening Bell Auction rollout — deployed 2026-11-06
+## BELL v7.1 Canonical Uniswap v4 State (verified 2026-12-19)
+
+BELL v7.1 is live on Robinhood Chain Mainnet (`4663`) directly on the canonical Uniswap v4 `PoolManager` (`0x8366a39CC670B4001A1121B8F6A443A643e40951`) and `PositionManager` (`0x58daec3116aae6D93017bAAea7749052E8a04fA7`). All ten v7.1 contracts (`deployments/v7/mainnet-4663.json`) are immutable, proxy-free, and verified **10/10 `exact_match` on Sourcify**:
+
+- **Shared Hook (`BellSharedHook`, mask `0x2cc0`):** `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0` (session-aware LP fees `0.05% / 0.30% / 0.50% / 1.00%`, 24-hour seasoned depth-scaled flow caps, empty `hookData`, no `beforeRemoveLiquidity` callback).
+- **Factory / Router / Lens:** `BellSharedFactory` (`0x1564ebA555b7a55FFd9A475bdB609fCf21065C84`), `BellSharedRouter` (`0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5`), `BellSharedLens` (`0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853`).
+- **Live Canonical Pool (`NVDA/USDG`):** `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`. Initially seeded on 17 Dec (`#4519327`, `±3%`), then fully exited and rebalanced on 18 Dec to balanced `±6%` NFT `#4528257` (`226680..227880`, `L = 293,309,937,091,213`). Verified at block `141,546,819` (`19 Dec 2026 00:52 UTC`) with `$184.71` 24h organic volume (`22 buys / 8 sells`, `11` unique traders).
+- **Public Indexing & Integrations:** DefiLlama TVL adapter (`PR #22751`) merged and live (`$206.87` Robinhood Chain TVL with live `USDG + NVDA` breakdown), auto-indexed on DEX Screener and GeckoTerminal. Pending external reviews: DefiLlama Fees (`#11921`, `APPROVED`), Uniswap Hooklist (`#12420`), Uniswap Labs Hook Routing Allowlist, 0x (`#10609`), and 1inch (`bd@1inch.com`, submitted 18 Dec). Full log in `docs/integrations/submission-status.md` and `docs/v7-allowlist-submissions.md`.
+- **Operations & Web:** Site hosted on Cloudflare Pages (`https://bellstocks.tech`) with dual-stack `/pools`, `/swap` (pre-approval quotes), `/positions` (one-sided LP exits), `/integrate` (daily depth & per-pool 30d volume), and `/revenue`. Cloudflare Worker `bell-keeper-b` runs in v7.1 lean-gas mode (`306881e`: `NVDA` PQ calendar + `BellSharedHook` auto-recovery + Closing Bell; legacy/ANT/Base experiment crons paused, ~90% lower daily gas burn). Repository consolidated onto `main` (`0803259`).
+
+---
+
+## Historical: Opening Bell Auction rollout (deployed 2026-11-06)
 
 The P2P Opening Bell Auction stack is live on Robinhood Chain 4663. It was redeployed on 2026-11-06 after a
 review found that a buyer who received no fill (limit below the clearing price, or crowded out by price
