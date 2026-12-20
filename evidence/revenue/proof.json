@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 141779410,
-  "endTime": "2026-12-19T08:11:32Z",
+  "endBlock": 142485431,
+  "endTime": "2026-12-20T08:27:49Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -848,7 +848,7 @@
     }
   ],
   "summary": [
-    "Snapshot: block 141779410, 2026-12-19 08:11:32 UTC",
+    "Snapshot: block 142485431, 2026-12-20 08:27:49 UTC",
     "Pools created: 9 × 49 USDG = 441.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
     "Total protocol revenue: 441.00 USDG",
