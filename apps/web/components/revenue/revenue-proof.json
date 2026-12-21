@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 142485431,
-  "endTime": "2026-12-20T08:27:49Z",
+  "endBlock": 143222541,
+  "endTime": "2026-12-21T09:16:07Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -94,8 +94,8 @@
       "usdg": "0.000518"
     },
     "revenueUsdg": "441.000518",
-    "unclassifiedCount": 33,
-    "sentOutOfServiceAddressUsdg": "392.000000",
+    "unclassifiedCount": 36,
+    "sentOutOfServiceAddressUsdg": "441.000000",
     "specialistRewardPoolUsdg": "0.050000",
     "bellBurned": "20292922.310758309506902737"
   },
@@ -508,6 +508,33 @@
       "time": "2026-12-18T08:38:03Z",
       "raw": "1148533",
       "usdg": "1.148533"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "tx": "0xa68e1dfe994588ba416022fc9bee6223d59966998324cdbd9c9c1c2a389667f8",
+      "block": 143007163,
+      "time": "2026-12-21T01:57:21Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x58cd885c2a0150be823414c647794c98b52aa6fc",
+      "tx": "0x87abc2bf3c9ea6bcf7dc086c347bc8a9c7faa4735bded93d44839c937b51b526",
+      "block": 143012554,
+      "time": "2026-12-21T02:07:14Z",
+      "raw": "86",
+      "usdg": "0.000086"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+      "tx": "0xcc56d20590d654d942cfd51aba1c8d37532d82612c02673bfca2aa4a37fd58b4",
+      "block": 143026147,
+      "time": "2026-12-21T02:32:46Z",
+      "raw": "185601011",
+      "usdg": "185.601011"
     }
   ],
   "pools": [
@@ -682,6 +709,14 @@
       "time": "2026-12-09T06:49:54Z",
       "raw": "41000000",
       "usdg": "41.000000"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "tx": "0xa68e1dfe994588ba416022fc9bee6223d59966998324cdbd9c9c1c2a389667f8",
+      "block": 143007163,
+      "time": "2026-12-21T01:57:21Z",
+      "raw": "49000000",
+      "usdg": "49.000000"
     }
   ],
   "specialistSlashes": [
@@ -848,11 +883,11 @@
     }
   ],
   "summary": [
-    "Snapshot: block 142485431, 2026-12-20 08:27:49 UTC",
+    "Snapshot: block 143222541, 2026-12-21 09:16:07 UTC",
     "Pools created: 9 × 49 USDG = 441.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
     "Total protocol revenue: 441.00 USDG",
-    "Unclassified transfers: 33, not counted",
+    "Unclassified transfers: 36, not counted",
     "Page: https://www.bellstocks.tech/revenue"
   ]
 }
