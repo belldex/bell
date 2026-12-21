@@ -3,7 +3,7 @@
 All contracts deployed on **Robinhood Chain Mainnet (`4663`)** on **16 Dec 2026**, **10/10 Sourcify `exact_match`** ([deployments/v7/mainnet-4663.json](../deployments/v7/mainnet-4663.json)).
 
 **First Official Pool Live (17 Dec 2026, rebalanced 18 Dec 2026):**
-- **Pair:** `USDG / NVDA` (current active LP range `±6%`, ticks `226680..227880`, ~$127.00 to $143.19, `L = 293,309,937,091,213`)
+- **Pair:** `USDG / NVDA` (current active LP range `±6%`, NFT `#4549286`, ticks `226200..227460`, ~$132.44 to $150.23, `L = 341,706,883,882,785`, rebalanced 21 Dec 2026; previous range `226680..227880` held NFT `#4528257`)
 - **`poolId`:** `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`
 - **`createAndSeed` tx (17 Dec):** [`0xbf6b4bfa...d5f4af`](https://robinhoodchain.blockscout.com/tx/0xbf6b4bfa8fd6c8a0fa37eee3b86040bfcb08e374a3be410b05e36f0f61d5f4af) (block `140,142,143`, initial tight `±3%` range `227520..228120`, NFT `#4519327`)
 - **`BellSharedLens.register` tx:** [`0x8ae5d1d0...32147`](https://robinhoodchain.blockscout.com/tx/0x8ae5d1d06d2b5e192f95e6300c5477d4e5fbb9e96cfebe693c3aabb8e7f32147) (block `140,142,147`)
