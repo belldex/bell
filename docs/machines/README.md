@@ -38,6 +38,32 @@ the machine account, and the old owner can no longer withdraw USDG from it (foun
 tokens stay withdrawable by the old owner. The new owner registers their own deposit address. HEPH's `pay` also stops working until the
 new owner is registered as operator in the HEPH registry.
 
+## Primary path (decision of 21 Dec, later): the machine pays straight into the owner's own Nest, no contract of ours
+
+Re-thought before any deployment. The deposit-address layer below mostly repeats controls that HEPH and Nest already have: HEPH enforces
+per-payment and daily limits per vendor and lets the owner switch a vendor off at once; Nest already refuses U.S. persons on its own page,
+holds the money only in the owner's own account, and buys by the owner's plan. A plain USDG transfer into a NestAccount is what the sweep
+did anyway. So the owner signs two calls on their own HEPH account (`setVendor`, `setVendorRecipient`, any non-zero vendor id) and the
+machine's `pay()` sends USDG into the Nest: `node scripts/machines/owner-setup.mjs --machine <HEPH account> --nest <your Nest account>`
+prints them (it sends nothing). Checked on a fork with the real machine and the real Nest (`test_fork_directPaymentFromRealMachineIntoRealNest`):
+the Nest receives and values the payment, and HEPH still refuses a payment above the per-payment limit or to an unlisted address.
+No deployment, no keeper, no admin key, and BELL never holds the money.
+
+The robot side is `scripts/machines/machine-save.mjs`: the machine's session key signs `pay(Nest, amount)`, a relayer submits it through
+the ERC-4337 EntryPoint and HEPH's paymaster takes the gas from the machine's USDG credit (the same operation as HEPH's own
+`PayFromMachine` script). It checks every condition first and simulates before sending. `node scripts/machines/e2e-fork.mjs` rehearses the
+whole path on a local fork with the real HEPH account, EntryPoint, paymaster and Nest (passes). The step-by-step for a real pilot is
+`docs/machines/PILOT-RUNBOOK.md`.
+
+What this gives up, stated plainly: no BELL-side pilot cap or pause (the pilot is limited by who we guide, and by the limits the owner sets
+in HEPH); Nest's 5,000 USDG account cap is not checked on a plain transfer (anyone can already send USDG into a Nest that way, the owner's
+HEPH daily limit is the practical bound); no on-chain statement hash. Fleet Pro shows Bazaar vendors only, so the two calls are signed
+outside its vendor screen, and the robot software must be told to pay that address. A Bazaar listing is not needed.
+
+## Optional layer: deposit address per machine (built, not deployed)
+
+Use it only if a BELL-side cap, pilot list, pause or per-machine address is wanted. The sections above and below describe it.
+
 ## Tests
 
 `FOUNDRY_PROFILE=machines forge test --root contracts` (CI: `.github/workflows/machines.yml`): 32 unit and fuzz tests, 8 tests through the

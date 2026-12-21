@@ -40,3 +40,8 @@ jobs:
       - run: forge build --root contracts
       - name: Unit tests and tests through the real Nest contracts
         run: forge test --root contracts --no-match-path "test/machines/MachineFork.t.sol" -vv
+      - name: Robot and owner tools parse
+        run: |
+          node --check scripts/machines/machine-save.mjs
+          node --check scripts/machines/owner-setup.mjs
+          node --check scripts/machines/e2e-fork.mjs

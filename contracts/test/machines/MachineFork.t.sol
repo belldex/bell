@@ -19,6 +19,16 @@ interface IERC20Like {
     function transfer(address, uint256) external returns (bool);
 }
 
+interface IHephV3 {
+    function entryPoint() external view returns (address);
+    function dailyLimit() external view returns (uint256);
+    function allocatedDaily() external view returns (uint256);
+    function setDailyLimit(uint256 daily) external;
+    function setVendor(bytes32 vendorId, uint256 perPayment, uint256 daily) external;
+    function setVendorRecipient(bytes32 vendorId, address recipient, bool allowed) external;
+    function pay(address recipient, uint256 amount) external;
+}
+
 interface INestFactoryLive {
     function nestOf(address owner) external view returns (address);
     function create(bytes32 pqKeyCommitment, address recoveryAddress, uint32 maxLeaves) external returns (address account);
@@ -106,6 +116,41 @@ contract MachineForkTest {
         require(IERC20Like(USDG).balanceOf(nest) == before + 10e6, "nest balance");
         require(INestAccountView(nest).accountValueUsdg() == valueBefore + 10e6, "nest values the deposit");
         require(IERC20Like(USDG).balanceOf(address(d)) == 0, "deposit empty");
+    }
+
+    /// No contract of ours in the path: the owner lists his OWN Nest account as a payment address on his HEPH account, and the machine's
+    /// pay() sends USDG straight into it. Same real machine, same real Nest as above.
+    function test_fork_directPaymentFromRealMachineIntoRealNest() public {
+        if (!forked) return;
+        address nest = INestFactoryLive(NEST_FACTORY).nestOf(MACHINE_OWNER);
+        if (nest == address(0)) {
+            vm.prank(MACHINE_OWNER);
+            nest = INestFactoryLive(NEST_FACTORY).create(keccak256("machines-fork-direct"), address(0xDEAD), 64);
+        }
+        bytes32 vendor = keccak256("bell-nest-for-machines");
+        IHephV3 acct = IHephV3(MACHINE);
+        // Owner settings (two calls, plus the daily limit when the account has none left to allocate).
+        vm.startPrank(MACHINE_OWNER);
+        if (acct.dailyLimit() < acct.allocatedDaily() + 25e6) acct.setDailyLimit(acct.allocatedDaily() + 25e6);
+        acct.setVendor(vendor, 5e6, 25e6);
+        acct.setVendorRecipient(vendor, nest, true);
+        vm.stopPrank();
+        vm.prank(PAYER);
+        IERC20Like(USDG).transfer(MACHINE, 10e6);
+
+        uint256 before = IERC20Like(USDG).balanceOf(nest);
+        uint256 valueBefore = INestAccountView(nest).accountValueUsdg();
+        vm.prank(acct.entryPoint()); // what the EntryPoint does after the session key's signature checks out
+        acct.pay(nest, 5e6);
+        require(IERC20Like(USDG).balanceOf(nest) == before + 5e6, "nest balance");
+        require(INestAccountView(nest).accountValueUsdg() == valueBefore + 5e6, "nest values the payment");
+        // HEPH's own limits hold: above the per-payment limit, and to an address that is not listed, it refuses.
+        vm.startPrank(acct.entryPoint());
+        (bool ok,) = MACHINE.call(abi.encodeWithSelector(IHephV3.pay.selector, nest, 6e6));
+        require(!ok, "above the per-payment limit");
+        (ok,) = MACHINE.call(abi.encodeWithSelector(IHephV3.pay.selector, address(0xBEEF), 1e6));
+        require(!ok, "unlisted address");
+        vm.stopPrank();
     }
 
     /// The fourth real machine found has an operator that is not its owner(): the factory refuses it.

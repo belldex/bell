@@ -1,5 +1,6 @@
 name: Nest for Machines keeper
 
+# OPTIONAL LAYER ONLY (deposit-address design, not deployed; the primary path pays straight into the Nest and needs no keeper).
 # Sweeps the machine deposit addresses into their owners' Nest accounts once per trading day, ahead of the Nest buy window.
 # sweep() can be called by anyone and can only send to the owner's own Nest, so this job only saves owners the trouble.
 #

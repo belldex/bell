@@ -63,3 +63,5 @@ evidence/perps/*.log
 
 contracts/out-v7/
 contracts/cache-v7/
+contracts/out-machines/
+contracts/cache-machines/
