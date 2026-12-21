@@ -1,0 +1,42 @@
+name: Nest for Machines
+
+# Builds the machines package with its own Foundry profile and runs the unit tests and the tests that go through the
+# real Nest contracts. Nothing is broadcast, no key and no RPC secret is used; the two fork tests need a live RPC and
+# stay out of CI (run them by hand with --rpc-url).
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "main"
+    paths:
+      - "contracts/src/machines/**"
+      - "contracts/test/machines/**"
+      - "contracts/script/machines/**"
+      - "contracts/foundry.toml"
+      - ".github/workflows/machines.yml"
+  pull_request:
+    paths:
+      - "contracts/src/machines/**"
+      - "contracts/test/machines/**"
+      - "contracts/script/machines/**"
+      - "contracts/foundry.toml"
+      - ".github/workflows/machines.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  machines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FOUNDRY_PROFILE: machines
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - run: forge build --root contracts
+      - name: Unit tests and tests through the real Nest contracts
+        run: forge test --root contracts --no-match-path "test/machines/MachineFork.t.sol" -vv
