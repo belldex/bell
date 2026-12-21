@@ -199,3 +199,23 @@ runs = 512
 runs = 64
 depth = 50
 fail_on_revert = false
+
+# Nest for Machines (pilot). Small and separate: only src/machines and test/machines are compiled. Embeds the metadata hash so Sourcify can report an exact match.
+[profile.machines]
+src = "src/machines"
+test = "test/machines"
+script = "script/machines"
+out = "out-machines"
+cache_path = "cache-machines"
+libs = ["lib"]
+auto_detect_remappings = false
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+evm_version = "cancun"
+bytecode_hash = "ipfs"
+cbor_metadata = true
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"
+]
