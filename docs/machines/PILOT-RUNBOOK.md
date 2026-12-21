@@ -7,6 +7,16 @@ money or signs is done by the machine's owner, from their own wallet. BELL's too
 Rehearsed first on a fork with the real HEPH account, EntryPoint, paymaster and Nest: `node scripts/machines/e2e-fork.mjs` (passes).
 The Foundry fork test `test_fork_directPaymentFromRealMachineIntoRealNest` checks HEPH's own refusal of over-limit and unlisted payments.
 
+## The short way: one command
+
+`node scripts/machines/pilot.mjs --owner-key-env <NAME OF THE ENV VAR HOLDING THE OWNER KEY>` prints the plan (nothing is sent): the machine account it will
+create, the Nest it will use, and exactly how much USDG and ETH the wallet still needs. With `--broadcast` it does steps 1 to 5 below in HEPH's own order
+(create the account, register it, session key, limits, fund, gas credit, list the Nest, first payment). Every step is skipped when already done, so
+it is safe to run again. The robot's session key is made by the script and saved to `.env.machines-pilot` (gitignored, never printed).
+Rehearsed from an empty wallet on a fork with the real contracts: `node scripts/machines/pilot-fork.mjs` (passes; a second run changes nothing).
+Cost on mainnet, measured from the live registry: 2 USDG registration fee + 2.5 USDG on the machine + 0.5 USDG gas credit, about 5 USDG in total,
+and about 0.001 ETH for gas. The money is the owner's: the owner funds the wallet and runs the command.
+
 ## What the owner needs
 
 - A HEPH machine account made by HEPH's factory and registered with the owner as operator (Fleet Pro at hephfleet.tech, or HEPH's SDK).

@@ -45,3 +45,5 @@ jobs:
           node --check scripts/machines/machine-save.mjs
           node --check scripts/machines/owner-setup.mjs
           node --check scripts/machines/e2e-fork.mjs
+          node --check scripts/machines/pilot.mjs
+          node --check scripts/machines/pilot-fork.mjs

@@ -65,3 +65,4 @@ contracts/out-v7/
 contracts/cache-v7/
 contracts/out-machines/
 contracts/cache-machines/
+.env.machines-pilot
