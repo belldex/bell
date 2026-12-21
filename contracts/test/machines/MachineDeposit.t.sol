@@ -345,6 +345,58 @@ contract MachineDepositTest {
         _eq(usdg.balanceOf(address(d)), 20e6, "rest waits");
     }
 
+    // ---------------------------------------------------------------- random sequences: the limits and the money trail always hold
+
+    /// @dev Each step is one of: fund, sweep, next day, refund by the owner. After every step: the deposit never swept more than
+    ///      MAX_PER_DAY in a day, the Nest never holds more than its cap, the pilot total never passes PILOT_CAP, and no USDG is
+    ///      created or lost (deposit + Nest + machine + owner = everything minted).
+    function testFuzz_randomStepsKeepEveryLimitAndLoseNoMoney(uint8[12] memory kinds, uint32[12] memory amounts) public {
+        budiNest.setCap(60e6);
+        MachineDeposit d = _register();
+        uint256 minted;
+        uint256 dayStartNest = usdg.balanceOf(address(budiNest));
+        for (uint256 i = 0; i < 12; i++) {
+            uint8 k = kinds[i] % 4;
+            if (k == 0) {
+                uint256 a = uint256(amounts[i]) % 80e6;
+                _fund(d, a);
+                minted += a;
+            } else if (k == 1) {
+                try d.sweep() {} catch {}
+            } else if (k == 2) {
+                _nextDay();
+                dayStartNest = usdg.balanceOf(address(budiNest));
+            } else {
+                vm.prank(BUDI);
+                try d.refundToMachine() {} catch {}
+            }
+            uint256 nestBal = usdg.balanceOf(address(budiNest));
+            require(nestBal <= 60e6, "Nest above its cap");
+            require(nestBal - dayStartNest <= 25e6, "more than the daily limit in one day");
+            require(factory.pilotRoom() + nestBal == 1000e6, "pilot total drifted");
+            require(
+                usdg.balanceOf(address(d)) + nestBal + usdg.balanceOf(address(robot)) + usdg.balanceOf(BUDI) == minted,
+                "USDG created or lost"
+            );
+        }
+    }
+
+    function testFuzz_strangerNeverMovesMoneyAnywhereButNestOrMachine(address who, uint96 amount) public {
+        MachineDeposit d = _register();
+        uint256 a = uint256(amount) % 100e6;
+        _fund(d, a);
+        if (who == BUDI || who == address(0)) return;
+        vm.startPrank(who);
+        try d.withdraw(address(usdg), a) {
+            revert("stranger withdrew");
+        } catch {}
+        try d.refundToMachine() {
+            revert("stranger refunded while owner is fine");
+        } catch {}
+        vm.stopPrank();
+        _eq(usdg.balanceOf(address(d)), a, "nothing moved");
+    }
+
     // ---------------------------------------------------------------- claim 7: the owner can always take money out
 
     function test_claim7_ownerWithdrawsUsdgAndOtherTokens() public {
@@ -358,6 +410,23 @@ contract MachineDepositTest {
         vm.stopPrank();
         _eq(usdg.balanceOf(BUDI), 7e6, "owner got USDG");
         _eq(stock.balanceOf(BUDI), 1e18, "owner got the stray token");
+    }
+
+    function test_claim7_oldOwnerCannotWithdrawUsdgAfterHephOwnerChange() public {
+        MachineDeposit d = _register();
+        _fund(d, 6e6);
+        MockStock stock = new MockStock();
+        stock.mint(address(d), 1e18);
+        robot.setOwner(EVE);
+        vm.startPrank(BUDI);
+        vm.expectRevert(MachineDeposit.OwnerChanged.selector);
+        d.withdraw(address(usdg), 6e6);
+        d.withdraw(address(stock), 1e18); // a stray non-USDG token is still the old owner's to take
+        vm.stopPrank();
+        vm.prank(STRANGER);
+        d.refundToMachine();
+        _eq(usdg.balanceOf(address(robot)), 6e6, "USDG went back to the machine");
+        _eq(usdg.balanceOf(BUDI), 0, "old owner got no USDG");
     }
 
     function test_claim7_strangerCannotWithdraw() public {

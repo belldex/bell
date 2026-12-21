@@ -133,8 +133,11 @@ contract MachineDeposit {
         emit Refunded(machine_, amount);
     }
 
-    /// @notice The owner takes USDG or any other token sent here by mistake, to the owner's own address.
+    /// @notice The owner takes USDG or any other token sent here by mistake, to the owner's own address. USDG can only leave this way
+    ///         while the owner still owns the machine on HEPH: after a HEPH ownership change the machine's USDG goes back to the machine
+    ///         (`refundToMachine`), not to the owner who sold it.
     function withdraw(address token, uint256 amount) external onlyOwner nonReentrant {
+        if (token == address(USDG) && IHephAccount(machine).owner() != msg.sender) revert OwnerChanged();
         IERC20(token).safeTransfer(msg.sender, amount);
         emit Withdrawn(token, msg.sender, amount);
     }

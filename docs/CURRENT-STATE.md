@@ -2,6 +2,11 @@
 
 Single source of truth. Mainnet claims below are checked against deployment evidence and live chain reads.
 
+## Nest for Machines (in build, 2026-12-21)
+
+Contracts, tests, keeper script and guarded deploy script are in the repository (`contracts/src/machines`, `docs/machines/README.md`).
+Not deployed, not live, HEPH not contacted. Pilot limits: 1 / 25 / 1,000 USDG. No external audit.
+
 ## BELL v7.1 Canonical Uniswap v4 State (verified 2026-12-19)
 
 BELL v7.1 is live on Robinhood Chain Mainnet (`4663`) directly on the canonical Uniswap v4 `PoolManager` (`0x8366a39CC670B4001A1121B8F6A443A643e40951`) and `PositionManager` (`0x58daec3116aae6D93017bAAea7749052E8a04fA7`). All ten v7.1 contracts (`deployments/v7/mainnet-4663.json`) are immutable, proxy-free, and verified **10/10 `exact_match` on Sourcify**:
