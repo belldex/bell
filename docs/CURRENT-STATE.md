@@ -2,10 +2,13 @@
 
 Single source of truth. Mainnet claims below are checked against deployment evidence and live chain reads.
 
-## Nest for Machines (in build, 2026-12-21)
+## Nest for Machines (in build, 2026-12-22)
 
-Contracts, tests, keeper script and guarded deploy script are in the repository (`contracts/src/machines`, `docs/machines/README.md`).
-Not deployed, not live, HEPH not contacted. Pilot limits: 1 / 25 / 1,000 USDG. No external audit.
+A HEPH machine pays USDG straight into its owner's own Nest; Nest buys at the next on-chain close by the owner's plan. No new contract is deployed on this path:
+the owner lists the Nest as a payment address on the machine, and the robot pays with its session key (`scripts/machines`, `docs/machines/README.md`, page `/nest/machines/`).
+Ran once on mainnet on 2026-12-22 with a team-owned machine (`0xddC69B799360bdFf98fADfF416386C6AB05D980A`) and a team-owned Nest: 2 USDG, payment tx
+`0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e`. That proves the path; it is not outside use. A Bazaar application and a message went to HEPH on 2026-12-22; no reply yet.
+The earlier deposit-address contracts (`contracts/src/machines`) are built and tested but not deployed and are an optional layer. No external audit.
 
 ## BELL v7.1 Canonical Uniswap v4 State (verified 2026-12-19)
 
