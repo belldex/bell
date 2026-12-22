@@ -23,6 +23,7 @@ export function ActivityTable({ rows, explorer }: { rows: Row[]; explorer: strin
     [rows, side, wallet],
   );
   const visible = list.slice(0, shown);
+  const maxU = useMemo(() => Math.max(1, ...rows.map((r) => Number(r.usdg))), [rows]);
   const reset = () => setShown(PAGE);
 
   /* per-day totals for the group headers, over the whole filtered list */
@@ -54,6 +55,7 @@ export function ActivityTable({ rows, explorer }: { rows: Row[]; explorer: strin
           <span role="columnheader">TIME ET</span>
           <span role="columnheader">SIDE</span>
           <span role="columnheader" className="r">USDG</span>
+          <span role="columnheader">SIZE</span>
           <span role="columnheader" className="r">STOCK</span>
           <span role="columnheader">WALLET</span>
           <span role="columnheader" className="r">TX</span>
@@ -75,6 +77,7 @@ export function ActivityTable({ rows, explorer }: { rows: Row[]; explorer: strin
                 <span className="ac-c-time">{hhmm(r.time)}{closeWindow(r.time) && <small>close window</small>}</span>
                 <span><i className={`ac-pill ac-pill--${r.side}`}>{r.side}</i></span>
                 <span className="r ac-c-usdg">{r.usdg}</span>
+                <span className="ac-c-size"><i className={`ac-size ac-size--${r.side}`} style={{ width: `${Math.max(3, (Number(r.usdg) / maxU) * 100)}%` }} /></span>
                 <span className="r ac-c-stock">{r.stock} <em>{r.pair.split("/")[0]}</em></span>
                 <span className="ac-c-wallet">
                   <button type="button" onClick={() => { setWallet(r.wallet); reset(); }} aria-label={`Show only swaps from ${r.wallet}`}>{short(r.wallet)}</button>
