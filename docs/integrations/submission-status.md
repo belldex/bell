@@ -1,6 +1,6 @@
 # Indexer, Terminal, and Aggregator Submission Status
 
-Updated 19 December 2026 UTC. Each status records the last observed response. Only the destination can confirm routing approval.
+Updated 22 December 2026 UTC. Each status records the last observed response. Only the destination can confirm routing approval.
 
 | Target | Official path / current requirement | Status | Next evidence |
 | --- | --- | --- | --- |
@@ -87,3 +87,5 @@ The [BELL v7.1 deployment packet](https://github.com/belldex/bell/blob/0cea25d8d
 The scheduled keeper [started recovery](https://robinhoodchain.blockscout.com/tx/0xff4bbe889d50022ead492f191c8f784067460077a4127fbff767d19917f8bc24) at 14:33:08 UTC and [confirmed recovery](https://robinhoodchain.blockscout.com/tx/0x9fa92d1c228a5f5aca514c6731d1f007f981646c4c3d99dd3c4992efb52e3778) at 14:34:10 UTC. The swap panel then showed Active / Regular and TRADABLE. With no token allowance, the panel required approval before router simulation. All verification calls were read-only.
 
 At [block 140,379,523](https://robinhoodchain.blockscout.com/block/140379523) (14:34:41 UTC), the integration page returned CLEAR. `BellSharedLens` and the [canonical Uniswap Quoter](https://robinhoodchain.blockscout.com/address/0x8dc178efb8111bb0973dd9d722ebeff267c98f94) both quoted 0.000076483814348730 NVDA for 0.01 USDG and 0.013061 USDG for 0.0001 NVDA. The REGULAR fee was 0.05%. Lens accepted its USDG `maxIn` of 1.305974 and rejected 1.305975 with `WindowCapExceeded` (`0x13b6ae8d`). The per-trade cap was 9.999999 USDG. The remaining rolling allowance varies by block.
+- 22 Dec 2026 · DefiLlama fees and revenue: follow-up comment on PR #11921 after the maintainer asked (17 Dec) to be pinged once outside trading ran for several days: 92 swaps in 7 days, 89 from 31 wallets not on the team list and without direct transfers with team wallets (506.8 USDG), on three trading days (17, 18 and 21 Dec); wallet funding is not traced, so independence is not claimed. https://github.com/DefiLlama/dimension-adapters/pull/11921#issuecomment-7934370461
+- 22 Dec 2026 · HEPH · Bazaar application (BELL Nest, `/nest/machines/`) and a follow-up message with the pilot proof transaction. No reply yet.
