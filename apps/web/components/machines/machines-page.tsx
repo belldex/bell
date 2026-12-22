@@ -10,6 +10,7 @@ import "./machines.css";
 const EXPLORER = "https://robinhoodchain.blockscout.com";
 const REPO = "https://github.com/belldex/bell/blob/main";
 const PAY_TX = "0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e";
+const PAY2_TX = "0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b";
 const REG_TX = "0x283bfd6ede1bbb4d458d9c043a7028e9abd25a9280ebb901412c85a5b97030ca";
 const MACHINE = "0xddC69B799360bdFf98fADfF416386C6AB05D980A";
 const NEST = "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91";
@@ -19,7 +20,7 @@ const SECTIONS = [
   { id: "how", label: "How it works", desc: "Four steps, no new contract." },
   { id: "need", label: "What you need", desc: "A machine, a Nest, a session key." },
   { id: "cost", label: "What it costs", desc: "Pilot funds and what each is for." },
-  { id: "proof", label: "Pilot proof", desc: "One payment on mainnet, team-owned." },
+  { id: "proof", label: "Pilot proof", desc: "Team payments on mainnet." },
   { id: "limits", label: "Honest limits", desc: "Status, eligibility and risks." },
 ] as const;
 
@@ -52,7 +53,7 @@ const COSTS = [
 ] as const;
 
 const LIMITS = [
-  ["Status", "In build, not live. The flow passes on a local fork of mainnet and has run once on mainnet, with a machine and a Nest both owned by the BELL team. That proves the path works. It is not adoption by anyone outside the team."],
+  ["Status", "In build, not live. The flow passes on a local fork of mainnet and has run on mainnet, with a machine and a Nest both owned by the BELL team. That proves the path works. It is not adoption by anyone outside the team."],
   ["Eligibility", "Not available to U.S. persons. Nest follows Robinhood stock token eligibility rules and is not offered to U.S. persons or in jurisdictions excluded by the token issuer."],
   ["Audit", "Not independently audited. HEPH's SDK is beta and its contracts are not externally audited, and the BELL tools here are not audited either. Start with a small amount."],
   ["Caps", "No BELL-side cap on this path. Your limits are the ones you set in HEPH. Nest's 5,000 USDG account cap is checked only when you deposit in Nest itself, not on a plain transfer."],
@@ -82,7 +83,7 @@ export function MachinesPage() {
               </div>
               <div className="mc-status">
                 <span>In build, not live</span>
-                <span>One team pilot payment on mainnet</span>
+                <span>Two team pilot payments on mainnet</span>
                 <span>Not for U.S. persons</span>
               </div>
             </div>
@@ -93,7 +94,7 @@ export function MachinesPage() {
               <span className="mc-tag mc-tag--p">HEPH PAYMASTER · gas in USDG</span>
               <span className="mc-tag mc-tag--n">YOUR NEST · {NEST.slice(0, 6)}…{NEST.slice(-4)}</span>
               <a className="mc-receipt" href={`${EXPLORER}/tx/${PAY_TX}`} target="_blank" rel="noreferrer">
-                <small>PILOT PAYMENT · 22 DEC 2026 · SUCCESS</small>
+                <small>PILOT PAYMENT · 21 DEC 2026 ET · SUCCESS</small>
                 <b>2 <span>USDG</span></b>
                 <em>machine to Nest, on mainnet. Verify ↗</em>
               </a>
@@ -145,13 +146,15 @@ export function MachinesPage() {
           <div className="mc-wrap">
             <div data-lp-reveal><h2>Pilot proof on mainnet</h2></div>
             <div data-lp-reveal>
-              <div className="mc-big"><b>2</b><span>USDG</span><i /></div>
+              <div className="mc-big"><b>2.25</b><span>USDG</span><i /></div>
               <p className="mc-note">
-                One 2 USDG payment from a HEPH machine into the owner&apos;s Nest, 22 Dec 2026. The machine and the Nest belong to the BELL team, so this shows the path works and nothing more.
-                The Nest buys with it at the next on-chain close by its plan.
+                Two payments from a HEPH machine into the owner&apos;s Nest: 2 USDG on 21 Dec 2026 (8:01 pm ET), then 0.25 USDG on 22 Dec (6:40 am ET). The machine and the Nest belong to the BELL team, so this shows the path works and nothing more.
+                BELL Nest is on HEPH&apos;s Bazaar as TESTING, and the second payment shows there. The Nest buys at the next on-chain close by its plan.
               </p>
               <div className="mc-links">
-                <a className="mc-btn mc-btn--solid" href={`${EXPLORER}/tx/${PAY_TX}`} target="_blank" rel="noreferrer">The payment</a>
+                <a className="mc-btn mc-btn--solid" href={`${EXPLORER}/tx/${PAY_TX}`} target="_blank" rel="noreferrer">First payment</a>
+                <a className="mc-btn" href={`${EXPLORER}/tx/${PAY2_TX}`} target="_blank" rel="noreferrer">Second payment</a>
+                <a className="mc-btn" href="https://www.hephfleet.tech/bazaar/bell-nest" target="_blank" rel="noreferrer">Bazaar listing</a>
                 <a className="mc-btn" href={`${EXPLORER}/address/${MACHINE}`} target="_blank" rel="noreferrer">Machine account</a>
                 <a className="mc-btn" href={`${EXPLORER}/tx/${REG_TX}`} target="_blank" rel="noreferrer">HEPH registration</a>
                 <a className="mc-btn" href={`${EXPLORER}/address/${NEST}`} target="_blank" rel="noreferrer">The Nest</a>
