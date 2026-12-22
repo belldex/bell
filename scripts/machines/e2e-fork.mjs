@@ -9,7 +9,7 @@
 //      submits it through the EntryPoint;  4. the Nest must hold the USDG afterwards, and HEPH's own limits must still refuse an over-limit payment.
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createPublicClient, createWalletClient, http, parseAbi, keccak256, toBytes, parseEther, formatUnits } from 'viem';
+import { createPublicClient, createWalletClient, http, parseAbi, keccak256, toBytes, stringToHex, parseEther, formatUnits } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
 const env = {};
@@ -70,7 +70,7 @@ try {
   console.log(`    Nest ${nest}, active plan: ${await pc.readContract({ address: nest, abi: nestAbi, functionName: 'hasActivePlan' })}`);
 
   say('the owner lists the Nest as a payment address on the HEPH account, with limits (what owner-setup.mjs prints)');
-  const vendor = keccak256(toBytes('bell-nest-for-machines'));
+  const vendor = stringToHex('bell-nest', { size: 32 });
   const [limit, allocated] = await Promise.all([pc.readContract({ address: MACHINE, abi: accountAbi, functionName: 'dailyLimit' }), pc.readContract({ address: MACHINE, abi: accountAbi, functionName: 'allocatedDaily' })]);
   if (limit < allocated + 25_000_000n) await send(owner, MACHINE, accountAbi, 'setDailyLimit', [allocated + 25_000_000n]);
   await send(owner, MACHINE, accountAbi, 'setVendor', [vendor, 5_000_000n, 25_000_000n]);

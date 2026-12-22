@@ -8,7 +8,7 @@
 // Why this works without a Bazaar listing: HephAccountV3 lets its owner pick any non-zero vendor id and add any address to it
 // (setVendor, setVendorRecipient). The vendor's limits count against the account's daily limit, and an address belongs to one vendor only.
 // Fleet Pro lists Bazaar vendors only, so these two calls are signed outside its vendor screen.
-import { encodeFunctionData, keccak256, toBytes, parseAbi, isAddress, parseUnits } from 'viem';
+import { encodeFunctionData, stringToHex, parseAbi, isAddress, parseUnits } from 'viem';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 const machine = arg('machine');
@@ -18,7 +18,7 @@ const perPayment = parseUnits(arg('per-payment', '5'), 6);
 const daily = parseUnits(arg('daily', '25'), 6);
 if (perPayment === 0n || perPayment > daily) throw new Error('need 0 < per-payment <= daily');
 
-const VENDOR_ID = keccak256(toBytes('bell-nest-for-machines'));
+const VENDOR_ID = stringToHex('bell-nest', { size: 32 });
 const abi = parseAbi([
   'function setVendor(bytes32 vendorId, uint256 perPayment, uint256 daily)',
   'function setVendorRecipient(bytes32 vendorId, address recipient, bool allowed)',
@@ -30,7 +30,7 @@ const calls = [
 
 console.log(`HEPH account (to):  ${machine}`);
 console.log(`Nest (recipient):   ${deposit}`);
-console.log(`vendor id:          ${VENDOR_ID}  (keccak256("bell-nest-for-machines"))`);
+console.log(`vendor id:          ${VENDOR_ID}  ("bell-nest" as 32-byte text, the way HEPH Fleet Pro keys a vendor)`);
 console.log(`limits:             ${arg('per-payment', '5')} USDG per payment, ${arg('daily', '25')} USDG per day`);
 console.log('\nSign both from the account owner wallet, in this order:\n');
 for (const c of calls) console.log(`${c.name}\n  to: ${machine}\n  data: ${c.data}\n`);

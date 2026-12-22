@@ -1,0 +1,190 @@
+import { LandingEffects } from "@/components/landing/gyevo/landing-effects";
+import { LandingNav } from "@/components/landing/gyevo/landing-nav";
+import { CopyCommand } from "@/components/einstein/copy-command";
+import "../upstairs/upstairs.css";
+import "../v5/v5.css";
+import "../nest/nest.css";
+
+const EXPLORER = "https://robinhoodchain.blockscout.com";
+const REPO = "https://github.com/belldex/bell/blob/main";
+
+const SECTIONS = [
+  { id: "top", label: "Nest for Machines", desc: "A machine saves into its owner's Nest." },
+  { id: "how", label: "How it works", desc: "Four steps, no new contract." },
+  { id: "need", label: "What you need", desc: "A machine, a Nest, a session key." },
+  { id: "cost", label: "What it costs", desc: "Pilot funds and what each is for." },
+  { id: "proof", label: "Pilot proof", desc: "One payment on mainnet, team-owned." },
+  { id: "limits", label: "Honest limits", desc: "Status, eligibility and risks." },
+] as const;
+
+const STEPS = [
+  { id: "1", title: "The owner connects the Nest", body: "On their own HEPH machine account the owner lists their own Nest account as a payment address and sets a per-payment and a daily limit. HEPH enforces those limits on every payment, and the owner can switch it off at once." },
+  { id: "2", title: "The machine pays", body: "The robot's session key signs a plain USDG payment to that address. A relayer submits it through the ERC-4337 EntryPoint and HEPH's paymaster takes the gas from the machine's prepaid USDG credit." },
+  { id: "3", title: "Nest receives it", body: "The USDG lands in the owner's own Nest account. BELL never holds it: there is no deposit contract, no keeper and no admin key in this path." },
+  { id: "4", title: "Nest buys at the close", body: "At the official on-chain close, Nest buys the stocks and weights the owner chose in their plan. The stock tokens stay in the owner's Nest, and only the owner can withdraw, with the two-key withdrawal." },
+] as const;
+
+const COSTS = [
+  ["Registration fee at HEPH", "2 USDG", "Registers the machine and its owner in HEPH's MachineRegistry. Paid to HEPH, not returned."],
+  ["Machine balance", "2.5 USDG", "The machine's own money. The first 2 USDG payment goes into the Nest; the rest stays on the machine."],
+  ["Gas credit at HEPH's paymaster", "0.5 USDG", "Pays the gas of the robot's operations, so the robot needs no ETH of its own."],
+  ["Owner wallet gas", "about 0.001 ETH", "Setup transactions and relaying the first payment. Gas on this chain is very cheap, so most of it stays in the wallet."],
+] as const;
+
+export function MachinesPage() {
+  return (
+    <div className="lp lp--bell up v5 nest" id="top" data-phase="dark">
+      <a className="lp-skip" href="#main">Skip to content</a>
+      <LandingNav appName="BELL" sections={SECTIONS} />
+      <LandingEffects />
+      <main id="main">
+        <section className="up-hero">
+          <div className="up-wrap">
+            <div>
+              <p className="up-tag"><b>IN BUILD</b><span>Nest for Machines</span></p>
+              <h1>A robot that <em>saves</em><br />into its owner&apos;s Nest.</h1>
+              <p className="up-lede">
+                A HEPH machine pays USDG straight into its owner&apos;s own BELL Nest account, and Nest buys the owner&apos;s planned stocks at the on-chain close.
+                No new contract sits in between, and BELL never holds the money. This is in build: the tools are public and rehearsed on a fork of mainnet,
+                and one pilot payment has run on mainnet with BELL-team-owned accounts (see the proof below).
+              </p>
+              <div className="up-actions">
+                <a className="up-btn up-btn--solid" href={`${REPO}/docs/machines/PILOT-RUNBOOK.md`} target="_blank" rel="noreferrer">Pilot runbook</a>
+                <a className="up-btn" href={`${REPO}/docs/machines/README.md`} target="_blank" rel="noreferrer">How it is built</a>
+                <a className="up-btn" href="/nest/">BELL Nest</a>
+              </div>
+              <div className="up-chips">
+                <span className="up-chip"><i />IN BUILD · NOT LIVE</span>
+                <span className="up-chip"><i />ONE TEAM PILOT PAYMENT ON MAINNET</span>
+                <span className="up-chip"><i />NOT FOR U.S. PERSONS</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="how">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>How it works</h2></div>
+            <p className="up-sec__lede">
+              Everything in the path already exists: HEPH&apos;s machine account and paymaster, and BELL&apos;s Nest. The only new parts are two open-source tools,
+              one for the owner and one for the robot.
+            </p>
+            <div className="up-claims" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+              {STEPS.map((s) => (
+                <article className="up-claim" data-v="PASS" key={s.id}>
+                  <span className="up-claim__id">STEP {s.id}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="need">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>What you need</h2></div>
+            <div className="up-claims">
+              <article className="up-claim" data-v="PASS">
+                <span className="up-claim__id">MACHINE</span>
+                <h3>A HEPH machine account</h3>
+                <p>Created by HEPH&apos;s account factory and registered with you as owner and operator.</p>
+              </article>
+              <article className="up-claim" data-v="PASS">
+                <span className="up-claim__id">NEST</span>
+                <h3>Your own BELL Nest with a plan</h3>
+                <p>Your stocks, weights and contribution are yours to choose. Nest is self-directed; BELL gives no recommendations.</p>
+              </article>
+              <article className="up-claim" data-v="PASS">
+                <span className="up-claim__id">KEYS</span>
+                <h3>A session key and a relayer</h3>
+                <p>The session key can only make payments to addresses you enabled, within your limits. Keys stay on your machine and are never sent to BELL.</p>
+              </article>
+            </div>
+            <p className="up-sec__lede" style={{ marginTop: 24 }}>Preview the whole setup without sending anything:</p>
+            <CopyCommand
+              command={
+                "git clone https://github.com/belldex/bell && cd bell\nnode scripts/machines/pilot.mjs --owner-key-env <NAME OF THE ENV VAR HOLDING YOUR KEY>"
+              }
+            />
+          </div>
+        </section>
+
+        <section className="up-sec" id="cost">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>What a pilot costs</h2></div>
+            <p className="up-sec__lede">
+              Measured from HEPH&apos;s live registry on Robinhood Chain: about 5 USDG and a little ETH for one machine. The plan mode prints the exact amount for your wallet.
+            </p>
+            <div className="up-table">
+              <table>
+                <thead>
+                  <tr><th>WHAT</th><th>AMOUNT</th><th>WHAT IT IS FOR</th></tr>
+                </thead>
+                <tbody>
+                  {COSTS.map(([what, amount, why]) => (
+                    <tr key={what}><td>{what}</td><td><code>{amount}</code></td><td>{why}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="proof">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>Pilot proof on mainnet</h2></div>
+            <p className="up-sec__lede">
+              One 2 USDG payment from a HEPH machine into the owner&apos;s Nest, 22 Dec 2026. The machine and the Nest belong to the BELL team, so this shows the path works and nothing more.
+              The Nest buys with it at the next on-chain close by its plan.
+            </p>
+            <div className="up-actions">
+              <a className="up-btn up-btn--solid" href={`${EXPLORER}/tx/0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e`} target="_blank" rel="noreferrer">The payment</a>
+              <a className="up-btn" href={`${EXPLORER}/address/0xddC69B799360bdFf98fADfF416386C6AB05D980A`} target="_blank" rel="noreferrer">Machine account</a>
+              <a className="up-btn" href={`${EXPLORER}/tx/0x283bfd6ede1bbb4d458d9c043a7028e9abd25a9280ebb901412c85a5b97030ca`} target="_blank" rel="noreferrer">HEPH registration</a>
+              <a className="up-btn" href={`${EXPLORER}/address/0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91`} target="_blank" rel="noreferrer">The Nest</a>
+            </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="limits">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>Honest limits</h2></div>
+            <div className="up-claims v5-limits">
+              <article className="up-claim" data-v="PENDING">
+                <span className="up-claim__id">STATUS</span>
+                <h3>In build, not live</h3>
+                <p>The flow passes on a local fork of mainnet and has run once on mainnet, with a machine and a Nest both owned by the BELL team. That proves the path works. It is not adoption by anyone outside the team.</p>
+              </article>
+              <article className="up-claim" data-v="PENDING">
+                <span className="up-claim__id">ELIGIBILITY</span>
+                <h3>Not available to U.S. persons</h3>
+                <p>Nest follows Robinhood stock token eligibility rules and is not offered to U.S. persons or in jurisdictions excluded by the token issuer.</p>
+              </article>
+              <article className="up-claim" data-v="PENDING">
+                <span className="up-claim__id">UNAUDITED</span>
+                <h3>Not independently audited</h3>
+                <p>HEPH&apos;s SDK is beta and its contracts are not externally audited, and the BELL tools here are not audited either. Start with a small amount.</p>
+              </article>
+              <article className="up-claim" data-v="PENDING">
+                <span className="up-claim__id">CAP</span>
+                <h3>No BELL-side cap on this path</h3>
+                <p>Your limits are the ones you set in HEPH. Nest&apos;s 5,000 USDG account cap is checked only when you deposit in Nest itself, not on a plain transfer.</p>
+              </article>
+              <article className="up-claim" data-v="PENDING">
+                <span className="up-claim__id">INDEPENDENT</span>
+                <h3>Independent projects</h3>
+                <p>BELL is independent and is not affiliated with HEPH or Robinhood Markets, Inc. Nothing here is investment, tax or legal advice.</p>
+              </article>
+            </div>
+            <div className="up-actions" style={{ marginTop: 26, marginBottom: 96 }}>
+              <a className="up-btn" href={`${REPO}/scripts/machines/pilot.mjs`} target="_blank" rel="noreferrer">pilot.mjs</a>
+              <a className="up-btn" href={`${REPO}/scripts/machines/machine-save.mjs`} target="_blank" rel="noreferrer">machine-save.mjs</a>
+              <a className="up-btn" href={`${REPO}/scripts/machines/owner-setup.mjs`} target="_blank" rel="noreferrer">owner-setup.mjs</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

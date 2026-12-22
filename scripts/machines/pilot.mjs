@@ -17,7 +17,7 @@
 // and a little ETH in the owner wallet. Every step is skipped when already done, so it is safe to run again.
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, formatUnits, formatEther, parseEther, keccak256, toBytes, getAddress, zeroAddress } from 'viem';
+import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, formatUnits, formatEther, parseEther, stringToHex, getAddress, zeroAddress } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -53,7 +53,7 @@ const REGISTRY = '0x45A173603b6b71B307Ccf709Bd0fB0723F715b31';
 const PAYMASTER = '0xa1739BC3CAd77BE357b687c6328801a884180973';
 const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
 const NEST_FACTORY = '0x59962Fa1933e9A853dE86b60335a44776f4A0448';
-const VENDOR_ID = keccak256(toBytes('bell-nest-for-machines'));
+const VENDOR_ID = stringToHex('bell-nest', { size: 32 });
 
 const chain = { id: Number(arg('chain-id', '4663')), name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [rpc] } } };
 const pc = createPublicClient({ chain, transport: http(rpc) });

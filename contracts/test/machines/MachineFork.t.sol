@@ -127,7 +127,7 @@ contract MachineForkTest {
             vm.prank(MACHINE_OWNER);
             nest = INestFactoryLive(NEST_FACTORY).create(keccak256("machines-fork-direct"), address(0xDEAD), 64);
         }
-        bytes32 vendor = keccak256("bell-nest-for-machines");
+        bytes32 vendor = bytes32("bell-nest"); // HEPH Fleet Pro keys a vendor as its id in text, 32 bytes
         IHephV3 acct = IHephV3(MACHINE);
         // Owner settings (two calls, plus the daily limit when the account has none left to allocate).
         vm.startPrank(MACHINE_OWNER);

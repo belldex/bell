@@ -122,6 +122,7 @@ export function NestPage() {
                   <a className="up-btn up-btn--solid" href={`/nest/${accounts[0].account.toLowerCase()}/`}>Live mainnet Nest #1</a>
                 )}
                 <a className="up-btn" href="/nest/rehearsal/">4-week rehearsal statement</a>
+                <a className="up-btn" href="/nest/machines/">Nest for Machines (in build)</a>
                 <a className="up-btn" href={`${REPO}/evidence/nest/proof.json`} target="_blank" rel="noreferrer">proof.json</a>
               </div>
               <div className="up-chips">

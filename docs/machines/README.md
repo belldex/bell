@@ -83,3 +83,12 @@ Build is reproducible: two clean builds give the same runtime bytecode (checked 
 ## Not claimed
 
 No external audit. The review above was done by the BELL team.
+
+## Bazaar, from HEPH's own code (read 21 Dec 2026, no answer from HEPH needed to proceed)
+
+- The listing categories are fixed (`compute`, `inference`, `voice`, `data`, `energy`, `other`); `other` exists, so a savings service has a place.
+  Nothing in HEPH's repo, docs or application form forbids or mentions investment or savings services. The team reviews each application.
+- A listing goes LIVE only with a proof transaction: a payment made by a machine's own account. The pilot produces exactly that.
+- Their three live vendors (Texel, OffRouter, TensorGrid) are services a robot consumes, each with one payment address. Ours pays into the
+  owner's own account, so a Bazaar listing would be unusual, and is optional. Fleet Pro keys a vendor as its id in text, 32 bytes; the tools here
+  use `"bell-nest"` in that form, so machines set up for the pilot stay compatible with a later listing.
