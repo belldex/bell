@@ -68,7 +68,7 @@
       "tx": "0x7369ccb26eb6bde002daf74470432bc1985c272dcea44b45bec7b1d09c9b7765"
     },
     "N2": {
-      "verdict": "PASS",
+      "verdict": "PENDING",
       "note": "Router resting balances zero ({\"USDG\":\"0\",\"NVDA\":\"0\",\"ANT\":\"0\"}); 2 isolated personal NestAccount(s) verified with 0-wei balance replay match.",
       "tx": "0xd9b3fc67cf5755de92adc4c51e66b5b02b6ef6813cbb50b15ae48c40ceea5ddb"
     },
@@ -83,7 +83,7 @@
       "tx": "0x82aa06ef0a3524d50b22220c19145962aa846f22fa6d099c8540964d5ee836a3"
     },
     "N5": {
-      "verdict": "PASS",
+      "verdict": "PENDING",
       "note": "Multi-account aggregated close batch split pro-rata back to each Nest with zero wei trapped.",
       "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     },
@@ -103,8 +103,8 @@
       "tx": "0x7ffaa5abbf7501f39daeb3f792e6a8a96f6e2ce7bd544749cbaa84d414ab9614"
     },
     "N9": {
-      "verdict": "PASS",
-      "note": "Rebuilt 7 trading day statement(s) purely from RPC events with 0-wei balance discrepancy.",
+      "verdict": "PENDING",
+      "note": "Rebuilt 8 trading day statement(s) purely from RPC events with non-zero balance discrepancy.",
       "tx": "0xcf9ec1bc1a81eb5327ae329e2c5da2543d982285ce3d61b18d74c56004287e82"
     }
   },
@@ -117,18 +117,18 @@
     {
       "account": "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91",
       "owner": "0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399",
-      "exactBalanceProof": true,
-      "daysRecorded": 7,
+      "exactBalanceProof": false,
+      "daysRecorded": 8,
       "totalFeesUsdg": "0.000124"
     },
     {
       "account": "0xba94795c8e4fc968BE34D80A32c879D142c599cB",
       "owner": "0xf3784048450e72596cd18bF079aED441894176e4",
       "exactBalanceProof": true,
-      "daysRecorded": 7,
+      "daysRecorded": 8,
       "totalFeesUsdg": "0.000061"
     }
   ],
-  "lastBlock": 141787409,
-  "lastBuild": "2026-12-19T08:26:52.609Z"
+  "lastBlock": 144001046,
+  "lastBuild": "2026-12-22T09:27:08.419Z"
 }
