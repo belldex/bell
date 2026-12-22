@@ -6,16 +6,15 @@ import "../nest/nest.css";
 import "./activity.css";
 import feed from "./feed.json";
 import { ActivityTable, type Row } from "./activity-table";
-import { ActivityTape } from "./activity-tape";
+import { SessionDial } from "./session-dial";
 import { CountUp } from "./count-up";
-import { etDay, etFull } from "./et";
+import { etDay, etFull, inSession } from "./et";
 
 const EXPLORER = "https://robinhoodchain.blockscout.com";
 const REPO = "https://github.com/belldex/bell/blob/main";
 
 const SECTIONS = [
   { id: "top", label: "Activity", desc: "Latest swaps in the BELL pools." },
-  { id: "map", label: "Swap map", desc: "Every swap as a bubble." },
   { id: "days", label: "By day", desc: "Buys and sells per day." },
   { id: "swaps", label: "Swaps", desc: "One row per swap." },
   { id: "how", label: "How to read it", desc: "Where the numbers come from." },
@@ -33,6 +32,7 @@ export function ActivityPage() {
   const rows = feed.rows as Row[];
   const wallets = new Set(rows.map((r) => r.wallet)).size;
   const usdgTotal = rows.reduce((s, r) => s + Number(r.usdg), 0);
+  const inSess = rows.filter((r) => inSession(r.time)).length;
 
   /* buys and sells per day, from the rows */
   const days = new Map<string, { buy: number; sell: number }>();
@@ -65,15 +65,19 @@ export function ActivityPage() {
               <p className="ac-kicker">Activity · read from the chain</p>
               <h1>Every swap, <em>one row each.</em></h1>
               <p className="ac-lede">
-                The latest swaps in BELL&apos;s stock-token pools on Robinhood Chain, taken straight from the PoolManager&apos;s Swap events. Hover a bubble, click a wallet, open any transaction.
+                The latest swaps in BELL&apos;s stock-token pools on Robinhood Chain, taken straight from the PoolManager&apos;s Swap events. The dial shows when in the trading day each swap happened. Click a wallet to filter, open any transaction.
               </p>
+              <dl className="ac-stats">
+                <div><dd><CountUp to={feed.totalSwapsInWindow} /></dd><dt>swaps in {feed.days} days</dt></div>
+                <div><dd><CountUp to={wallets} /></dd><dt>wallets</dt></div>
+                <div><dd><CountUp to={Math.round(usdgTotal)} /></dd><dt>USDG traded</dt></div>
+                <div><dd><CountUp to={inSess} /><small>/{rows.length}</small></dd><dt>inside US session</dt></div>
+              </dl>
               <p className="ac-asof">Last read {etFull(feed.time)} ET (US Eastern) · block {feed.headBlock.toLocaleString("en-US")}</p>
             </div>
-            <dl className="ac-stats">
-              <div><dt>Swaps, last {feed.days} days</dt><dd><CountUp to={feed.totalSwapsInWindow} /></dd></div>
-              <div><dt>Wallets</dt><dd><CountUp to={wallets} /></dd></div>
-              <div><dt>USDG traded</dt><dd><CountUp to={Math.round(usdgTotal)} /></dd></div>
-            </dl>
+            <figure className="ac-dialwrap" style={{ margin: 0 }}>
+              <SessionDial rows={rows} explorer={EXPLORER} asOf={feed.time} />
+            </figure>
           </div>
         </section>
 
@@ -88,13 +92,6 @@ export function ActivityPage() {
             ))}
           </div>
         </div>
-
-        <section className="up-sec" id="map">
-          <div className="up-wrap">
-            <div className="up-sec__head"><h2>Swap map</h2></div>
-            <ActivityTape rows={rows} explorer={EXPLORER} />
-          </div>
-        </section>
 
         <section className="up-sec" id="days">
           <div className="up-wrap">
