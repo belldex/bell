@@ -47,6 +47,7 @@ const COSTS = [
   ["Registration fee at HEPH", "2 USDG", "Registers the machine and its owner in HEPH's MachineRegistry. Paid to HEPH, not returned."],
   ["Machine balance", "2.5 USDG", "The machine's own money. The first 2 USDG payment goes into the Nest; the rest stays on the machine."],
   ["Gas credit at HEPH's paymaster", "0.5 USDG", "Pays the gas of the robot's operations, so the robot needs no ETH of its own."],
+  ["Nest fee", "5 bps of executed buys", "Charged by Nest in USDG, only on buys that actually execute at the close. A fallback or halted close trades nothing and costs nothing."],
   ["Owner wallet gas", "about 0.001 ETH", "Setup transactions and relaying the first payment. Gas on this chain is very cheap, so most of it stays in the wallet."],
 ] as const;
 
