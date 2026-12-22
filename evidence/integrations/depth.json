@@ -1,7 +1,7 @@
 {
   "chainId": 4663,
-  "block": 143233889,
-  "time": "2026-12-21T09:38:30.000Z",
+  "block": 144003699,
+  "time": "2026-12-22T09:32:08.000Z",
   "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
   "stateView": "0x840da6739baebfe1bd3a6dfb2f8544883828d463",
   "canonicalPoolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
@@ -85,9 +85,9 @@
       "stock": "NVDA",
       "token1": "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec",
       "tickSpacing": 60,
-      "tick": 226567,
+      "tick": 227144,
       "activeLiquidity": "341706883882785",
-      "priceUsdgPerStock": 144.80129,
+      "priceUsdgPerStock": 136.6945,
       "initializedTicksInWindow": 1,
       "perTradeCapUsdg": "9.999999",
       "poolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
@@ -95,24 +95,24 @@
       "stack": "v7.1",
       "depth": {
         "buy1": {
-          "raw": "20508233",
-          "usdg": "20.508233",
+          "raw": "19925882",
+          "usdg": "19.925882",
           "reachable": true
         },
         "sell1": {
-          "raw": "20714868",
-          "usdg": "20.714868",
+          "raw": "20126649",
+          "usdg": "20.126649",
           "reachable": true
         },
         "buy5": {
-          "raw": "76337250",
-          "usdg": "76.33725",
-          "reachable": false
+          "raw": "98659663",
+          "usdg": "98.659663",
+          "reachable": true
         },
         "sell5": {
-          "raw": "106819744",
-          "usdg": "106.819744",
-          "reachable": true
+          "raw": "63604195",
+          "usdg": "63.604195",
+          "reachable": false
         }
       }
     }
