@@ -53,7 +53,7 @@ const COSTS = [
 ] as const;
 
 const LIMITS = [
-  ["Status", "In build, not live. The flow passes on a local fork of mainnet and has run on mainnet, with a machine and a Nest both owned by the BELL team. That proves the path works. It is not adoption by anyone outside the team."],
+  ["Status", "Listed as LIVE on HEPH's Bazaar on the strength of a tested payment. HEPH has not checked a Nest buy made after it. The machine and the Nest in both payments belong to the BELL team: that proves the path works, not adoption by anyone outside the team."],
   ["Eligibility", "Not available to U.S. persons. Nest follows Robinhood stock token eligibility rules and is not offered to U.S. persons or in jurisdictions excluded by the token issuer."],
   ["Audit", "Not independently audited. HEPH's SDK is beta and its contracts are not externally audited, and the BELL tools here are not audited either. Start with a small amount."],
   ["Caps", "No BELL-side cap on this path. Your limits are the ones you set in HEPH. Nest's 5,000 USDG account cap is checked only when you deposit in Nest itself, not on a plain transfer."],
@@ -70,7 +70,7 @@ export function MachinesPage() {
         <section className="mc-hero">
           <div className="mc-wrap">
             <div>
-              <p className="mc-kicker">Nest for Machines · in build</p>
+              <p className="mc-kicker">Nest for Machines · on HEPH&apos;s Bazaar</p>
               <h1>A robot that <em>saves</em> into its owner&apos;s Nest.</h1>
               <p className="mc-lede">
                 A HEPH machine pays USDG straight into its owner&apos;s own BELL Nest, and Nest buys the owner&apos;s planned stocks at the on-chain close.
@@ -82,7 +82,7 @@ export function MachinesPage() {
                 <a className="mc-btn" href="/nest/">BELL Nest</a>
               </div>
               <div className="mc-status">
-                <span>In build, not live</span>
+                <span>Live on HEPH&apos;s Bazaar</span>
                 <span>Two team pilot payments on mainnet</span>
                 <span>Not for U.S. persons</span>
               </div>
@@ -149,7 +149,7 @@ export function MachinesPage() {
               <div className="mc-big"><b>2.25</b><span>USDG</span><i /></div>
               <p className="mc-note">
                 Two payments from a HEPH machine into the owner&apos;s Nest: 2 USDG on 21 Dec 2026 (8:01 pm ET), then 0.25 USDG on 22 Dec (6:40 am ET). The machine and the Nest belong to the BELL team, so this shows the path works and nothing more.
-                BELL Nest is on HEPH&apos;s Bazaar as TESTING, and the second payment shows there. The Nest buys at the next on-chain close by its plan.
+                BELL Nest is LIVE on HEPH&apos;s Bazaar, with the second payment as its proof transaction. The Nest buys at the next on-chain close by its plan.
               </p>
               <div className="mc-links">
                 <a className="mc-btn mc-btn--solid" href={`${EXPLORER}/tx/${PAY_TX}`} target="_blank" rel="noreferrer">First payment</a>
