@@ -31,3 +31,9 @@ export const inSession = (iso: string | number) => {
   const { min, wd } = etClock(iso);
   return wd >= 1 && wd <= 5 && min >= 570 && min < 960;
 };
+
+/** "Mon", "Tue" ... in New York */
+export const etWeekday = (iso: string | number) => etClockWd(iso);
+function etClockWd(iso: string | number) {
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][etClock(iso).wd];
+}

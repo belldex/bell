@@ -8,7 +8,8 @@ import feed from "./feed.json";
 import { ActivityTable, type Row } from "./activity-table";
 import { SessionDial } from "./session-dial";
 import { CountUp } from "./count-up";
-import { etDay, etFull, inSession } from "./et";
+import { etDay, etFull, etWeekday, inSession } from "./et";
+import { DayChart, type Day } from "./day-chart";
 
 const EXPLORER = "https://robinhoodchain.blockscout.com";
 const REPO = "https://github.com/belldex/bell/blob/main";
@@ -34,23 +35,27 @@ export function ActivityPage() {
   const usdgTotal = rows.reduce((s, r) => s + Number(r.usdg), 0);
   const inSess = rows.filter((r) => inSession(r.time)).length;
 
-  /* buys and sells per day, from the rows */
-  const days = new Map<string, { buy: number; sell: number }>();
+  /* one column per New York day, including quiet days and weekends */
+  const times = rows.map((r) => Date.parse(r.time));
+  const first = Math.min(...times);
+  const last = Math.max(...times);
+  const byDay = new Map<string, { buy: number; sell: number; swaps: number; w: Set<string> }>();
   for (const r of rows) {
     const d = etDay(r.time);
-    const e = days.get(d) ?? { buy: 0, sell: 0 };
+    const e = byDay.get(d) ?? { buy: 0, sell: 0, swaps: 0, w: new Set<string>() };
     e[r.side] += Number(r.usdg);
-    days.set(d, e);
+    e.swaps += 1;
+    e.w.add(r.wallet);
+    byDay.set(d, e);
   }
-  /* every day in the window, including days with no swaps, so quiet days show as empty */
-  const times = rows.map((r) => Date.parse(r.time));
-  const dayList: [string, { buy: number; sell: number }][] = [];
-  for (let t = Math.min(...times); etDay(t) <= etDay(Math.max(...times)) || dayList.length === 0; t += 6 * 3600000) {
+  const dayList: Day[] = [];
+  for (let t = first; t <= last + 86400000; t += 6 * 3600000) {
     const d = etDay(t);
-    if (!dayList.some(([k]) => k === d)) dayList.push([d, days.get(d) ?? { buy: 0, sell: 0 }]);
-    if (t > Math.max(...times) + 86400000) break;
+    if (dayList.some((x) => x.day === d) || t > last + 6 * 3600000 && !byDay.has(d)) continue;
+    const wd = etWeekday(t);
+    const e = byDay.get(d);
+    dayList.push({ day: d, wd, weekend: wd === "Sat" || wd === "Sun", buy: e?.buy ?? 0, sell: e?.sell ?? 0, swaps: e?.swaps ?? 0, wallets: e?.w.size ?? 0 });
   }
-  const maxSide = Math.max(1, ...dayList.flatMap(([, v]) => [v.buy, v.sell]));
   const tape = rows.slice(0, 14);
 
   return (
@@ -96,17 +101,7 @@ export function ActivityPage() {
         <section className="up-sec" id="days">
           <div className="up-wrap">
             <div className="up-sec__head"><h2>Buys and sells by day</h2></div>
-            <div className="ac-cols" role="img" aria-label="USDG bought above the line and sold below it, per day">
-              {dayList.map(([d, v], i) => (
-                <div className="ac-col" key={d} data-lp-reveal style={{ transitionDelay: `${i * 50}ms` }}>
-                  <div className="ac-col__up"><i style={{ height: `${(v.buy / maxSide) * 100}%`, minHeight: v.buy > 0 ? 2 : 0 }} title={`${v.buy.toFixed(1)} USDG bought`} /></div>
-                  <div className="ac-col__down"><i style={{ height: `${(v.sell / maxSide) * 100}%`, minHeight: v.sell > 0 ? 2 : 0 }} title={`${v.sell.toFixed(1)} USDG sold`} /></div>
-                  <span className="ac-col__d">{d}</span>
-                  <span className="ac-col__n">{(v.buy + v.sell).toFixed(0)}</span>
-                </div>
-              ))}
-            </div>
-            <p className="ac-cap">Green is USDG paid in buys, red is USDG received in sells. The number under each day is the total USDG traded. Days run in US Eastern time.</p>
+            <DayChart days={dayList} />
           </div>
         </section>
 

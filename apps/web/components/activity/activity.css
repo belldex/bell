@@ -15,20 +15,6 @@
 .ac-ticker__set small { color: var(--ac-mute); font-size: 12px; }
 @keyframes ac-marquee { to { transform: translateX(-50%); } }
 
-/* buys and sells by day */
-.ac-cols { display: flex; gap: 10px; align-items: stretch; height: 300px; padding: 22px 22px 14px; border: 1px solid var(--ac-line); border-radius: 18px; background: rgba(255, 255, 255, .015); overflow-x: auto; }
-.ac-col { flex: 1 0 44px; display: grid; grid-template-rows: 1fr 1fr auto auto; gap: 0; min-width: 44px; }
-.ac-col__up, .ac-col__down { position: relative; display: flex; }
-.ac-col__up { align-items: flex-end; border-bottom: 1px solid rgba(242, 239, 232, .22); }
-.ac-col__down { align-items: flex-start; }
-.ac-col__up i, .ac-col__down i { display: block; width: 100%; border-radius: 4px 4px 0 0; transform-origin: bottom; animation: ac-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
-.ac-col__up i { background: linear-gradient(180deg, #a6e3bd, #4fa874); }
-.ac-col__down i { background: linear-gradient(180deg, #c8484f, #e27478); border-radius: 0 0 4px 4px; transform-origin: top; }
-@keyframes ac-rise { from { transform: scaleY(0); } }
-.ac-col__d { margin-top: 10px; text-align: center; font: 500 11.5px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); }
-.ac-col__n { margin-top: 6px; text-align: center; font: 600 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-ink); }
-.ac-cap { margin: 14px 0 0; color: var(--ac-mute); font-size: 14px; }
-
 .ac-notes { margin: 0 0 30px; }
 .ac-notes > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--ac-line); }
 .ac-notes > div:first-child { padding-top: 0; }
@@ -94,37 +80,76 @@
 .ac-side--buy { color: var(--ac-ok); }
 .ac-side--sell { color: var(--ac-red); }
 
-/* swap ledger, grouped by day */
-.ac-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
-.ac-filters button { height: 36px; padding: 0 16px; border: 1px solid var(--ac-line); border-radius: 999px; background: transparent; color: var(--ac-mute); font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .04em; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
-.ac-filters button:hover { color: var(--ac-ink); border-color: var(--ac-red); }
-.ac-filters button.is-on { color: #fff; border-color: var(--ac-red); background: rgba(224, 67, 79, .18); }
-.ac-filters__hint { margin-left: auto; font: 500 11.5px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .04em; }
-.ac-ledger__day { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 34px 0 12px; border-bottom: 1px solid var(--ac-line); position: sticky; top: 64px; background: linear-gradient(#0d0d0e 70%, transparent); z-index: 1; }
-.ac-ledger__day:first-child { padding-top: 0; }
-.ac-ledger__day b { font-size: 28px; letter-spacing: -.02em; font-weight: 600; color: var(--ac-ink); font-variant-numeric: tabular-nums; }
-.ac-ledger__day span { font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .06em; }
-.ac-line { display: grid; grid-template-columns: 86px 54px minmax(130px, 1fr) minmax(130px, 1fr) minmax(150px, 1fr) 56px; gap: 14px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid rgba(242, 239, 232, .06); font-size: 15px; transition: background .2s, padding .2s; }
-.ac-line:hover { background: linear-gradient(90deg, rgba(226, 116, 120, .08), transparent); padding-left: 10px; }
-.ac-line__t { font: 600 17px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-ink); letter-spacing: -.01em; }
-.ac-line__t em { margin-left: 8px; font: 600 9.5px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(224, 67, 79, .6); padding: 3px 5px; border-radius: 4px; vertical-align: 2px; }
-.ac-line__s { font: 600 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .1em; }
-.ac-line__u b { font-size: 20px; letter-spacing: -.02em; font-weight: 600; color: var(--ac-ink); font-variant-numeric: tabular-nums; }
-.ac-line__u { color: var(--ac-mute); font-size: 13px; }
-.ac-line__k { color: var(--ac-mute); font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; }
-.ac-line__w { display: flex; align-items: center; gap: 8px; }
-.ac-line__w button { padding: 0; border: 0; background: none; color: var(--ac-ink); font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; cursor: pointer; border-bottom: 1px dotted var(--ac-mute); }
-.ac-line__w button:hover { color: var(--ac-red); border-color: var(--ac-red); }
-.ac-line__w em { font: 500 10px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-mute); border: 1px solid var(--ac-line); border-radius: 5px; padding: 3px 6px; }
-.up.ac main a.ac-line__x { text-decoration: none; color: var(--ac-mute); font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; text-align: right; }
-.up.ac main a.ac-line__x:hover { color: var(--ac-red); }
-.ac-more { margin-top: 24px; cursor: pointer; }
-.ac-count { margin: 16px 0 0; font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .06em; }
-.ac-empty { padding: 28px 0; color: var(--ac-mute); }
-
 @media (max-width: 900px) {
   .ac-hero { grid-template-columns: 1fr; gap: 28px; }
   .ac-line { grid-template-columns: 70px 44px 1fr auto; gap: 10px; }
   .ac-line__k, .ac-line__w { grid-column: 2 / -1; }
   .ac-ledger__day { top: 56px; }
 }
+
+/* filters */
+.ac-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+.ac-filters button { height: 36px; padding: 0 16px; border: 1px solid var(--ac-line); border-radius: 999px; background: transparent; color: var(--ac-mute); font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .04em; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.ac-filters button:hover { color: var(--ac-ink); border-color: var(--ac-red); }
+.ac-filters button.is-on { color: #fff; border-color: var(--ac-red); background: rgba(224, 67, 79, .18); }
+.ac-filters__hint { margin-left: auto; font: 500 11.5px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .04em; }
+
+/* day chart */
+.ac-chart { position: relative; padding: 18px 14px 12px; border: 1px solid var(--ac-line); border-radius: 16px; background: rgba(255, 255, 255, .015); }
+.ac-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dc-grid { stroke: rgba(242, 239, 232, .08); stroke-dasharray: 2 6; }
+.dc-zero { stroke: rgba(242, 239, 232, .4); }
+.dc-axis { fill: #8b867d; font: 500 11px "Geist Mono", ui-monospace, monospace; }
+.dc-weekend { fill: rgba(242, 239, 232, .035); }
+.dc-wk { fill: #6e6a62; font: 600 9px "Geist Mono", ui-monospace, monospace; letter-spacing: .16em; }
+.dc-hit { fill: transparent; }
+.dc-col.is-hot .dc-hit { fill: rgba(226, 116, 120, .06); }
+.dc-buy { fill: #6cc78f; transform-box: fill-box; transform-origin: bottom; animation: dc-grow .8s cubic-bezier(.2, .7, .2, 1) both; }
+.dc-sell { fill: #e27478; transform-box: fill-box; transform-origin: top; animation: dc-grow .8s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes dc-grow { from { transform: scaleY(0); } }
+.dc-net { fill: #f2efe8; }
+.dc-val { font: 600 12.5px "Geist Mono", ui-monospace, monospace; }
+.dc-val--buy { fill: #8fdcaa; }
+.dc-val--sell { fill: #f0959a; }
+.dc-none { fill: #6e6a62; font: 500 10px "Geist Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.dc-wd { fill: #f2efe8; font: 600 13px "Instrument Sans", system-ui, sans-serif; }
+.dc-day { fill: #8b867d; font: 500 11px "Geist Mono", ui-monospace, monospace; }
+.ac-chart__tip { transform: translate(-50%, 0); top: 8px !important; }
+.ac-chart__tip small { display: block; margin-top: 3px; }
+.ac-chart__key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 0 50px; font: 500 11.5px/1.3 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .05em; color: var(--ac-mute); }
+.ac-chart__key i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; }
+.ac-chart__key .k-net { width: 14px; height: 3px; border-radius: 0; background: #f2efe8; vertical-align: 3px; }
+
+/* swaps sheet: header row, aligned columns, grouped by day */
+.ac-sheet { border: 1px solid var(--ac-line); border-radius: 16px; overflow-x: auto; background: rgba(255, 255, 255, .015); }
+.ac-sheet__head, .ac-sheet__row { display: grid; grid-template-columns: 120px 84px minmax(110px, .8fr) minmax(150px, 1fr) minmax(160px, 1.2fr) 110px; gap: 16px; align-items: center; padding: 0 22px; min-width: 820px; }
+.ac-sheet .r { text-align: right; justify-self: end; }
+.ac-sheet__head { height: 44px; font: 500 11px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .12em; color: #8b867d; background: rgba(255, 255, 255, .03); border-bottom: 1px solid var(--ac-line); }
+.ac-sheet__day { display: flex; align-items: baseline; gap: 18px; padding: 16px 22px 12px; background: rgba(255, 255, 255, .025); border-top: 1px solid var(--ac-line); border-bottom: 1px solid var(--ac-line); min-width: 820px; }
+.ac-sheet__day b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--ac-ink); }
+.ac-sheet__day span { font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); }
+.ac-sheet__day span:last-child { margin-left: auto; color: var(--ac-ink); }
+.ac-sheet__row { height: 54px; border-bottom: 1px solid rgba(242, 239, 232, .06); font-size: 14px; position: relative; transition: background .2s; }
+.ac-sheet__row::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; }
+.ac-sheet__row--buy::before { background: var(--ac-ok); }
+.ac-sheet__row--sell::before { background: var(--ac-red); }
+.ac-sheet__row:hover { background: rgba(226, 116, 120, .06); }
+.ac-c-time { font: 600 15px/1.1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-ink); display: grid; gap: 4px; }
+.ac-c-time small { font: 500 10px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-red); }
+.ac-pill { display: inline-block; padding: 5px 11px; border-radius: 999px; font: 600 11px/1 var(--font-geist-mono, "Geist Mono"), monospace; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+.ac-pill--buy { color: #8fdcaa; background: rgba(124, 207, 154, .13); }
+.ac-pill--sell { color: #f0959a; background: rgba(226, 116, 120, .14); }
+.ac-c-usdg { font: 600 17px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-ink); font-variant-numeric: tabular-nums; }
+.ac-c-stock { font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); font-variant-numeric: tabular-nums; }
+.ac-c-stock em { font-style: normal; color: #6e6a62; }
+.ac-c-wallet { display: flex; align-items: center; gap: 10px; }
+.ac-c-wallet button { padding: 0; border: 0; background: none; color: var(--ac-ink); font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; cursor: pointer; }
+.ac-c-wallet button:hover { color: var(--ac-red); text-decoration: underline; }
+.ac-c-wallet em { font: 500 10px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-mute); border: 1px solid var(--ac-line); border-radius: 5px; padding: 3px 6px; font-style: normal; }
+.up.ac main .ac-sheet a { text-decoration: none; color: var(--ac-mute); font: 500 12.5px/1 var(--font-geist-mono, "Geist Mono"), monospace; }
+.up.ac main .ac-sheet a:hover { color: var(--ac-red); }
+.ac-more { margin-top: 24px; cursor: pointer; }
+.ac-count { margin: 16px 0 0; font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .06em; }
+.ac-empty { padding: 28px 22px; color: var(--ac-mute); }
+@media (max-width: 900px) { .ac-filters__hint { display: none; } .ac-chart__key { margin-left: 0; } }
+.ac-sheet__head > span:nth-child(5), .ac-c-wallet { padding-left: 26px; }

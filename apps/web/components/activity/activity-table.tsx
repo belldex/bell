@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { etClock, etDay, etFull } from "./et";
+import { etClock, etDay, etFull, etWeekday } from "./et";
 
 export type Row = {
   time: string; block: number; pair: string; version: string; side: "buy" | "sell";
@@ -49,7 +49,15 @@ export function ActivityTable({ rows, explorer }: { rows: Row[]; explorer: strin
         <span className="ac-filters__hint">Click a wallet to see only its swaps</span>
       </div>
 
-      <div className="ac-ledger">
+      <div className="ac-sheet" role="table" aria-label="Swaps">
+        <div className="ac-sheet__head" role="row">
+          <span role="columnheader">TIME ET</span>
+          <span role="columnheader">SIDE</span>
+          <span role="columnheader" className="r">USDG</span>
+          <span role="columnheader" className="r">STOCK</span>
+          <span role="columnheader">WALLET</span>
+          <span role="columnheader" className="r">TX</span>
+        </div>
         {visible.map((r, i) => {
           const d = etDay(r.time);
           const first = i === 0 || etDay(visible[i - 1].time) !== d;
@@ -57,18 +65,22 @@ export function ActivityTable({ rows, explorer }: { rows: Row[]; explorer: strin
           return (
             <Fragment key={r.tx + r.block + r.usdg + r.time}>
               {first && t && (
-                <div className="ac-ledger__day"><b>{d}</b><span>{t.n} swaps · {t.usdg.toLocaleString("en-US", { maximumFractionDigits: 0 })} USDG</span></div>
+                <div className="ac-sheet__day" role="row">
+                  <b>{etWeekday(r.time)} {d}</b>
+                  <span>{t.n} swaps</span>
+                  <span>{t.usdg.toLocaleString("en-US", { maximumFractionDigits: 0 })} USDG</span>
+                </div>
               )}
-              <div className="ac-line" title={`${etFull(r.time)} ET · block ${r.block}`}>
-                <span className="ac-line__t">{hhmm(r.time)}{closeWindow(r.time) && <em>close</em>}</span>
-                <span className={`ac-line__s ac-side--${r.side}`}>{r.side === "buy" ? "BUY" : "SELL"}</span>
-                <span className="ac-line__u"><b>{r.usdg}</b> USDG</span>
-                <span className="ac-line__k">{r.stock} {r.pair.split("/")[0]}</span>
-                <span className="ac-line__w">
+              <div className={`ac-sheet__row ac-sheet__row--${r.side}`} role="row" title={`${etFull(r.time)} ET · block ${r.block}`}>
+                <span className="ac-c-time">{hhmm(r.time)}{closeWindow(r.time) && <small>close window</small>}</span>
+                <span><i className={`ac-pill ac-pill--${r.side}`}>{r.side}</i></span>
+                <span className="r ac-c-usdg">{r.usdg}</span>
+                <span className="r ac-c-stock">{r.stock} <em>{r.pair.split("/")[0]}</em></span>
+                <span className="ac-c-wallet">
                   <button type="button" onClick={() => { setWallet(r.wallet); reset(); }} aria-label={`Show only swaps from ${r.wallet}`}>{short(r.wallet)}</button>
                   {r.team && <em>team</em>}
                 </span>
-                <a className="ac-line__x" href={`${explorer}/tx/${r.tx}`} target="_blank" rel="noreferrer" aria-label="Open transaction">tx ↗</a>
+                <span className="r"><a href={`${explorer}/tx/${r.tx}`} target="_blank" rel="noreferrer" aria-label="Open transaction">{r.tx.slice(0, 6)}… ↗</a></span>
               </div>
             </Fragment>
           );
