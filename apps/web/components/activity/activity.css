@@ -1,0 +1,55 @@
+/* /activity. Scoped with the ac- prefix. Layout uses .up-wrap, the same gutter as the navbar. */
+.up.ac { --ac-ink: #f2efe8; --ac-mute: #a8a399; --ac-line: rgba(242, 239, 232, 0.14); --ac-red: #e27478; --ac-ok: #7ccf9a; }
+.ac-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: end; }
+.ac-kicker { font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace; letter-spacing: .14em; color: var(--ac-red); text-transform: uppercase; margin: 0 0 22px; }
+.ac-hero h1 { font-size: clamp(44px, 5.6vw, 80px); line-height: .98; letter-spacing: -.035em; font-weight: 600; margin: 0 0 24px; color: var(--ac-ink); }
+.ac-hero h1 em { font-style: italic; font-weight: 500; color: var(--ac-red); }
+.ac-lede { font-size: 19px; line-height: 1.55; color: var(--ac-mute); max-width: 540px; margin: 0 0 18px; }
+.ac-asof { font: 500 12px/1.4 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .04em; margin: 0; }
+.ac-stats { margin: 0; display: grid; gap: 0; border: 1px solid var(--ac-line); border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .02); }
+.ac-stats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 20px 24px; border-bottom: 1px solid var(--ac-line); }
+.ac-stats > div:last-child { border-bottom: 0; }
+.ac-stats dt { font: 500 12px/1.3 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ac-mute); }
+.ac-stats dd { margin: 0; font-size: clamp(34px, 4vw, 52px); line-height: 1; letter-spacing: -.03em; font-weight: 600; color: var(--ac-ink); }
+
+.ac-days { display: grid; gap: 10px; }
+.ac-day { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 320px); gap: 18px; align-items: center; font-size: 14px; }
+.ac-day__d { font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); }
+.ac-day__bar { height: 10px; border-radius: 3px; background: rgba(255, 255, 255, .05); overflow: hidden; }
+.ac-day__bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #e0434f, #e27478); transform-origin: left; animation: ac-grow .9s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes ac-grow { from { transform: scaleX(0); } }
+.ac-day__n { color: var(--ac-mute); white-space: nowrap; }
+.ac-day__n b { color: var(--ac-ink); font-weight: 600; }
+
+.ac-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.ac-filters button { height: 36px; padding: 0 16px; border: 1px solid var(--ac-line); border-radius: 999px; background: transparent; color: var(--ac-mute); font: 500 13px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .04em; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.ac-filters button:hover { color: var(--ac-ink); border-color: var(--ac-red); }
+.ac-filters button.is-on { color: #fff; border-color: var(--ac-red); background: rgba(224, 67, 79, .18); }
+.ac-filters__sep { width: 1px; height: 20px; background: var(--ac-line); margin: 0 6px; }
+.ac-table .up-table table { font-size: 14px; }
+.ac-table td code { font-size: 13px; }
+.ac-table tbody tr { transition: background .2s; }
+.ac-table tbody tr:hover { background: rgba(226, 116, 120, .06); }
+.ac-ver { margin-left: 6px; font: 500 11px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); }
+.ac-side { font: 600 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; letter-spacing: .08em; text-transform: uppercase; }
+.ac-side--buy { color: var(--ac-ok); }
+.ac-side--sell { color: var(--ac-red); }
+.ac-team { margin-left: 8px; padding: 3px 7px; border: 1px solid var(--ac-line); border-radius: 6px; font: 500 10.5px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .08em; text-transform: uppercase; }
+.ac-more { margin-top: 18px; cursor: pointer; }
+.ac-count { margin: 14px 0 0; font: 500 12px/1 var(--font-geist-mono, "Geist Mono"), monospace; color: var(--ac-mute); letter-spacing: .06em; }
+
+.ac-notes { margin: 0 0 30px; }
+.ac-notes > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--ac-line); }
+.ac-notes > div:first-child { padding-top: 0; }
+.ac-notes dt { font-weight: 600; color: var(--ac-ink); }
+.ac-notes dd { margin: 0; color: var(--ac-mute); line-height: 1.6; max-width: 720px; }
+.ac-notes b { color: var(--ac-ink); font-weight: 600; }
+.ac-links { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (max-width: 900px) {
+  .ac-hero { grid-template-columns: 1fr; gap: 32px; }
+  .ac-day { grid-template-columns: 52px minmax(0, 1fr); }
+  .ac-day__n { grid-column: 1 / -1; white-space: normal; }
+  .ac-notes > div { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .ac-day__bar i { animation: none; } }

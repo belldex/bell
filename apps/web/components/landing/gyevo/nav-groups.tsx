@@ -46,6 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { id: "facts", name: "Mainnet status", desc: "Deployment and pool directory." },
     { id: "bell-token", name: "$BELL fees", desc: "Protocol fees, and who paid them." },
     { href: "/revenue/", name: "Revenue", desc: "Every fee transaction, linked." },
+    { href: "/activity/", name: "Activity", desc: "Latest swaps, one row each." },
   ] },
 ];
 
