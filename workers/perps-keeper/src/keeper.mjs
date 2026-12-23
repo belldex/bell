@@ -32,10 +32,10 @@ const LOG_CHUNK = 50_000n;
 const MAX_CHUNKS_PER_RUN = 20;
 const ORDER_LOOKBACK = 100n;
 // Gas is spent only when a value matters: for a waiting order at once, for open positions when the price
-// moved or after half an hour, and otherwise every two hours, inside the three after which new orders are refused.
+// moved or after half an hour, and otherwise every 2 h 50 min, inside the three hours after which new orders are refused.
 const MOVE_BPS = 50n;
 const OPEN_EVERY = 1800n;
-const IDLE_EVERY = 7200n;
+const IDLE_EVERY = 10200n;
 
 /**
  * @param {object} o
