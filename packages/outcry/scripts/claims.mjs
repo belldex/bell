@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Proves Outcry's claims against mainnet history, on local Anvil forks. Nothing is signed or sent to mainnet.
- *   OUTCRY_FORK_URL=<archive RPC> node scripts/claims.mjs [--only 2,3] [--anvil path/to/anvil]
+ *   OUTCRY_FORK_URL=<archive RPC> node scripts/claims.mjs [--only 2,3] [--anvil path/to/anvil] [--until ISO time] [--dry-run]
  * Writes evidence/outcry/claims.json.
  */
 import { spawn } from 'node:child_process';
@@ -379,14 +379,29 @@ async function claim7() {
   const leaf = (functionName, at_) => upstream.readContract({ address: calendar, abi: CALENDAR_ABI, functionName, args: [assetId], blockNumber: at_ }).catch(() => null);
   const names = ['UNKNOWN', 'PRE', 'REGULAR', 'POST', 'OVERNIGHT', 'CLOSED'];
 
-  // Walk from one session change to the next, from the pool's first day: four trading days and one weekend.
+  // Walk from one session change to the next, from the pool's first day up to ten minutes ago (or --until). The claim asks for five
+  // trading days. A stretch the contract holds no interval for does not count as one, and the tool has to say UNKNOWN there.
   const checks = [];
+  const gaps = [];
+  const tradingDays = new Set();
+  const etDay = (seconds) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(seconds * 1000));
   let time = unix('2026-12-17T08:00:00Z'); // the pool was listed in the Lens at 07:30Z that day
-  const end = unix('2026-12-23T01:00:00Z');
+  const end = flag('until') ? unix(flag('until')) : Math.floor(Date.now() / 1000) - 600;
+  let inGap = false;
   while (time < end) {
     const before = await blockAt(time);
     const covering = (await Promise.all([leaf('currentInterval', before), leaf('nextInterval', before)])).find((l) => l && Number(l.start) <= time && time < Number(l.end));
-    if (!covering) { checks.push({ at: new Date(time * 1000).toISOString(), expected: 'a calendar leaf', got: 'none', match: false }); time += 1800; continue; }
+    if (!covering) {
+      if (!inGap) {
+        blockNumber = before;
+        const got = (await session.run({})).pools[0].session;
+        gaps.push({ at: new Date(time * 1000).toISOString(), got, match: got === 'UNKNOWN' });
+        inGap = true;
+      }
+      time += 1800;
+      continue;
+    }
+    inGap = false;
     const change = Number(covering.end);
     for (const [moment, side] of [[change - 90, 'before'], [change + 90, 'after']]) {
       if (moment > end) continue;
@@ -395,17 +410,25 @@ async function claim7() {
       // The reference: the leaf the contract holds for this instant, or the next one that was already bound before the change.
       const held = (await Promise.all([leaf('currentInterval', blockNumber), leaf('nextInterval', blockNumber), leaf('nextInterval', before)]))
         .find((l) => l && Number(l.start) <= stamp && stamp < Number(l.end));
-      const expected = held ? names[held.phase] : 'UNKNOWN';
       const got = (await session.run({})).pools[0].session;
-      checks.push({ at: new Date(stamp * 1000).toISOString(), side, expected, got, match: held !== undefined && expected === got });
+      // Nothing held at this instant is the start of a gap, not a session: it goes with the gaps.
+      if (!held) { gaps.push({ at: new Date(stamp * 1000).toISOString(), got, match: got === 'UNKNOWN' }); continue; }
+      const expected = names[held.phase];
+      if (expected === got && got === 'REGULAR') tradingDays.add(etDay(stamp));
+      checks.push({ at: new Date(stamp * 1000).toISOString(), side, expected, got, match: expected === got });
     }
     time = change + 120;
   }
   const matched = checks.filter((c) => c.match).length;
-  record('C7', 'outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 22', checks.length > 0 && matched === checks.length, {
-    window: 'every session change from the pool listing (Dec 17, 2026) to Dec 22: four trading days and one weekend',
-    checks: checks.length, matched, sessions_seen: [...new Set(checks.map((c) => c.got))], differences: checks.filter((c) => !c.match).slice(0, 8),
-  });
+  const gapsMatched = gaps.every((g) => g.match);
+  const last = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date((checks.at(-1) ? Date.parse(checks.at(-1).at) : end * 1000)));
+  record('C7', `outcry_session matches the calendar contract on both sides of every session change, Dec 17 to ${last.replace('Dec ', '')}`,
+    checks.length > 0 && matched === checks.length && gapsMatched && tradingDays.size >= 5, {
+      window: `every session change from the pool listing (Dec 17, 2026) to ${last}`,
+      trading_days: tradingDays.size, days: [...tradingDays].sort(),
+      checks: checks.length, matched, sessions_seen: [...new Set(checks.map((c) => c.got))],
+      differences: checks.filter((c) => !c.match).slice(0, 8), calendar_gaps: gaps,
+    });
 }
 
 try {
@@ -422,6 +445,10 @@ try {
   stopFork();
 }
 
+if (process.argv.includes('--dry-run')) {
+  console.log(JSON.stringify(results, (k, v) => (typeof v === 'bigint' ? String(v) : v), 2));
+  process.exit(0);
+}
 mkdirSync(at('../../../evidence/outcry'), { recursive: true });
 const file = at('../../../evidence/outcry/claims.json');
 let previous = {};

@@ -42,6 +42,10 @@ Every answer carries the block it was read at. A refused trade is a normal answe
 
 A ticket is a swap (exact input or exact output), an order, cancel or claim in the Closing or Opening Bell, or a USDG payment into a Nest. It is simulated at the block it is built on, approves only the amount it may take, and is never returned if it would revert. Pools of the older stack are listed with their state; Outcry does not quote or ticket them.
 
+## Versions
+
+Tool names, their inputs and the fields they return stay as they are within a major version. New fields and new tools may be added. A change that would break a caller ships as a new major version.
+
 ## Tested
 
 [evidence/outcry/claims.json](../../evidence/outcry/claims.json) holds the last run: quotes against router swaps, refusals against reverts, tickets signed and sent on forks, expiry, approvals, and sessions against the calendar. None of it sends anything to mainnet.
