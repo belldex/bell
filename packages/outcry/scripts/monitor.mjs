@@ -6,7 +6,7 @@
 const flag = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 const ENDPOINT = flag('endpoint', 'https://mcp.bellstocks.tech');
 const KEEPER = '0x14B71d1BA5dE1e718B1f1e05c8ec0333FE1d0079'; // checkpoints the v7.1 pool after each session change
-const RPC = 'https://rpc.mainnet.chain.robinhood.com';
+const RPC = 'https://bellstocks.tech/rpc'; // the public RPC is unreachable from some networks
 const AGENT = 'bell-outcry-monitor'; // the server leaves these calls out of its published counts
 
 const problems = [];
@@ -52,7 +52,7 @@ await check('session is readable', async () => {
   if (!pools.length) throw new Error('no pool is listed');
   // UNKNOWN is a truthful answer about the chain, not a fault of the server: nobody has activated the calendar interval for now.
   if (pools[0].session === 'UNKNOWN') warnings.push('the on-chain calendar has no active interval for NVDA');
-  if (pools[0].swaps_accepted === false) warnings.push(`swaps are refused: ${pools[0].blocked_reason ?? pools[0].session}`);
+  if (pools[0].swaps_accepted === false) warnings.push(`swaps are refused: ${pools[0].blocked_reason?.name ?? pools[0].session}`);
   return pools[0].session;
 });
 
