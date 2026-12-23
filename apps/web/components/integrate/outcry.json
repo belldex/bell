@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T05:09:39.532Z",
+  "ranAt": "2026-12-23T21:34:29.332Z",
   "claims": [
     {
       "id": "C1",
@@ -33,7 +33,7 @@
     },
     {
       "id": "C7",
-      "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 22",
+      "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 23",
       "verdict": "PASS"
     }
   ],

@@ -2,7 +2,7 @@
   "module": "outcry",
   "version": "1.0.0",
   "chainId": 4663,
-  "ranAt": "2026-12-23T05:09:39.531Z",
+  "ranAt": "2026-12-23T21:34:29.332Z",
   "method": "Mainnet history and local Anvil forks of it. Nothing was sent to mainnet.",
   "claims": [
     {
@@ -118,11 +118,19 @@
     },
     {
       "id": "C7",
-      "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 22",
+      "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 23",
       "verdict": "PASS",
-      "window": "every session change from the pool listing (Dec 17, 2026) to Dec 22: four trading days and one weekend",
-      "checks": 33,
-      "matched": 33,
+      "window": "every session change from the pool listing (Dec 17, 2026) to Dec 23",
+      "trading_days": 5,
+      "days": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "checks": 35,
+      "matched": 35,
       "sessions_seen": [
         "OVERNIGHT",
         "PRE",
@@ -130,7 +138,19 @@
         "POST",
         "CLOSED"
       ],
-      "differences": []
+      "differences": [],
+      "calendar_gaps": [
+        {
+          "at": "2026-12-23T01:01:30.000Z",
+          "got": "UNKNOWN",
+          "match": true
+        },
+        {
+          "at": "2026-12-23T01:02:00.000Z",
+          "got": "UNKNOWN",
+          "match": true
+        }
+      ]
     }
   ]
 }
