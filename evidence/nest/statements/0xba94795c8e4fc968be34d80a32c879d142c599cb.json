@@ -425,6 +425,41 @@
           "block": 143610588
         }
       ]
+    },
+    {
+      "tradingDay": 20261222,
+      "date": "2026-12-22",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "0.131345",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "0.131345"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0.000477077558367132",
+          "closePriceUsdg": "173.495538785766782168",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.08277"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0.000458664436648339",
+          "closePriceUsdg": "87.273588233976500823",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.040029"
+        }
+      ],
+      "totalValueUsdg": "0.254144",
+      "changeUsdg": "0",
+      "fills": [],
+      "feesUsdg": "0",
+      "skipped": []
     }
   ],
   "activity": [
@@ -548,5 +583,5 @@
       "block": 143610588
     }
   ],
-  "generatedAt": "2026-12-22T09:27:08.320Z"
+  "generatedAt": "2026-12-23T03:18:32.880Z"
 }

@@ -22,12 +22,12 @@
       }
     ]
   },
-  "exactBalanceProof": false,
+  "exactBalanceProof": true,
   "liveBalances": {
     "USDG": {
-      "live": "2.192581",
-      "replayed": "0.192581",
-      "exact": false
+      "live": "2.442581",
+      "replayed": "2.442581",
+      "exact": true
     },
     "NVDA": {
       "live": "0.001239282911796943",
@@ -425,6 +425,41 @@
           "block": 143610588
         }
       ]
+    },
+    {
+      "tradingDay": 20261222,
+      "date": "2026-12-22",
+      "holdings": [
+        {
+          "symbol": "USDG",
+          "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "balance": "2.442581",
+          "closePriceUsdg": "1",
+          "closeSource": "CASH",
+          "valueUsdg": "2.442581"
+        },
+        {
+          "symbol": "NVDA",
+          "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+          "balance": "0.001239282911796943",
+          "closePriceUsdg": "173.495538785766782168",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.21501"
+        },
+        {
+          "symbol": "ANT",
+          "address": "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
+          "balance": "0.000793744954454812",
+          "closePriceUsdg": "87.273588233976500823",
+          "closeSource": "FALLBACK_TWAP",
+          "valueUsdg": "0.069272"
+        }
+      ],
+      "totalValueUsdg": "2.726863",
+      "changeUsdg": "2.25",
+      "fills": [],
+      "feesUsdg": "0",
+      "skipped": []
     }
   ],
   "activity": [
@@ -555,7 +590,21 @@
       "reason": "FALLBACK_CLOSE",
       "tx": "0x35309f7fc0723c0acf8bcfdf3c5df765f2a8983258b250d407dc9bbca6acf06a",
       "block": 143610588
+    },
+    {
+      "type": "TRANSFER_IN",
+      "asset": "USDG",
+      "amount": "2",
+      "tx": "0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e",
+      "block": 143737701
+    },
+    {
+      "type": "TRANSFER_IN",
+      "asset": "USDG",
+      "amount": "0.25",
+      "tx": "0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b",
+      "block": 144071280
     }
   ],
-  "generatedAt": "2026-12-22T09:27:07.997Z"
+  "generatedAt": "2026-12-23T03:18:32.287Z"
 }
