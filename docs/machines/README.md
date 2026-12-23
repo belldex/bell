@@ -1,9 +1,10 @@
-# Nest for Machines (in build)
+# Nest for Machines
 
-Status on 21 Dec 2026: contracts, tests, keeper script and deploy script are in the repository. Nothing is deployed, nothing is live, and
-HEPH has not been contacted. BELL is independent and not affiliated with HEPH or Robinhood. Stock tokens are not offered to U.S. persons.
+Status on 22 Dec 2026: the direct path (a machine pays straight into its owner's Nest, see "Primary path") is live and listed on HEPH's
+Bazaar as BELL Nest: https://www.hephfleet.tech/bazaar/bell-nest. It has run with a team-owned machine and a team-owned Nest. The
+deposit-address contracts are built and tested but not deployed. BELL is independent and not affiliated with HEPH or Robinhood. Stock tokens are not offered to U.S. persons.
 
-## What it does
+## Deposit-address layer: what it does (optional, not deployed)
 
 A HEPH machine pays plain USDG to a deposit address. Anyone may call `sweep()` on that address; it moves the USDG into the machine
 owner's own BELL Nest account, and Nest buys the owner's planned stock at the closing auction. The stock lands only in the owner's Nest,
@@ -84,7 +85,10 @@ Build is reproducible: two clean builds give the same runtime bytecode (checked 
 
 No external audit. The review above was done by the BELL team.
 
-## Bazaar, from HEPH's own code (read 21 Dec 2026, no answer from HEPH needed to proceed)
+## Bazaar, from HEPH's own code (read 21 Dec 2026)
+
+Listed on 22 Dec 2026: https://www.hephfleet.tech/bazaar/bell-nest. Payment through the listing:
+`0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b`. The notes below were written before applying.
 
 - The listing categories are fixed (`compute`, `inference`, `voice`, `data`, `energy`, `other`); `other` exists, so a savings service has a place.
   Nothing in HEPH's repo, docs or application form forbids or mentions investment or savings services. The team reviews each application.

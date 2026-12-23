@@ -1,14 +1,22 @@
-# BELL: Current State (Updated 2026-12-19)
+# BELL: Current State (Updated 2026-12-22)
 
 Single source of truth. Mainnet claims below are checked against deployment evidence and live chain reads.
 
-## Nest for Machines (in build, 2026-12-22)
+## Nest for Machines (listed on HEPH's Bazaar, 2026-12-22)
 
 A HEPH machine pays USDG straight into its owner's own Nest; Nest buys at the next on-chain close by the owner's plan. No new contract is deployed on this path:
 the owner lists the Nest as a payment address on the machine, and the robot pays with its session key (`scripts/machines`, `docs/machines/README.md`, page `/nest/machines/`).
-Ran once on mainnet on 2026-12-22 with a team-owned machine (`0xddC69B799360bdFf98fADfF416386C6AB05D980A`) and a team-owned Nest: 2 USDG, payment tx
-`0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e`. That proves the path; it is not outside use. A Bazaar application and a message went to HEPH on 2026-12-22; no reply yet.
-The earlier deposit-address contracts (`contracts/src/machines`) are built and tested but not deployed and are an optional layer. No external audit.
+Run on mainnet on 2026-12-22 with a team-owned machine (`0xddC69B799360bdFf98fADfF416386C6AB05D980A`) and a team-owned Nest: 2 USDG, payment tx
+`0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e`. A second payment of 0.25 USDG went through the Bazaar listing, tx
+`0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b`. That proves the path; it is not outside use. HEPH listed it as BELL Nest: https://www.hephfleet.tech/bazaar/bell-nest.
+A close buy from these payments is not recorded yet.
+The earlier deposit-address contracts (`contracts/src/machines`) are built and tested but not deployed and are an optional layer.
+
+## Also live on mainnet
+
+- **Closing Bell (v5):** close registry `0x60550cab912Ec7132CeDab638d258F349f4AEa58`, page `/v5/`, evidence `evidence/v5/deploy.json`.
+- **Nest (v6, deployed 2026-12-09):** factory `0x59962Fa1933e9A853dE86b60335a44776f4A0448`, router `0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd`, page `/nest/`, evidence `evidence/nest/deploy.json`.
+- **Perps (first real-money cycle 2026-12-14):** clearinghouse `0xf1d93a2b2a87a869dc371e692f982242d01faa66`, vault `0x4f0d188391dcfcc40906fcc7e8375606774aaf70`, markets GRI-H100, GRI-B200, GRI-4090, page `/perps/`, evidence `evidence/perps/proof.json`.
 
 ## BELL v7.1 Canonical Uniswap v4 State (verified 2026-12-19)
 

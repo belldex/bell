@@ -51,4 +51,4 @@ and about 0.001 ETH for gas. The money is the owner's: the owner funds the walle
 - Pilot size is set by the owner's HEPH limits (the per-payment and daily limits from step 1). BELL has no cap or pause in this path.
 - Nest's 5,000 USDG account cap is not checked on a plain transfer into a Nest.
 - HEPH's SDK is beta and its docs say not to use it with real funds; HEPH's contracts are not externally audited, and neither is this tool.
-- In public: "in build", not "live"; BELL is independent and not affiliated with HEPH or Robinhood.
+- In public: listed on HEPH's Bazaar; say the pilot machine and Nest are the team's own. BELL is independent and not affiliated with HEPH or Robinhood.

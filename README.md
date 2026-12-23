@@ -136,6 +136,20 @@ Both classes are **fixed at creation** and hashed into `configHash`. A pool cann
 
 ---
 
+## 🔔 Also live on mainnet
+
+| Product | What it does | Where | Contracts |
+| --- | --- | --- | --- |
+| **Closing Bell (v5)** | An on-chain closing auction that gives BELL stocks a real close. | [`/v5`](https://bellstocks.tech/v5/) | Close registry [`0x6055…Ea58`](https://robinhoodchain.blockscout.com/address/0x60550cab912Ec7132CeDab638d258F349f4AEa58) |
+| **Nest (v6)** | Personal, unpooled, non-custodial accounts that buy tokenized stocks at the on-chain close, by the owner's plan. ECDSA + SHRINCS keys. 5 bps on executed buys. | [`/nest`](https://bellstocks.tech/nest/) | Factory [`0x5996…0448`](https://robinhoodchain.blockscout.com/address/0x59962Fa1933e9A853dE86b60335a44776f4A0448), router [`0x81E5…5Cfd`](https://robinhoodchain.blockscout.com/address/0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd) |
+| **Nest for Machines** | A HEPH robot pays USDG straight into its owner's own Nest. Listed on [HEPH's Bazaar](https://www.hephfleet.tech/bazaar/bell-nest). | [`/nest/machines`](https://bellstocks.tech/nest/machines/) | No new contract |
+| **Perps** | Long or short the price of a GPU hour (GRI-H100, B200, 4090). Orders fill at a later price. | [`/perps`](https://bellstocks.tech/perps/) | Clearinghouse [`0xf1d9…aa66`](https://robinhoodchain.blockscout.com/address/0xf1d93a2b2a87a869dc371e692f982242d01faa66), vault [`0x4f0d…af70`](https://robinhoodchain.blockscout.com/address/0x4f0d188391dcfcc40906fcc7e8375606774aaf70) |
+| **Activity** | Latest swaps in the BELL pools, read from chain events and refreshed daily. | [`/activity`](https://bellstocks.tech/activity/) | n/a |
+
+Nest for Machines has run with a team-owned machine and a team-owned Nest: payments of [2 USDG](https://robinhoodchain.blockscout.com/tx/0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e) and [0.25 USDG](https://robinhoodchain.blockscout.com/tx/0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b). BELL is independent and not affiliated with HEPH or Robinhood. Stock tokens are not offered to U.S. persons.
+
+---
+
 ## 🖥️ Platform Interfaces
 
 ### 1. Pool Directory (`/pools`)
