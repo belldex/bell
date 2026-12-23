@@ -12,6 +12,8 @@ Hosted:
 claude mcp add --transport http bell-outcry https://mcp.bellstocks.tech/mcp
 ```
 
+In the [MCP Registry](https://registry.modelcontextprotocol.io) it is `tech.bellstocks/outcry`.
+
 On your own machine, with Node 20.10+:
 
 ```bash
