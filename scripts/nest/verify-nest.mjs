@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Pure chain-event verifier and daily statement rebuilder for BELL v6 Nest.
- * Rebuilds every Nest account's daily statements strictly from RPC logs and CloseRegistry prints,
+ * Rebuilds every Nest account's daily statements strictly from RPC logs (account events plus plain token
+ * transfers into the account) and CloseRegistry prints,
  * cross-checks reconstructed balances against live on-chain balances (0-wei tolerance),
  * and evaluates all 9 claims (N1-N9).
  *
@@ -10,7 +11,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { createPublicClient, http, toFunctionSelector } from 'viem';
+import { createPublicClient, http, parseAbiItem, toFunctionSelector } from 'viem';
 import {
   ADDR,
   CLOSE_REGISTRY_ABI,
@@ -23,6 +24,7 @@ import {
   loadEnv,
   root,
 } from './common.mjs';
+import { directTransfersIn } from './transfers.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, def = null) => {
@@ -49,6 +51,7 @@ const CLAIMS = [
   { id: 'N9', title: 'Statements are true', passes: "The script rebuilds a full week of one Nest's statements exactly" },
 ];
 
+const TRANSFER_EVENT = parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 value)');
 const EIP1967_IMPL = '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc';
 const ZERO32 = '0x0000000000000000000000000000000000000000000000000000000000000000';
 
@@ -258,6 +261,13 @@ for (const na of nestAccounts) {
   for (const l of skipLogs) allEv.push({ kind: 'SKIP', block: Number(l.blockNumber), idx: Number(l.logIndex), tx: l.transactionHash, args: l.args });
   for (const l of wdLogs) allEv.push({ kind: 'WITHDRAW', block: Number(l.blockNumber), idx: Number(l.logIndex), tx: l.transactionHash, args: l.args });
   for (const l of escLogs) allEv.push({ kind: 'ESCAPE', block: Number(l.blockNumber), idx: Number(l.logIndex), tx: l.transactionHash, args: l.args });
+  for (const token of [usdgAddr, ...activePlan.assets]) {
+    const transfers = await pc.getLogs({ address: token, event: TRANSFER_EVENT, args: { to: acct }, fromBlock, toBlock: latestBlock });
+    const isUsdg = token.toLowerCase() === usdgAddr.toLowerCase();
+    for (const l of directTransfersIn({ transfers, deposits: isUsdg ? depLogs : [], router: routerAddr })) {
+      allEv.push({ kind: 'TRANSFER_IN', block: Number(l.blockNumber), idx: Number(l.logIndex), tx: l.transactionHash, args: { asset: token, amount: l.args.value } });
+    }
+  }
   allEv.sort((a, b) => a.block - b.block || a.idx - b.idx);
 
   // Track daily snapshots keyed by tradingDay (and deposits/withdrawals attached to nearest day or 'PRE')
@@ -279,6 +289,10 @@ for (const na of nestAccounts) {
     if (ev.kind === 'DEPOSIT') {
       addBal(usdgAddr, ev.args.amount);
       rawActivity.push({ type: 'DEPOSIT', asset: 'USDG', amount: fmtDec(ev.args.amount, usdgMeta.decimals), tx: ev.tx, block: ev.block });
+    } else if (ev.kind === 'TRANSFER_IN') {
+      const am = await loadToken(ev.args.asset);
+      addBal(ev.args.asset, ev.args.amount);
+      rawActivity.push({ type: 'TRANSFER_IN', asset: am.symbol, amount: fmtDec(ev.args.amount, am.decimals), tx: ev.tx, block: ev.block });
     } else if (ev.kind === 'CLOSE_EXEC') {
       totalFills += 1;
       if (!firstFillTx) firstFillTx = ev.tx;
@@ -379,12 +393,13 @@ for (const na of nestAccounts) {
       const ev = allEv[evCursor];
       const evDay = ev.args?.tradingDay ? Number(ev.args.tradingDay) : 0;
       if (evDay > d) break;
-      if (ev.kind === 'DEPOSIT') {
-        // Only apply deposits occurring at or before the close block of day d (or if no close yet)
+      if (ev.kind === 'DEPOSIT' || ev.kind === 'TRANSFER_IN') {
+        // Only apply money arriving at or before the close block of day d (or if no close yet)
         const closeBlocks = [...closeByKey.values()].filter((c) => c.tradingDay === d).map((c) => c.block);
         const maxBlock = closeBlocks.length ? Math.max(...closeBlocks) : Number.MAX_SAFE_INTEGER;
         if (ev.block > maxBlock) break;
-        replayBal.set(usdgAddr.toLowerCase(), (replayBal.get(usdgAddr.toLowerCase()) || 0n) + ev.args.amount);
+        const k = (ev.kind === 'DEPOSIT' ? usdgAddr : ev.args.asset).toLowerCase();
+        replayBal.set(k, (replayBal.get(k) || 0n) + ev.args.amount);
       } else if (ev.kind === 'CLOSE_EXEC') {
         if (ev.args.isBuy) {
           replayBal.set(usdgAddr.toLowerCase(), (replayBal.get(usdgAddr.toLowerCase()) || 0n) - ev.args.spentAmount);
