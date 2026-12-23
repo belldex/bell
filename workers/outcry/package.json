@@ -1,0 +1,17 @@
+{
+  "name": "@bell/outcry-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "bell-outcry": "workspace:*"
+  },
+  "devDependencies": {
+    "wrangler": "4.112.0"
+  }
+}

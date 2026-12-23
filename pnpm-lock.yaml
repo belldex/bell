@@ -171,6 +171,19 @@ importers:
         specifier: 4.112.0
         version: 4.112.0(@types/node@26.6.5)(bufferutil@4.1.0)(utf-8-validate@5.0.10)
 
+  workers/outcry:
+    dependencies:
+      '@modelcontextprotocol/server':
+        specifier: 2.6.0
+        version: 2.6.0
+      bell-outcry:
+        specifier: workspace:*
+        version: link:../../packages/outcry
+    devDependencies:
+      wrangler:
+        specifier: 4.112.0
+        version: 4.112.0(@types/node@26.6.5)(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+
 packages:
 
   '@adraffy/ens-normalize@1.11.1':

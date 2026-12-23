@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bell-outcry",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-10-24",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [{ "pattern": "mcp.bellstocks.tech", "custom_domain": true }],
+  "workers_dev": true,
+  // RPC_URL is an optional secret. Without it Outcry reads the public chain RPC, then bellstocks.tech/rpc.
+  "ratelimits": [
+    { "name": "CALLS", "namespace_id": "46630101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "TICKETS", "namespace_id": "46630102", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "Usage" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Usage"] }],
+  "observability": { "enabled": true }
+}

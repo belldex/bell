@@ -1,7 +1,7 @@
 {
   "name": "bell-outcry",
-  "version": "0.1.0",
-  "description": "BELL Outcry: read-only MCP server for BELL pools on Robinhood Chain. Holds no key.",
+  "version": "1.0.0",
+  "description": "BELL Outcry: ask BELL whether a trade will fill and get unsigned transactions to sign yourself",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -9,6 +9,7 @@
   },
   "exports": {
     ".": "./src/server.mjs",
+    "./client": "./src/client.mjs",
     "./lens": "./src/bell-lens.mjs"
   },
   "files": [
@@ -18,7 +19,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.10"
   },
   "repository": {
     "type": "git",

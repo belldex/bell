@@ -8,7 +8,7 @@
   },
   "scripts": {
     "check": "pnpm test:unit && pnpm test:reference && pnpm policy:check && pnpm compile:solidity && pnpm test:contracts && pnpm abi:check && pnpm abi:selectors && pnpm --filter @bell/domain check && pnpm --filter @bell/protocol check && pnpm test:runtime:portable && pnpm test:workers && pnpm build:worker && pnpm evidence:check && pnpm check:secrets",
-    "test:unit": "node --test packages/domain/test/*.test.mjs packages/protocol/test/*.test.mjs packages/outcry/test/*.test.mjs scripts/discovery/*.test.mjs scripts/evidence/*.test.mjs scripts/tooling/*.test.mjs scripts/deploy/*.test.mjs scripts/nest/*.test.mjs apps/web/test/*.test.mjs",
+    "test:unit": "node --test packages/domain/test/*.test.mjs packages/protocol/test/*.test.mjs packages/outcry/test/*.test.mjs workers/outcry/test/*.test.mjs scripts/discovery/*.test.mjs scripts/evidence/*.test.mjs scripts/tooling/*.test.mjs scripts/deploy/*.test.mjs scripts/nest/*.test.mjs apps/web/test/*.test.mjs",
     "test:domain": "pnpm --filter @bell/domain test",
     "test:contracts": "pnpm exec forge test --root contracts",
     "test:invariants": "node scripts/tooling/blocked-command.mjs test:invariants EVM-invariant-suite-not-implemented",

@@ -4,14 +4,14 @@ import { OutcryError } from './errors.mjs';
 export const amount = (raw, decimals) => ({ raw: String(raw), decimals, value: formatUnits(BigInt(raw), decimals) });
 
 /** A decimal string to the token's smallest unit, with nothing rounded away. */
-export function parseAmount(text, decimals) {
+export function parseAmount(text, decimals, field = 'amount_in') {
   const match = /^(\d{1,30})(?:\.(\d+))?$/.exec(String(text).trim());
-  if (!match) throw new OutcryError('INVALID_INPUT', 'amount_in must be a plain decimal number, such as "5" or "0.25".');
+  if (!match) throw new OutcryError('INVALID_INPUT', `${field} must be a plain decimal number, such as "5" or "0.25".`);
   const fraction = match[2] ?? '';
-  if (fraction.length > decimals) throw new OutcryError('INVALID_INPUT', `This token has ${decimals} decimals; amount_in has ${fraction.length}.`);
+  if (fraction.length > decimals) throw new OutcryError('INVALID_INPUT', `This token has ${decimals} decimals; ${field} has ${fraction.length}.`);
   const raw = BigInt(match[1] + fraction.padEnd(decimals, '0'));
-  if (raw === 0n) throw new OutcryError('INVALID_INPUT', 'amount_in must be more than zero.');
-  if (raw >= 1n << 127n) throw new OutcryError('INVALID_INPUT', 'amount_in is too large.');
+  if (raw === 0n) throw new OutcryError('INVALID_INPUT', `${field} must be more than zero.`);
+  if (raw >= 1n << 127n) throw new OutcryError('INVALID_INPUT', `${field} is too large.`);
   return raw;
 }
 

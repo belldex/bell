@@ -13,6 +13,7 @@ import directory from './pools.json';
 import depth from './depth.json';
 import lens from './lens.json';
 import fork from './lens-fork-summary.json';
+import outcry from './outcry.json';
 
 const EXPLORER = 'https://robinhoodchain.blockscout.com';
 const listedPools = [...directory.pools, ...depth.pools.filter(p => p.stack === 'v7.1')];
@@ -35,6 +36,7 @@ const SECTIONS = [
   { id: 'top', label: 'Integrate', desc: 'Both BELL pool directories.' },
   { id: 'try', label: 'Ask the Lens', desc: 'A live quote, straight from the chain.' },
   { id: 'sdk', label: 'SDK', desc: 'One file, needs viem.' },
+  { id: 'agents', label: 'AI agents', desc: 'Outcry, the MCP server.' },
   { id: 'why', label: 'Refusals', desc: 'Why a swap can be refused.' },
   { id: 'depth', label: 'Depth', desc: 'How much it takes to move each price.' },
   { id: 'pools', label: 'Pools', desc: 'Every pool the Lens lists.' },
@@ -50,6 +52,20 @@ const REFUSALS = [
   ['PricePathRejected', '0x357511e3', 'The swap would move the price further than the session allows.'],
   ['PoolNotBound', '0xbe8b8507', 'The pool id is not listed in the Lens.'],
 ];
+
+const OUTCRY = 'claude mcp add --transport http bell-outcry https://mcp.bellstocks.tech/mcp';
+
+const OUTCRY_TOOLS = [
+  ['outcry_session', 'Is the market open, and when does it change?'],
+  ['outcry_pools', 'Which pools exist and which take swaps now?'],
+  ['outcry_quote', 'What would this trade give, or why is it refused?'],
+  ['outcry_will_it_fill', 'Would it go through from this address?'],
+  ['outcry_depth', 'How much moves the price?'],
+  ['outcry_auction', 'Where do the Opening and Closing Bell stand?'],
+  ['outcry_nest', 'What does this Nest hold?'],
+  ['outcry_proofs', 'Which contracts and transactions back this?'],
+  ['outcry_ticket', 'The unsigned transaction, already simulated.'],
+] as const;
 
 const CODE = `import { createPublicClient, http } from 'viem';
 import { listPools, quoteExactIn } from './bell-lens.mjs';
@@ -133,6 +149,39 @@ export function IntegratePage() {
               <a className="up-btn" href="/integrate/bell-unified-lens.abi.json" target="_blank" rel="noreferrer">ABI</a>
               <a className="up-btn" href="/integrations/">Per-pool integration pack</a>
             </div>
+          </div>
+        </section>
+
+        <section className="up-sec" id="agents">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>Let an AI agent ask</h2></div>
+            <p className="up-sec__lede">BELL Outcry is an MCP server. An agent asks what the market is doing and whether a trade will fill, then gets an unsigned transaction to sign with its own wallet. Outcry holds no key and sends nothing.</p>
+            <CopyCommand command={OUTCRY} />
+            <div className="up-actions" style={{ margin: '24px 0 24px' }}>
+              <a className="up-btn up-btn--solid" href="/outcry/skill.md">skill.md</a>
+              <a className="up-btn" href="https://github.com/belldex/bell/tree/main/packages/outcry" target="_blank" rel="noreferrer">Source</a>
+              <a className="up-btn" href="https://mcp.bellstocks.tech/stats" target="_blank" rel="noreferrer">Calls per day</a>
+              <a className="up-btn" href="https://github.com/belldex/bell/blob/main/evidence/outcry/claims.json" target="_blank" rel="noreferrer">Test results</a>
+            </div>
+            <div className="up-table">
+              <table>
+                <thead><tr><th>TOOL</th><th>ANSWERS</th></tr></thead>
+                <tbody>
+                  {OUTCRY_TOOLS.map(([name, answers]) => (
+                    <tr key={name}><td><code>{name}</code></td><td>{answers}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="up-claims" style={{ marginTop: 24 }}>
+              {outcry.claims.map((c) => (
+                <article className="up-claim" key={c.id}>
+                  <span className="up-claim__id">{c.id} · {c.verdict}</span>
+                  <p>{c.title}</p>
+                </article>
+              ))}
+            </div>
+            <p className="up-fine depth__note">TESTED ON MAINNET HISTORY AND LOCAL FORKS. NOTHING WAS SENT TO MAINNET BY THE TESTS.</p>
           </div>
         </section>
 

@@ -1,6 +1,6 @@
 import { decodeAbiParameters, decodeErrorResult, parseAbi } from 'viem';
 import { REASONS } from './bell-lens.mjs';
-import { ROUTER_ERRORS_ABI } from './abi.mjs';
+import { ERRORS_ABI } from './abi.mjs';
 
 export class OutcryError extends Error {
   constructor(code, message) {
@@ -29,10 +29,20 @@ const PLAIN = {
   InvalidNonce: 'The router nonce is not the next one for this sender.',
   ConfigMismatch: 'The pool configuration is not the one expected.',
   SafeERC20FailedOperation: 'The token transfer failed: check balance and allowance.',
+  AuctionNotOpen: 'The auction is not taking this step right now; outcry_auction shows its stage and times.',
+  OrderTooSmall: 'The order is below the auction minimum.',
+  OutOfBand: 'The limit price is outside the allowed band around the reference price.',
+  BookFull: 'The auction has no room for another order in this cycle.',
+  NotOrderOwner: 'That order belongs to another address.',
+  AlreadyCancelled: 'That order was already cancelled or claimed.',
+  AlreadyClaimed: 'There is nothing left to claim for that order.',
+  NotFinalized: 'That cycle has not settled yet.',
+  NoReference: 'The auction has no fresh reference price to accept an order against.',
 };
 
 const EXTRA = parseAbi(['error Error(string)', 'error ERC20InsufficientBalance(address,uint256,uint256)', 'error ERC20InsufficientAllowance(address,uint256,uint256)']);
 const WRAPPED = '0x90bfb865'; // Uniswap v4 WrappedError(address target, bytes4 selector, bytes reason, bytes details)
+const QUOTER_WRAPPED = '0x6190b2b0'; // Uniswap v4 Quoter UnexpectedRevertBytes(bytes revertData)
 
 export function explain(name) {
   return PLAIN[name] ?? (name ? `The contract refused with ${name}.` : 'The contract refused without a reason.');
@@ -42,6 +52,10 @@ export function explain(name) {
 export function decodeRevert(data) {
   if (!data || data.length < 10) return { selector: null, name: null, message: explain(null) };
   let inner = data;
+  if (inner.startsWith(QUOTER_WRAPPED)) {
+    [inner] = decodeAbiParameters([{ type: 'bytes' }], `0x${inner.slice(10)}`);
+    if (!inner || inner.length < 10) return { selector: null, name: null, message: explain(null) };
+  }
   if (inner.startsWith(WRAPPED)) {
     const [, , reason] = decodeAbiParameters([{ type: 'address' }, { type: 'bytes4' }, { type: 'bytes' }, { type: 'bytes' }], `0x${inner.slice(10)}`);
     inner = reason;
@@ -52,7 +66,7 @@ export function decodeRevert(data) {
   let detail = '';
   if (!name) {
     try {
-      const decoded = decodeErrorResult({ abi: [...ROUTER_ERRORS_ABI, ...EXTRA], data: inner });
+      const decoded = decodeErrorResult({ abi: [...ERRORS_ABI, ...EXTRA], data: inner });
       name = decoded.errorName;
       if (name === 'Error') detail = String(decoded.args[0]);
     } catch {

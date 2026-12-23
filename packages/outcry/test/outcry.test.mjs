@@ -96,7 +96,24 @@ test('bad input is refused with a code, before or after the chain is asked', asy
   assert.equal(JSON.parse(answer.content[0].text).error.code, 'INVALID_INPUT');
 });
 
-test('over stdio the server lists eight read-only tools and reports an unreachable chain', async () => {
+test('a ticket is refused before the chain is read when the sender has not declared eligibility', async () => {
+  const ticket = allTools({ client: {} }).find((tool) => tool.name === 'outcry_ticket');
+  const sender = '0x6C3659988bd5f9E94F927B3FD7d0Ee3746f8d399';
+  for (const action of ['swap', 'auction_order', 'nest_pay']) {
+    const answer = await callTool(ticket, { action, sender });
+    assert.equal(JSON.parse(answer.content[0].text).error.code, 'ELIGIBILITY_NOT_CONFIRMED', action);
+  }
+});
+
+test('the call observer hears the tool and the outcome, never the arguments', async () => {
+  const seen = [];
+  const nest = allTools({ client: {} }).find((tool) => tool.name === 'outcry_nest');
+  await callTool(nest, { owner: 'secret-owner' }, (call) => seen.push(call));
+  assert.deepEqual(Object.keys(seen[0]).sort(), ['block', 'error', 'ms', 'tool']);
+  assert.equal(seen[0].error, 'INVALID_INPUT');
+});
+
+test('over stdio the server lists nine read-only tools and reports an unreachable chain', async () => {
   const child = spawn(process.execPath, [at('../bin/outcry.mjs')], { env: { ...process.env, OUTCRY_RPC_URL: 'http://127.0.0.1:9/SECRETKEY' } });
   const replies = new Map();
   let buffer = '';
@@ -123,7 +140,7 @@ test('over stdio the server lists eight read-only tools and reports an unreachab
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const { tools } = (await reply(2)).result;
     assert.deepEqual(tools.map((tool) => tool.name), [
-      'outcry_session', 'outcry_pools', 'outcry_quote', 'outcry_will_it_fill', 'outcry_depth', 'outcry_auction', 'outcry_nest', 'outcry_proofs',
+      'outcry_session', 'outcry_pools', 'outcry_quote', 'outcry_will_it_fill', 'outcry_depth', 'outcry_auction', 'outcry_nest', 'outcry_proofs', 'outcry_ticket',
     ]);
     for (const tool of tools) {
       assert.match(tool.name, /^[a-zA-Z0-9_-]{1,128}$/);

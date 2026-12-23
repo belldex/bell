@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Calls every read tool against mainnet and prints what an agent would get. Reads only.
+ * Calls every tool against mainnet and prints what an agent would get. Nothing is signed or sent.
  *   OUTCRY_RPC_URL=... node scripts/live-check.mjs [--block N] [--sender 0x..] [--owner 0x..]
  * --block pins every tool to a past block (needs an RPC that keeps old state), e.g. one when the pool was open.
  */
@@ -26,6 +26,8 @@ const calls = [
   ['outcry_auction', { ticker: 'NVDA' }],
   ['outcry_nest', { owner }],
   ['outcry_proofs', { module: 'nest' }],
+  ['outcry_quote', { token_in: 'USDG', token_out: 'NVDA', amount_out: '0.001' }],
+  ['outcry_ticket', { action: 'nest_pay', owner, sender: owner, amount_in: '0.1', eligibility_confirmed: true }],
   ['outcry_quote', { token_in: 'USDG', token_out: 'DOGE', amount_in: '1' }],
 ];
 

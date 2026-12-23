@@ -1,0 +1,136 @@
+{
+  "module": "outcry",
+  "version": "1.0.0",
+  "chainId": 4663,
+  "ranAt": "2026-12-23T05:09:39.531Z",
+  "method": "Mainnet history and local Anvil forks of it. Nothing was sent to mainnet.",
+  "claims": [
+    {
+      "id": "C1",
+      "title": "Outcry contains no signer and no private key",
+      "verdict": "PASS",
+      "files_scanned": 21,
+      "files_with_signer_code": 0
+    },
+    {
+      "id": "C2",
+      "title": "outcry_quote equals what the router pays at the same block, to the wei",
+      "verdict": "PASS",
+      "sampled": 100,
+      "matched": 100,
+      "blocks": 10,
+      "buys": 50,
+      "mismatches": []
+    },
+    {
+      "id": "C3",
+      "title": "outcry_will_it_fill refuses every trade that reverts, with the same reason",
+      "verdict": "PASS",
+      "reverting_trades": 105,
+      "same_refusal": 105,
+      "by_kind": {
+        "cap": {
+          "cases": 40,
+          "reasons": [
+            "TradeCapExceeded"
+          ]
+        },
+        "closed_or_unrefreshed": {
+          "cases": 40,
+          "reasons": [
+            "PolicyBlocked"
+          ]
+        },
+        "hook_paused": {
+          "cases": 5,
+          "reasons": [
+            "0xc0e114d4"
+          ]
+        },
+        "pool_paused": {
+          "cases": 5,
+          "reasons": [
+            "PolicyBlocked"
+          ]
+        },
+        "asset_paused": {
+          "cases": 5,
+          "reasons": [
+            "PolicyBlocked"
+          ]
+        },
+        "auction_hold": {
+          "cases": 10,
+          "reasons": [
+            "AuctionActive"
+          ]
+        }
+      },
+      "differences": []
+    },
+    {
+      "id": "C4",
+      "title": "Every ticket runs without revert, at its own block and when signed and sent",
+      "verdict": "PASS",
+      "tickets": 34,
+      "built": 34,
+      "executed_on_fork": 34,
+      "actions": [
+        "swap",
+        "nest_pay",
+        "auction_order",
+        "auction_cancel",
+        "auction_claim"
+      ],
+      "failures": []
+    },
+    {
+      "id": "C5",
+      "title": "A swap ticket used after its deadline fails and moves no funds",
+      "verdict": "PASS",
+      "cases": [
+        {
+          "ttl_seconds": 30,
+          "reverted": true,
+          "deadline_expired": true,
+          "funds_moved": false
+        },
+        {
+          "ttl_seconds": 180,
+          "reverted": true,
+          "deadline_expired": true,
+          "funds_moved": false
+        },
+        {
+          "ttl_seconds": 600,
+          "reverted": true,
+          "deadline_expired": true,
+          "funds_moved": false
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "title": "An approval is never more than the trade may take",
+      "verdict": "PASS",
+      "approvals_checked": 224,
+      "over_the_trade": 0
+    },
+    {
+      "id": "C7",
+      "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 22",
+      "verdict": "PASS",
+      "window": "every session change from the pool listing (Dec 17, 2026) to Dec 22: four trading days and one weekend",
+      "checks": 33,
+      "matched": 33,
+      "sessions_seen": [
+        "OVERNIGHT",
+        "PRE",
+        "REGULAR",
+        "POST",
+        "CLOSED"
+      ],
+      "differences": []
+    }
+  ]
+}

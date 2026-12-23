@@ -5,11 +5,12 @@ import { HOOK, LENS, USDG } from './addresses.mjs';
 import { OutcryError } from './errors.mjs';
 import { parseAddress } from './format.mjs';
 
-const tokenCache = new WeakMap();
+// A token's name and decimals never change, and neither does a pool's key, so each is read once.
+const tokenCache = new Map();
+const keyCache = new Map();
 
-async function token(client, address, blockNumber) {
-  let cache = tokenCache.get(client);
-  if (!cache) tokenCache.set(client, (cache = new Map()));
+export async function token(client, address, blockNumber) {
+  const cache = tokenCache;
   if (!cache.has(address)) {
     const [symbol, decimals] = await Promise.all([
       client.readContract({ address, abi: erc20Abi, functionName: 'symbol', blockNumber }),
@@ -25,10 +26,11 @@ export async function listMarkets(client, blockNumber) {
   const ids = await client.readContract({ ...lens, functionName: 'listPools' });
   return Promise.all(ids.map(async (poolId) => {
     const [key, config, info] = await Promise.all([
-      client.readContract({ address: HOOK, abi: HOOK_ABI, functionName: 'poolKey', args: [poolId], blockNumber }),
+      keyCache.get(poolId) ?? client.readContract({ address: HOOK, abi: HOOK_ABI, functionName: 'poolKey', args: [poolId], blockNumber }),
       client.readContract({ ...lens, functionName: 'config', args: [poolId] }),
       client.readContract({ ...lens, functionName: 'getPoolInfo', args: [poolId] }),
     ]);
+    keyCache.set(poolId, key);
     const tokens = await Promise.all([token(client, key.currency0, blockNumber), token(client, key.currency1, blockNumber)]);
     const usdgIndex = tokens[0].address.toLowerCase() === USDG.toLowerCase() ? 0 : 1;
     return {
@@ -42,6 +44,7 @@ export async function listMarkets(client, blockNumber) {
       tickSpacing: Number(config.tickSpacing),
       poolManager: config.poolManager,
       auction: info[2] ? info[3] : null,
+      stockAssetId: usdgIndex === 0 ? config.asset1 : config.asset0,
     };
   }));
 }

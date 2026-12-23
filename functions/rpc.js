@@ -8,6 +8,8 @@ const READS = new Set([
   'eth_blockNumber', 'eth_call', 'eth_chainId', 'eth_estimateGas', 'eth_feeHistory', 'eth_gasPrice', 'eth_getBalance',
   'eth_getBlockByHash', 'eth_getBlockByNumber', 'eth_getCode', 'eth_getTransactionByHash', 'eth_getTransactionCount',
   'eth_getTransactionReceipt', 'eth_maxPriorityFeePerGas', 'net_version',
+  // Runs calls and returns what they would do. Outcry builds its tickets with it; nothing is stored or sent.
+  'eth_simulateV1',
 ]);
 
 const refuse = (status, message) => Response.json({ error: message }, { status });

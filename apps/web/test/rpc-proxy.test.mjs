@@ -23,7 +23,7 @@ test('the RPC door refuses anything that is not a read', async (t) => {
   assert.equal((await onRequestPost({ request: foreign, env: {} })).status, 403);
   assert.equal(forwarded.length, 0);
 
-  const answer = await post([call('eth_chainId'), call('eth_call')], { PERPS_RPC_UPSTREAM: 'https://upstream.example' });
+  const answer = await post([call('eth_chainId'), call('eth_simulateV1')], { PERPS_RPC_UPSTREAM: 'https://upstream.example' });
   assert.equal(answer.status, 200);
   assert.equal(forwarded[0][0], 'https://upstream.example');
   assert.equal(forwarded[0][1].length, 2);

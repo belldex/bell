@@ -1,0 +1,52 @@
+{
+  "ranAt": "2026-12-23T05:09:39.532Z",
+  "claims": [
+    {
+      "id": "C1",
+      "title": "Outcry contains no signer and no private key",
+      "verdict": "PASS"
+    },
+    {
+      "id": "C2",
+      "title": "outcry_quote equals what the router pays at the same block, to the wei",
+      "verdict": "PASS"
+    },
+    {
+      "id": "C3",
+      "title": "outcry_will_it_fill refuses every trade that reverts, with the same reason",
+      "verdict": "PASS"
+    },
+    {
+      "id": "C4",
+      "title": "Every ticket runs without revert, at its own block and when signed and sent",
+      "verdict": "PASS"
+    },
+    {
+      "id": "C5",
+      "title": "A swap ticket used after its deadline fails and moves no funds",
+      "verdict": "PASS"
+    },
+    {
+      "id": "C6",
+      "title": "An approval is never more than the trade may take",
+      "verdict": "PASS"
+    },
+    {
+      "id": "C7",
+      "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 22",
+      "verdict": "PASS"
+    }
+  ],
+  "quotes": {
+    "id": "C2",
+    "title": "outcry_quote equals what the router pays at the same block, to the wei",
+    "verdict": "PASS",
+    "sampled": 100,
+    "matched": 100,
+    "blocks": 10,
+    "buys": 50,
+    "mismatches": []
+  },
+  "refusals": 105,
+  "tickets": 34
+}
