@@ -1,7 +1,7 @@
 // The HTTP face of Outcry: origin check, limits and body size first, then the MCP handler.
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { createServer, VERSION } from 'bell-outcry';
-import { createReadClient } from 'bell-outcry/client';
+import { createReadClient, PUBLIC_RPC, SITE_RPC } from 'bell-outcry/client';
 
 const SITE = 'https://bellstocks.tech';
 export const MAX_BODY = 16_384;
@@ -14,6 +14,14 @@ const cors = (origin) => (origin
     vary: 'origin',
   }
   : {});
+
+// BELL's read door answers much faster than the public RPC, but its quota also serves the site's pages. So it goes first only
+// for the first calls of each minute; after that the public RPC goes first. Each is the other's fallback.
+async function chainFor(env) {
+  if (env.RPC_URL) return createReadClient(env.RPC_URL.split(','));
+  const fast = !env.FAST || (await env.FAST.limit({ key: 'all' })).success;
+  return createReadClient(fast ? [SITE_RPC, PUBLIC_RPC] : [PUBLIC_RPC, SITE_RPC]);
+}
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 
@@ -50,8 +58,7 @@ export async function handle(request, env, ctx, { client } = {}) {
     console.log(JSON.stringify({ tool, block, ms, error }));
     if (!monitor) ctx.waitUntil(usage(env).record(tool, Boolean(error)));
   };
-  // A keyed RPC can be given as the RPC_URL secret; without one, the public RPC serves, and BELL's own read door behind it.
-  const chain = client ?? createReadClient(env.RPC_URL || undefined);
+  const chain = client ?? await chainFor(env);
   const mcp = createMcpHandler(() => createServer({ client: chain, onCall }), { legacy: 'stateless', responseMode: 'json', maxRequestBodySize: MAX_BODY });
   const response = await mcp.fetch(new Request(request.url, { method: request.method, headers: request.headers, body }));
   const out = new Headers(response.headers);

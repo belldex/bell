@@ -49,7 +49,9 @@ await check('endpoint answers', async () => {
 
 await check('session is readable', async () => {
   const { pools } = await call('outcry_session', {});
-  if (!pools.length || pools[0].session === 'UNKNOWN') throw new Error('the calendar gives no session');
+  if (!pools.length) throw new Error('no pool is listed');
+  // UNKNOWN is a truthful answer about the chain, not a fault of the server: nobody has activated the calendar interval for now.
+  if (pools[0].session === 'UNKNOWN') warnings.push('the on-chain calendar has no active interval for NVDA');
   if (pools[0].swaps_accepted === false) warnings.push(`swaps are refused: ${pools[0].blocked_reason ?? pools[0].session}`);
   return pools[0].session;
 });

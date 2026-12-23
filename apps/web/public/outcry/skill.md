@@ -64,6 +64,7 @@ Amounts are decimal strings in token units (`"5"` is 5 USDG). Every answer names
 
 - `TradeCapExceeded`: the input is above the per-trade limit; use `max_in` or less.
 - `PolicyBlocked`: market hours, a halt, or a pool still waiting for its checkpoint after a session change.
+- Session `UNKNOWN`: the on-chain calendar has no active interval for this moment, so the pool refuses swaps until someone activates it.
 - A refusal is a normal answer, not a failure of the server.
 - Calls are limited per address: 60 a minute, tickets 20 a minute.
 - Daily call counts per tool: https://mcp.bellstocks.tech/stats
