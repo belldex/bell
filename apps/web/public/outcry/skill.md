@@ -22,7 +22,7 @@ claude mcp add --transport http bell-outcry https://mcp.bellstocks.tech/mcp
 On your own machine, over stdio (Node 20.10 or newer):
 
 ```bash
-npx -y https://github.com/belldex/bell/releases/download/outcry-v1.0.0/bell-outcry-1.0.0.tgz
+npx -y bell-outcry
 ```
 
 The local server reads the public RPC. Set `OUTCRY_RPC_URL` to use your own; `outcry_will_it_fill` and `outcry_ticket` need an RPC with `eth_simulateV1`.

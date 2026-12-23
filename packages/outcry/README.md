@@ -17,7 +17,7 @@ In the [MCP Registry](https://registry.modelcontextprotocol.io) it is `tech.bell
 On your own machine, with Node 20.10+:
 
 ```bash
-npx -y https://github.com/belldex/bell/releases/download/outcry-v1.0.0/bell-outcry-1.0.0.tgz
+npx -y bell-outcry
 ```
 
 From a clone: `pnpm install`, then `node packages/outcry/bin/outcry.mjs`.
