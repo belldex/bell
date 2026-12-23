@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
  * Proves Outcry's claims against mainnet history, on local Anvil forks. Nothing is signed or sent to mainnet.
- *   OUTCRY_FORK_URL=<archive RPC> node scripts/claims.mjs [--only 2,3] [--anvil path/to/anvil] [--until ISO time] [--dry-run]
+ *   OUTCRY_FORK_URL=<archive RPC> node scripts/claims.mjs [--only 2,3] [--anvil path/to/anvil] [--until ISO time] [--tx hash] [--dry-run]
+ *   Claim 8 is checked only on request: OUTCRY_FORK_URL=<mainnet RPC> node scripts/claims.mjs --only 8 --tx <hash of the outside swap>
  * Writes evidence/outcry/claims.json.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { createPublicClient, decodeFunctionResult, encodeAbiParameters, encodeFunctionData, erc20Abi, formatUnits, http, keccak256, parseAbi, toHex } from 'viem';
+import { createPublicClient, decodeFunctionData, decodeFunctionResult, encodeAbiParameters, encodeFunctionData, erc20Abi, formatUnits, http, keccak256, parseAbi, toHex } from 'viem';
 import { CALENDAR_ABI, HOOK_ABI, LENS_ABI, ROUTER_ABI } from '../src/abi.mjs';
 import { CLOSING_AUCTIONS, HOOK, LENS, ROUTER, USDG } from '../src/addresses.mjs';
 import { createReadClient } from '../src/client.mjs';
@@ -431,6 +432,46 @@ async function claim7() {
     });
 }
 
+// Claim 8 is the one the team cannot make itself: a wallet it does not control sends the swap. The team's wallets are the list the
+// activity page uses, plus the keeper and test wallets below.
+const TEAM = [
+  ...JSON.parse(readFileSync(at('../../../config/integrations/team-wallets.json'), 'utf8')).wallets.map((w) => w.address),
+  '0x14B71d1BA5dE1e718B1f1e05c8ec0333FE1d0079',
+  '0x072f9d4165DccBD9172023601d07bCE2FCF37072',
+  '0xF6e272FBF862AE055949C61BC41E6395dfE20841',
+  '0xb986a0A77a0df4A77659A63f719349E07b6C3b03',
+  '0xaBd42eb3a8C1AB9B0Bb06f33a133B90bc71F2715',
+  '0x2832CAB926eF3ae1093Aa37943e7082c1635B3b6',
+  '0xbF7D95961719e9dD20079E1929218aff6d69376e',
+  '0xB1D20ac3304499cE49c52A695c6051eDc6E3c102',
+  '0x52Fc50E9e1aea66260a4816488b54a41A04664a2',
+  '0xa5f3C4B63C974912f09f54d357a6Cf405968B7f1',
+  '0x6C8bAF28eA08DD00A1A64EE350167A70A7b3E98a',
+  '0x0c7c000000000000000000000000000000000001',
+].map((a) => a.toLowerCase());
+
+async function claim8() {
+  const hash = flag('tx');
+  if (!hash) throw new Error('Claim 8 needs --tx <hash of the outside swap>.');
+  const [tx, receipt] = await Promise.all([upstream.getTransaction({ hash }), upstream.getTransactionReceipt({ hash })]);
+  const sender = tx.from.toLowerCase();
+  let call = null;
+  try { call = decodeFunctionData({ abi: ROUTER_ABI, data: tx.input }); } catch { /* not a router call */ }
+  const routerSwapCall = tx.to?.toLowerCase() === ROUTER.toLowerCase() && call?.functionName === 'swap';
+  const TRANSFER = keccak256(toHex('Transfer(address,address,uint256)'));
+  const moved = (token, position) => receipt.logs
+    .filter((log) => log.address.toLowerCase() === token.toLowerCase() && log.topics[0] === TRANSFER && `0x${log.topics[position].slice(26)}` === sender)
+    .reduce((sum, log) => sum + BigInt(log.data), 0n);
+  const [paidUsdg, paidNvda, gotUsdg, gotNvda] = [moved(USDG, 1), moved(NVDA, 1), moved(USDG, 2), moved(NVDA, 2)];
+  const traded = (paidUsdg > 0n && gotNvda > 0n) || (paidNvda > 0n && gotUsdg > 0n);
+  record('C8', 'A wallet the team does not control swaps on mainnet from an Outcry ticket', receipt.status === 'success' && routerSwapCall && traded && !TEAM.includes(sender), {
+    tx: hash, block: Number(receipt.blockNumber), sender: tx.from, team_wallet: TEAM.includes(sender), router_swap: routerSwapCall,
+    paid: paidUsdg > 0n ? `${formatUnits(paidUsdg, 6)} USDG` : `${formatUnits(paidNvda, 18)} NVDA`,
+    received: gotNvda > 0n ? `${formatUnits(gotNvda, 18)} NVDA` : `${formatUnits(gotUsdg, 6)} USDG`,
+    ticket_origin: 'as reported by the sender: the chain does not show which tool built a transaction',
+  });
+}
+
 try {
   if (only.has(1)) claim1();
   const needFork = [2, 3, 4, 5, 6].some((n) => only.has(n));
@@ -441,20 +482,21 @@ try {
   if (only.has(4) || only.has(6)) await claims456(blocks);
   if (only.has(5)) await claim5(blocks);
   if (only.has(7)) await claim7();
+  if (only.has(8)) await claim8();
 } finally {
   stopFork();
 }
 
 if (process.argv.includes('--dry-run')) {
   console.log(JSON.stringify(results, (k, v) => (typeof v === 'bigint' ? String(v) : v), 2));
-  process.exit(0);
+} else {
+  mkdirSync(at('../../../evidence/outcry'), { recursive: true });
+  const file = at('../../../evidence/outcry/claims.json');
+  let previous = {};
+  try { previous = Object.fromEntries(JSON.parse(readFileSync(file, 'utf8')).claims.map((c) => [c.id, c])); } catch { /* first run */ }
+  const merged = Object.values({ ...previous, ...results }).sort((a, b) => a.id.localeCompare(b.id));
+  writeFileSync(file, `${JSON.stringify({ module: 'outcry', version: VERSION, chainId: 4663, ranAt: new Date().toISOString(), method: 'Mainnet history and local Anvil forks of it. Nothing was sent to mainnet.', claims: merged }, (k, v) => (typeof v === 'bigint' ? String(v) : v), 2)}\n`);
+  writeFileSync(at('../../../apps/web/components/integrate/outcry.json'), `${JSON.stringify({ ranAt: new Date().toISOString(), claims: merged.map(({ id, title, verdict, tx }) => ({ id, title, verdict, ...(tx ? { tx } : {}) })), quotes: merged.find((c) => c.id === 'C2'), refusals: merged.find((c) => c.id === 'C3')?.reverting_trades, tickets: merged.find((c) => c.id === 'C4')?.tickets }, null, 2)}\n`);
+  console.log(`\n${merged.filter((c) => c.verdict === 'PASS').length}/${merged.length} PASS -> evidence/outcry/claims.json`);
+  process.exit(merged.every((c) => c.verdict === 'PASS') ? 0 : 1);
 }
-mkdirSync(at('../../../evidence/outcry'), { recursive: true });
-const file = at('../../../evidence/outcry/claims.json');
-let previous = {};
-try { previous = Object.fromEntries(JSON.parse(readFileSync(file, 'utf8')).claims.map((c) => [c.id, c])); } catch { /* first run */ }
-const merged = Object.values({ ...previous, ...results }).sort((a, b) => a.id.localeCompare(b.id));
-writeFileSync(file, `${JSON.stringify({ module: 'outcry', version: VERSION, chainId: 4663, ranAt: new Date().toISOString(), method: 'Mainnet history and local Anvil forks of it. Nothing was sent to mainnet.', claims: merged }, (k, v) => (typeof v === 'bigint' ? String(v) : v), 2)}\n`);
-writeFileSync(at('../../../apps/web/components/integrate/outcry.json'), `${JSON.stringify({ ranAt: new Date().toISOString(), claims: merged.map(({ id, title, verdict }) => ({ id, title, verdict })), quotes: merged.find((c) => c.id === 'C2'), refusals: merged.find((c) => c.id === 'C3')?.reverting_trades, tickets: merged.find((c) => c.id === 'C4')?.tickets }, null, 2)}\n`);
-console.log(`\n${merged.filter((c) => c.verdict === 'PASS').length}/${merged.length} PASS -> evidence/outcry/claims.json`);
-process.exit(merged.every((c) => c.verdict === 'PASS') ? 0 : 1);

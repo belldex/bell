@@ -60,6 +60,19 @@ Amounts are decimal strings in token units (`"5"` is 5 USDG). Every answer names
 4. Show the `summary` of the ticket to the person. Sign and send the `transactions` in order with their wallet.
 5. A swap ticket stops working at its deadline. Ask for a new one rather than reusing it, and keep one open swap ticket per sender.
 
+## A whole swap in one file
+
+[swap-example.mjs](https://bellstocks.tech/outcry/swap-example.mjs) asks for a swap ticket, checks it, signs it with your own key and sends it. It runs on your machine; Outcry never sees the key.
+
+```bash
+curl -O https://bellstocks.tech/outcry/swap-example.mjs
+npm i viem
+AGENT_PRIVATE_KEY=0x... node swap-example.mjs --not-us-person          # shows the ticket
+AGENT_PRIVATE_KEY=0x... node swap-example.mjs --not-us-person --send   # sends it
+```
+
+Use a wallet of your own with a little ETH for gas and some USDG on Robinhood Chain. `--amount` is in USDG (default 1).
+
 ## Good to know
 
 - `TradeCapExceeded`: the input is above the per-trade limit; use `max_in` or less.

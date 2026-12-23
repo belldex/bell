@@ -159,6 +159,7 @@ export function IntegratePage() {
             <CopyCommand command={OUTCRY} />
             <div className="up-actions" style={{ margin: '24px 0 24px' }}>
               <a className="up-btn up-btn--solid" href="/outcry/skill.md">skill.md</a>
+              <a className="up-btn" href="/outcry/swap-example.mjs">Swap example</a>
               <a className="up-btn" href="https://github.com/belldex/bell/tree/main/packages/outcry" target="_blank" rel="noreferrer">Source</a>
               <a className="up-btn" href="https://mcp.bellstocks.tech/stats" target="_blank" rel="noreferrer">Calls per day</a>
               <a className="up-btn" href="https://github.com/belldex/bell/blob/main/evidence/outcry/claims.json" target="_blank" rel="noreferrer">Test results</a>
@@ -178,6 +179,7 @@ export function IntegratePage() {
                 <article className="up-claim" key={c.id}>
                   <span className="up-claim__id">{c.id} · {c.verdict}</span>
                   <p>{c.title}</p>
+                  {'tx' in c ? <a href={`https://robinhoodchain.blockscout.com/tx/${String(c.tx)}`} target="_blank" rel="noreferrer">Transaction</a> : null}
                 </article>
               ))}
             </div>
