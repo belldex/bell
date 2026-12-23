@@ -12,6 +12,8 @@ const REPO = "https://github.com/belldex/bell/blob/main";
 const PAY_TX = "0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e";
 const PAY2_TX = "0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b";
 const REG_TX = "0x283bfd6ede1bbb4d458d9c043a7028e9abd25a9280ebb901412c85a5b97030ca";
+const BATCH_TX = "0x87ebd251761e9c21d44cbd7005c10e20c1eb371e27e153254866cede261b4ca5";
+const BUY_TX = "0x856a8f67d7e7f922be0ac45277e980db5f40bb37f6769271483217410e60421e";
 const MACHINE = "0xddC69B799360bdFf98fADfF416386C6AB05D980A";
 const NEST = "0xEC31CECaB7D5B3D16c268c07Cf5055D555aDAd91";
 
@@ -35,7 +37,7 @@ const NODES = [
   { who: "Owner", line: "Lists the Nest", sub: "payment address + limits on the machine" },
   { who: "Machine 0xddC6…980A", line: "Pays 2 USDG", sub: "session key, gas from USDG credit" },
   { who: "Nest 0xEC31…Ad91", line: "Received +2 USDG", sub: "block 143737701 · BELL never holds it" },
-  { who: "Next on-chain close", line: "Buys by the plan", sub: "pending: checked after the close" },
+  { who: "Close · 23 Dec 2026", line: "Bought NVDA", sub: "0.06 USDG by the plan · team seller" },
 ] as const;
 
 const NEED = [
@@ -53,7 +55,7 @@ const COSTS = [
 ] as const;
 
 const LIMITS = [
-  ["Status", "Listed as LIVE on HEPH's Bazaar on the strength of a tested payment. HEPH has not checked a Nest buy made after it. The machine and the Nest in both payments belong to the BELL team: that proves the path works, not adoption by anyone outside the team."],
+  ["Status", "Listed as LIVE on HEPH's Bazaar on the strength of a tested payment. The Nest made a buy at the 23 Dec close; HEPH has not checked it. The machine, the Nest and the NVDA seller all belong to the BELL team: that proves the path works, not adoption by anyone outside the team."],
   ["Eligibility", "Not available to U.S. persons. Nest follows Robinhood stock token eligibility rules and is not offered to U.S. persons or in jurisdictions excluded by the token issuer."],
   ["Audit", "Not independently audited. HEPH's SDK is beta and its contracts are not externally audited, and the BELL tools here are not audited either. Start with a small amount."],
   ["Caps", "No BELL-side cap on this path. Your limits are the ones you set in HEPH. Nest's 5,000 USDG account cap is checked only when you deposit in Nest itself, not on a plain transfer."],
@@ -149,11 +151,16 @@ export function MachinesPage() {
               <div className="mc-big"><b>2.25</b><span>USDG</span><i /></div>
               <p className="mc-note">
                 Two payments from a HEPH machine into the owner&apos;s Nest: 2 USDG on 21 Dec 2026 (8:01 pm ET), then 0.25 USDG on 22 Dec (6:40 am ET). The machine and the Nest belong to the BELL team, so this shows the path works and nothing more.
-                BELL Nest is LIVE on HEPH&apos;s Bazaar, with the second payment as its proof transaction. The Nest buys at the next on-chain close by its plan.
+                BELL Nest is LIVE on HEPH&apos;s Bazaar, with the second payment as its proof transaction.
+              </p>
+              <p className="mc-note">
+                At the 23 Dec 2026 close (4:02 pm ET) the Nest bought 0.000429 NVDA for 0.06 USDG by its plan. The NVDA seller was also a BELL team wallet, so the machine, the Nest and the seller are all ours.
               </p>
               <div className="mc-links">
                 <a className="mc-btn mc-btn--solid" href={`${EXPLORER}/tx/${PAY_TX}`} target="_blank" rel="noreferrer">First payment</a>
                 <a className="mc-btn" href={`${EXPLORER}/tx/${PAY2_TX}`} target="_blank" rel="noreferrer">Second payment</a>
+                <a className="mc-btn" href={`${EXPLORER}/tx/${BATCH_TX}`} target="_blank" rel="noreferrer">Buy order</a>
+                <a className="mc-btn" href={`${EXPLORER}/tx/${BUY_TX}`} target="_blank" rel="noreferrer">NVDA buy</a>
                 <a className="mc-btn" href="https://www.hephfleet.tech/bazaar/bell-nest" target="_blank" rel="noreferrer">Bazaar listing</a>
                 <a className="mc-btn" href={`${EXPLORER}/address/${MACHINE}`} target="_blank" rel="noreferrer">Machine account</a>
                 <a className="mc-btn" href={`${EXPLORER}/tx/${REG_TX}`} target="_blank" rel="noreferrer">HEPH registration</a>

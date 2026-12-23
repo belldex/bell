@@ -37,6 +37,7 @@ const SECTIONS = [
   { id: 'try', label: 'Ask the Lens', desc: 'A live quote, straight from the chain.' },
   { id: 'sdk', label: 'SDK', desc: 'One file, needs viem.' },
   { id: 'agents', label: 'AI agents', desc: 'Outcry, the MCP server.' },
+  { id: 'machines', label: 'Machines', desc: 'A robot pays, its Nest buys.' },
   { id: 'why', label: 'Refusals', desc: 'Why a swap can be refused.' },
   { id: 'depth', label: 'Depth', desc: 'How much it takes to move each price.' },
   { id: 'pools', label: 'Pools', desc: 'Every pool the Lens lists.' },
@@ -65,6 +66,14 @@ const OUTCRY_TOOLS = [
   ['outcry_nest', 'What does this Nest hold?'],
   ['outcry_proofs', 'Which contracts and transactions back this?'],
   ['outcry_ticket', 'The unsigned transaction, already simulated.'],
+] as const;
+
+const MACHINE_PROOF = [
+  ['Machine registered at HEPH', 'The robot account is registered with its owner.', '0x283bfd6ede1bbb4d458d9c043a7028e9abd25a9280ebb901412c85a5b97030ca'],
+  ['First payment, 21 Dec', '2 USDG from the machine into the Nest.', '0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e'],
+  ['Second payment, 22 Dec', '0.25 USDG through the Bazaar listing.', '0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b'],
+  ['submitBatch, 23 Dec', 'The close router places the Nest buy order.', '0x87ebd251761e9c21d44cbd7005c10e20c1eb371e27e153254866cede261b4ca5'],
+  ['NVDA buy, 23 Dec', 'The Nest gets 0.000429 NVDA for 0.06 USDG at the close.', '0x856a8f67d7e7f922be0ac45277e980db5f40bb37f6769271483217410e60421e'],
 ] as const;
 
 const CODE = `import { createPublicClient, http } from 'viem';
@@ -184,6 +193,30 @@ export function IntegratePage() {
               ))}
             </div>
             <p className="up-fine depth__note">TESTED ON MAINNET HISTORY AND LOCAL FORKS. NOTHING WAS SENT TO MAINNET BY THE TESTS.</p>
+          </div>
+        </section>
+
+        <section className="up-sec" id="machines">
+          <div className="up-wrap">
+            <div className="up-sec__head"><h2>A machine that saves</h2></div>
+            <p className="up-sec__lede">A HEPH robot account paid USDG into its owner&apos;s BELL Nest, and the Nest bought NVDA at the 23 Dec close. The machine, the Nest and the NVDA seller all belong to the BELL team: this shows the path works, not that anyone outside the team uses it.</p>
+            <div className="up-table">
+              <table>
+                <thead><tr><th>STEP</th><th>WHAT HAPPENED</th><th>TRANSACTION</th></tr></thead>
+                <tbody>
+                  {MACHINE_PROOF.map(([step, what, tx]) => (
+                    <tr key={tx}>
+                      <td>{step}</td>
+                      <td>{what}</td>
+                      <td><a href={`${EXPLORER}/tx/${tx}`} target="_blank" rel="noreferrer">{short(tx)}</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="up-actions" style={{ margin: '24px 0 0' }}>
+              <a className="up-btn" href="/nest/machines/">Nest for Machines</a>
+            </div>
           </div>
         </section>
 
