@@ -6,7 +6,11 @@
  * explain why the keeper is not publishing instead of leaving a silent gap.
  */
 import { decodeAbiParameters, parseAbiParameters } from 'viem';
-import { runQuote, runTick } from './index.ts';
+import { refreshSharedPools, runQuote, runTick } from './index.ts';
+import { createPublicClient, createWalletClient, http } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { runAntKeeper } from './ant-keeper.mjs';
+import { activateCalendars, rpcUrls, scrub } from './v71-tick.mjs';
 
 const ALARM_INTERVAL_MS = 90_000;
 const HISTORY_LIMIT = 20;
@@ -40,6 +44,12 @@ export class KeeperState {
       log.push({ at, status: payload?.status ?? null, assets: payload?.assets ?? null });
       await this.ctx.storage.put('maintenanceLog', log.slice(-HISTORY_LIMIT));
       return Response.json({ ok: true, at });
+    }
+
+    // The cron handler's v7.1 work (see v71-tick.mjs). Only the handler reaches this path.
+    if (url.pathname === '/v71') {
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+      return Response.json(await this.v71(Number(url.searchParams.get('now')) || Math.floor(Date.now() / 1000)));
     }
 
     if (url.pathname === '/auction-settlement') {
@@ -124,6 +134,7 @@ export class KeeperState {
         lastResult: (await this.ctx.storage.get('lastResult')) ?? null,
         lastTickAt: (await this.ctx.storage.get('lastTickAt')) ?? null,
         history: (await this.ctx.storage.get('history')) ?? [],
+        lastV71: (await this.ctx.storage.get('lastV71')) ?? null,
         lastMaintenance: (await this.ctx.storage.get('lastMaintenance')) ?? null,
         maintenanceLog: (await this.ctx.storage.get('maintenanceLog')) ?? [],
         lastAuctionSettlement: (await this.ctx.storage.get('lastAuctionSettlement')) ?? null,
@@ -135,6 +146,39 @@ export class KeeperState {
       return Response.json(result);
     }
     return new Response('Not found', { status: 404 });
+  }
+
+  async v71(nowSeconds) {
+    // A tick that is still waiting for a receipt must not be joined by a second one signing with the same key.
+    if (this.v71Running) return { status: 'busy' };
+    this.v71Running = true;
+    const result = { at: new Date().toISOString(), calendars: {}, sharedRecovery: null };
+    try {
+      try { result.calendars = await activateCalendars(this.env, { nowSeconds }); }
+      catch (error) { result.calendars = { status: 'failed', reason: scrub(error) }; console.error('scheduled calendar failed', scrub(error)); }
+      if (this.env.BELL_ANT_KEEPER !== 'off' && this.env.BELL_ANT_CONFIG && this.env.BELL_TRANSACTION_PRIVATE_KEY) {
+        try {
+          const url = rpcUrls(this.env)[0];
+          const account = privateKeyToAccount(this.env.BELL_TRANSACTION_PRIVATE_KEY);
+          const keeper = await runAntKeeper({ cfg: JSON.parse(this.env.BELL_ANT_CONFIG), delegateKey: this.env.ANT_DELEGATE_PRIVATE_KEY,
+            client: createPublicClient({ transport: http(url) }), wallet: createWalletClient({ account, transport: http(url) }), account });
+          if (keeper.status === 'acted') console.log('scheduled ANT keeper', JSON.stringify(keeper));
+        } catch (error) { console.error('scheduled ANT keeper failed', scrub(error)); }
+      }
+      if (['simulate', 'execute'].includes(this.env.BELL_V7_RECOVERY)) {
+        try {
+          result.sharedRecovery = await refreshSharedPools(this.env);
+          console.log('shared recovery', JSON.stringify(result.sharedRecovery));
+        } catch (error) {
+          result.sharedRecovery = { status: 'failed', reason: scrub(error) };
+          console.error('shared recovery failed', scrub(error));
+        }
+      }
+      await this.ctx.storage.put('lastV71', result);
+      return result;
+    } finally {
+      this.v71Running = false;
+    }
   }
 
   async ensureAlarm() {

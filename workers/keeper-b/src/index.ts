@@ -39,8 +39,7 @@ import { readPoolReceipts } from './pool-receipts.mjs';
 import { buildAntUpdate, AntUpdateError } from './ant-update.mjs';
 import { tick as run4BotTick } from './run4-bot';
 import { tick as specialistTick } from './specialist-keeper';
-import { runAntCalendar } from './ant-calendar.mjs';
-import { runAntKeeper } from './ant-keeper.mjs';
+import { scrub } from './v71-tick.mjs';
 import { integrationPoolFields, lensForPool, parsePoolStatusRequest } from './pool-status.mjs';
 
 export { KeeperState };
@@ -1019,7 +1018,6 @@ const worker = {
   async scheduled(controller, env, ctx) {
     const nowSeconds = Math.floor(controller.scheduledTime / 1000);
     const legacyOn = env.BELL_LEGACY_MAINTENANCE !== 'off';
-    const antOn = env.BELL_ANT_KEEPER !== 'off';
     // v3 Evolve run 4: the arbitrage bot ticks every five minutes on this Worker, so the run does not depend on GitHub Actions. Isolated: it cannot affect the work below.
     if (legacyOn && env.RUN4_CONFIG && env.V3_EVOLVE_BOT_PRIVATE_KEY && Math.floor(nowSeconds / 60) % 5 === 0) {
       ctx.waitUntil(run4BotTick(env).catch((e) => console.error('run4 bot tick failed', String(e?.shortMessage ?? e?.message ?? e).slice(0, 160))));
@@ -1036,35 +1034,13 @@ const worker = {
     if (env.CLOSE) {
       ctx.waitUntil(env.CLOSE.fetch('https://close/tick').catch((e) => console.error('closing bell call failed', String(e?.message ?? e).slice(0, 160))));
     }
-    // PQ/v7.1 calendar intervals (NVDA on 0x7781...9003, plus ANT when BELL_ANT_KEEPER !== 'off') are switched on here. Independent of the work below.
-    ctx.waitUntil((async () => {
-      try {
-        if (!env.BELL_ANT_CONFIG || !env.BELL_TRANSACTION_PRIVATE_KEY) return;
-        const rpcUrl = env.RH_MAINNET_RPC_PRIMARY || env.BELL_RPC_URL || env.RH_MAINNET_RPC_SECONDARY;
-        if (!rpcUrl) return;
-        const account = privateKeyToAccount(env.BELL_TRANSACTION_PRIVATE_KEY);
-        const client = createPublicClient({ transport: http(rpcUrl) });
-        const wallet = createWalletClient({ account, transport: http(rpcUrl) });
-        const cfg = JSON.parse(env.BELL_ANT_CONFIG);
-        if (antOn) {
-          const result = await runAntCalendar({ cfg, client, wallet, account, nowSeconds });
-          if (result.status !== 'calendar-current' && result.status !== 'skipped') console.log('scheduled ANT calendar', JSON.stringify(result));
-        }
-        // Active v7.1 / PQ assets on the shared calendar registry (NVDA) always get their intervals activated.
-        for (const extra of cfg.extraCalendars ?? []) {
-          try {
-            const r = await runAntCalendar({ cfg: { ...cfg, ...extra }, client, wallet, account, nowSeconds });
-            if (r.status === 'calendar-activated') console.log('scheduled calendar', extra.label, JSON.stringify(r));
-          } catch (extraError) { console.error('scheduled calendar failed', extra.label, String(extraError?.shortMessage ?? extraError?.message ?? extraError).slice(0, 140)); }
-        }
-        if (antOn) {
-          const keeper = await runAntKeeper({ cfg, delegateKey: env.ANT_DELEGATE_PRIVATE_KEY, client, wallet, account });
-          if (keeper.status === 'acted') console.log('scheduled ANT keeper', JSON.stringify(keeper));
-        }
-      } catch (error) {
-        console.error('scheduled ANT calendar failed', String(error?.shortMessage ?? error?.message ?? error).replace(/https?:\/\/[^\s"'`]+/g, '[url]').slice(0, 180));
-      }
-    })());
+    // Calendar intervals (NVDA on 0x7781...9003, plus ANT when BELL_ANT_KEEPER !== 'off') and shared pool recovery run inside the Durable
+    // Object, which has its own CPU budget. The handler only asks for them.
+    const v71Promise = env.KEEPER_DO.get(env.KEEPER_DO.idFromName('bell-keeper'))
+      .fetch(new Request(`https://do/v71?now=${nowSeconds}`, { method: 'POST' }))
+      .then((response) => response.json())
+      .catch((error) => { console.error('v7.1 tick failed', scrub(error)); return { sharedRecovery: { status: 'failed', reason: 'v7.1 tick failed' } }; });
+    ctx.waitUntil(v71Promise);
     // force=true: every cron tick repairs an empty calendar regardless of the boundary guard.
     // When BELL_LEGACY_MAINTENANCE === 'off', skip legacy calendar/hook/auction writes and run only v7.1 shared recovery.
     const maintenancePromise = legacyOn
@@ -1088,16 +1064,7 @@ const worker = {
           console.error('pool recovery failed', String(error?.message ?? error).slice(0, 160));
         }
       }
-      let sharedRecovery = null;
-      if (['simulate', 'execute'].includes(env.BELL_V7_RECOVERY)) {
-        try {
-          sharedRecovery = await refreshSharedPools(env);
-          console.log('shared recovery', JSON.stringify(sharedRecovery));
-        } catch (error) {
-          sharedRecovery = { status: 'failed', reason: String(error?.shortMessage ?? error?.name ?? 'error').slice(0, 120) };
-          console.error('shared recovery failed', error?.name);
-        }
-      }
+      const sharedRecovery = (await v71Promise)?.sharedRecovery ?? null;
       // Opening Bell settlement is independent of feed freshness. The on-chain auction rechecks
       // every order and residual; if the pool-price proposal does not clear, simulation fails and
       // the permissionless refund path remains available at timeout.

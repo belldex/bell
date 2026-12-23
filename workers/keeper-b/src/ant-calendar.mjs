@@ -48,7 +48,9 @@ export async function runAntCalendar({ cfg, client, wallet, account, chainId = 4
     address: cfg.calendarRegistry, abi: CALENDAR_ABI, functionName: 'activateInterval',
     args: [cfg.assetId, activation.current, activation.previous, activation.next, activation.proofs], account,
   });
-  const hash = await wallet.writeContract({ ...request.request, maxFeePerGas: 100_000_000n, maxPriorityFeePerGas: 1_000_000n });
+  // The gas limit is set here. Left to the RPC, its estimate came out under the calldata floor cost of the merkle proofs (49k offered, 70k
+  // needed) and every activation was refused. A real activation uses about 140k; unused gas is not charged.
+  const hash = await wallet.writeContract({ ...request.request, gas: 400_000n, maxFeePerGas: 100_000_000n, maxPriorityFeePerGas: 1_000_000n });
   const receipt = await client.waitForTransactionReceipt({ hash });
   if (receipt.status !== 'success') throw new Error(`ANT calendar activation reverted (${hash})`);
   return { status: 'calendar-activated', phase: activation.phase, txHash: hash };
