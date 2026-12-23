@@ -1,0 +1,37 @@
+{
+  "name": "bell-outcry",
+  "version": "0.1.0",
+  "description": "BELL Outcry: read-only MCP server for BELL pools on Robinhood Chain. Holds no key.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "bell-outcry": "bin/outcry.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs",
+    "./lens": "./src/bell-lens.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/belldex/bell.git",
+    "directory": "packages/outcry"
+  },
+  "scripts": {
+    "check": "node --test test/*.test.mjs",
+    "build:data": "node scripts/build-data.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "viem": "2.57.11",
+    "zod": "4.6.6"
+  }
+}

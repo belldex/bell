@@ -1,0 +1,126 @@
+{
+  "page": "https://bellstocks.tech/integrate",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "contracts": [
+    {
+      "module": "v7.1",
+      "name": "BellPolicyOracleV3",
+      "address": "0x6512b7cA61aa473E67DaD16144c15DAC22270b0A",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x6512b7cA61aa473E67DaD16144c15DAC22270b0A"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellPolicyDependencyReader",
+      "address": "0x899440830FB46c8869b9C1E122ed35bac32bCa54",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x899440830FB46c8869b9C1E122ed35bac32bCa54"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellModeEvaluator",
+      "address": "0xce8E686FA34A85aee5135f004986675ea923fB92",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0xce8E686FA34A85aee5135f004986675ea923fB92"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedValidator",
+      "address": "0xe1990d87a71003A777c85764be867838126EB387",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0xe1990d87a71003A777c85764be867838126EB387"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedAuctionRegistry",
+      "address": "0x2131ad19F02EF4b305C6691a664cEa18034f67f1",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x2131ad19F02EF4b305C6691a664cEa18034f67f1"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedAuctionModule",
+      "address": "0xbb5Fb4DDF718606F48362829E75a144F1225e5e4",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0xbb5Fb4DDF718606F48362829E75a144F1225e5e4"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedHook",
+      "address": "0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedFactory",
+      "address": "0x1564ebA555b7a55FFd9A475bdB609fCf21065C84",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x1564ebA555b7a55FFd9A475bdB609fCf21065C84"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedRouter",
+      "address": "0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5"
+    },
+    {
+      "module": "v7.1",
+      "name": "BellSharedLens",
+      "address": "0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853"
+    },
+    {
+      "module": "v5",
+      "name": "CloseRegistry",
+      "address": "0x60550cab912ec7132cedab638d258f349f4aea58",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x60550cab912ec7132cedab638d258f349f4aea58"
+    },
+    {
+      "module": "v5",
+      "name": "BellClosingAuction NVDA",
+      "address": "0xeeD1b85802a020037c0F96140a27C545F3e0ed3e",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0xeeD1b85802a020037c0F96140a27C545F3e0ed3e"
+    },
+    {
+      "module": "v5",
+      "name": "BellClosingAuction ANT",
+      "address": "0x28e46AA4aF42ceAee09ED48Ddf86819Fa7A22cc9",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x28e46AA4aF42ceAee09ED48Ddf86819Fa7A22cc9"
+    },
+    {
+      "module": "nest",
+      "name": "NestFactory",
+      "address": "0x59962fa1933e9a853de86b60335a44776f4a0448",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x59962fa1933e9a853de86b60335a44776f4a0448"
+    },
+    {
+      "module": "nest",
+      "name": "NestCloseRouter",
+      "address": "0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd"
+    }
+  ],
+  "modules": [
+    {
+      "module": "v5",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/v5/proof.json"
+    },
+    {
+      "module": "nest",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/nest/proof.json"
+    },
+    {
+      "module": "einstein",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/einstein/proof.json"
+    },
+    {
+      "module": "vault",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/vault/proof.json"
+    },
+    {
+      "module": "specialist",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/specialist/proof.json"
+    },
+    {
+      "module": "upstairs",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/upstairs/proof.json"
+    },
+    {
+      "module": "perps",
+      "url": "https://raw.githubusercontent.com/belldex/bell/main/evidence/perps/proof.json"
+    }
+  ]
+}
