@@ -292,6 +292,22 @@ pnpm --filter @bell/web dev
 
 Serves on `http://localhost:3100`, pointed at Robinhood Chain mainnet 4663.
 
+#### Fund a wallet with Spice Flow
+
+For local funding tests, use the approved Spicenet origin at `http://localhost:5173`.
+
+```bash
+pnpm --filter @bell/web exec next dev -p 5173
+```
+
+Connect your wallet and choose **Add USDG with Spice Flow** in the wallet menu or on the swap form when paying in USDG. The swap form suggests the gap between your USDG balance and the selected input or estimated maximum. Review the amount, source wallet, fees and any gas purchase. External funding first transfers the maximum debit to the linked Spicenet wallet. Unused funds may remain there.
+
+The destination is the connected BELL wallet on Robinhood Chain (4663). Eligible balances on Ethereum, Base, Arbitrum One, BNB Smart Chain, Polygon, Monad, Citrea and Elysium depend on available routes. On Robinhood Chain, USDG held in the linked Spicenet wallet can be delivered to the BELL wallet. USDG already in the BELL wallet is available to trade directly.
+
+Funding verifies the USDG transfer receipt and refreshes BELL's balance. Any swap needs its own quote, approval when required, and confirmation. Keep ETH on Robinhood Chain for the trade if the quote includes no gas. Closing a pending funding dialog preserves the original action for status checks. Reconnect the same accounts to resume.
+
+Spicenet manages the shared Privy app and its allowed origins. Before production use, Spicenet must approve each exact hosting origin. No Privy secret belongs in the web app. The integration uses the public SDK and requires no changes to BELL contracts.
+
 ### 5. Run the worker locally
 
 ```bash

@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useSharedQuote } from '@/lib/use-shared-quote';
 import { formatUnits, parseUnits } from 'viem';
 import { AlertTriangle, ArrowDownUp, CheckCircle2, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
+import { useFunding } from '@/components/wallet/Funding';
 import { makeClients, useWallet } from '@/lib/wallet';
 import { EINSTEIN_HOOK, makeReadClient, MAINNET, V7_MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, v7HookAbi, v7RouterAbi, type LivePool } from '@/lib/mainnet-live';
 import { LogoSelect } from '@/components/ui/LogoSelect';
@@ -21,6 +22,8 @@ const isSuccessMessage = (msg: string) => msg.includes('confirmed') || msg.inclu
 
 function SwapInner() {
   const params = useSearchParams();
+  const funding = useFunding();
+  const fundingRevision = funding?.revision ?? 0;
   const { account, status, wrongChain, connect, switchChain, provider } = useWallet();
   const [pools, setPools] = useState<LivePool[]>([]);
   const [selectedPool, setPool] = useState<LivePool | null>(null);
@@ -82,7 +85,7 @@ function SwapInner() {
   const pool = selectedPool && reading ? { ...selectedPool, policy: reading.policy, funded: reading.funded } : selectedPool;
   const isV7 = pool?.stack === 'v7.1';
   const activeRouter = pool?.routerAddress ?? MAINNET.router;
-  const context = [account, wrongChain, pool?.poolId, direction, exactInput, rawSpecified, slippage, refreshKey, pool?.policy.phase, pool?.policy.canSwap].join(':');
+  const context = [account, wrongChain, pool?.poolId, direction, exactInput, rawSpecified, slippage, refreshKey, fundingRevision, pool?.policy.phase, pool?.policy.canSwap].join(':');
   // Only the router simulation authorizes the submit button. A Lens estimate never does.
   const quote = simulation?.context === context && (!isV7 || reading?.estimate) ? simulation : null;
   const preview = quote ?? reading?.estimate;
@@ -94,6 +97,8 @@ function SwapInner() {
     const timer = setTimeout(() => setQuote(null), Math.max(0, simulation.stamp + 25000 - Date.now()));
     return () => clearTimeout(timer);
   }, [simulation]);
+  const budget = exactInput ? rawSpecified : approvalAmount;
+  const fundingGap = !wrongChain && balance !== null && budget > balance ? formatUnits(budget - balance, 6) : '';
   const needsApproval = Boolean(
     account && allowance !== null && approvalAmount > 0n && allowance < approvalAmount,
   );
@@ -117,7 +122,7 @@ function SwapInner() {
       if (generation !== walletRead.current) return;
       setBalance(b); setAllowance(a); setWalletError('');
     } catch { if (generation !== walletRead.current) return; setBalance(null); setAllowance(null); setWalletError('Could not read your balance. Check that your wallet is on Robinhood Chain, then press Refresh.'); }
-  }, [account, activeRouter, input, provider, wrongChain, refreshKey]);
+  }, [account, activeRouter, input, provider, wrongChain, refreshKey, fundingRevision]);
   useEffect(() => {
     setBalance(null);
     setAllowance(null);
@@ -299,6 +304,11 @@ function SwapInner() {
           <button type="button" onClick={() => { setDirection((v) => !v); setQuote(null); }} aria-label="Reverse swap direction" className="mx-auto my-1 sm:my-0 grid h-10 w-10 place-items-center self-center border border-line text-ion transition-transform hover:border-ion rotate-90 sm:rotate-0"><ArrowDownUp size={16}/></button>
           <div className="border border-line bg-bg-1 p-4"><span className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'Estimated output' : 'Estimated input'}</span><p className="num mt-3 truncate text-xl text-ink">{preview && !blocked ? displayAmount(exactInput ? preview.amountOut : preview.amountIn, exactInput ? output.decimals : input.decimals, 10) : '—'}</p><p className="mt-2 truncate text-xs text-dim">{exactInput ? output.symbol : input.symbol}</p></div>
         </div>
+        {funding && account && status === 'connected' && input.address.toLowerCase() === MAINNET.usdg &&
+          <button type="button" disabled={busy} className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-ion underline-offset-4 hover:text-white disabled:opacity-50"
+            onClick={() => funding.open(fundingGap)}>
+            {fundingGap ? `Add ${fundingGap} USDG` : 'Add USDG'} with Spice Flow
+          </button>}
         {isV7 && <p role="status" className="mt-3 break-words text-xs leading-relaxed text-muted">
           {failed ? 'Unable to read this pool. Retrying automatically.' : !reading ? 'Checking live limits…'
             : reading.reason ?? (quote && !blocked ? 'Router simulation complete.' : `Pool estimate · block ${reading.block.toLocaleString('en-US')}`)}
