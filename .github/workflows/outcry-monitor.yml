@@ -1,26 +1,88 @@
 name: BELL Outcry monitor
 
-# Uses the hosted MCP endpoint the way an agent does. A failed run is the alert.
+# Uses the hosted MCP endpoint the way an agent does, every 15 minutes. GitHub's own cron runs hours apart, so one run stays up for about five hours
+# and starts the next one itself; the schedule below only restarts that chain if it was ever broken. While a check fails, one issue stays open (and
+# closes once a check passes): a run started with the workflow's own token notifies nobody by itself. It only reads: no keys.
+# To stop it, disable the workflow.
 
 on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: Minutes to wait before the first check
+        default: "0"
 
 permissions:
   contents: read
+  actions: write
+  issues: write
 
-concurrency:
-  group: bell-outcry-monitor
-  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  ALERT_TITLE: "Outcry monitor alert"
 
 jobs:
-  monitor:
+  restart:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
+    steps:
+      - name: Start the chain if none is up
+        run: |
+          up=$(gh run list --workflow outcry-monitor.yml --event workflow_dispatch --limit 10 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$up" = "0" ]; then gh workflow run outcry-monitor.yml; else echo "a run is already up"; fi
+
+  chain:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency:
+      group: bell-outcry-monitor
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-      - run: node packages/outcry/scripts/monitor.mjs
+
+      - name: Check every 15 minutes
+        id: check
+        shell: bash
+        env:
+          WAIT_MINUTES: ${{ inputs.wait_minutes }}
+        run: |
+          end=$((SECONDS + 18000))
+          sleep $(( ${WAIT_MINUTES:-0} * 60 ))
+          while :; do
+            node packages/outcry/scripts/monitor.mjs | tee monitor.log
+            number=$(gh issue list --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$ALERT_TITLE\")][0].number // empty")
+            if [ -n "$number" ]; then gh issue close "$number" --comment "All checks pass again ($(date -u +%FT%TZ))."; fi
+            if [ $((SECONDS + 900)) -ge "$end" ]; then break; fi
+            sleep 900
+          done
+
+      # One new issue per incident, and a reminder every six hours while it lasts.
+      - name: Keep the alert open
+        if: failure() && steps.check.outcome == 'failure'
+        shell: bash
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=$(printf '@sifaq00 the Outcry monitor failed at %s.\n\n```\n%s\n```\n\nRun: %s\n\nThis issue closes itself when the checks pass again.' "$(date -u +%FT%TZ)" "$(grep -E '^(ok|::error::|::warning::)' monitor.log)" "$RUN_URL")
+          found=$(gh issue list --state open --limit 100 --json number,title,updatedAt --jq "[.[] | select(.title == \"$ALERT_TITLE\")][0] // empty")
+          if [ -z "$found" ]; then
+            gh issue create --title "$ALERT_TITLE" --body "$body"
+          elif [ $(( $(date +%s) - $(date -d "$(echo "$found" | jq -r .updatedAt)" +%s) )) -ge 21600 ]; then
+            gh issue comment "$(echo "$found" | jq -r .number)" --body "$body"
+          fi
+
+      # After a failure the next check waits an hour, so a long outage does not fill the Actions list.
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          if [ "${{ steps.check.outcome }}" = "success" ]; then minutes=15; else minutes=60; fi
+          gh workflow run outcry-monitor.yml -f wait_minutes="$minutes"

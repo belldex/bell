@@ -11,6 +11,7 @@ import { sqrtAtTick, walk } from '../src/depth.mjs';
 import { readClaims } from '../src/tools/records.mjs';
 import { allTools, callTool } from '../src/server.mjs';
 import { buildProofs } from '../scripts/proofs-data.mjs';
+import { refusalFault } from '../scripts/monitor-rules.mjs';
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -156,4 +157,15 @@ test('over stdio the server lists nine read-only tools and reports an unreachabl
   } finally {
     child.kill();
   }
+});
+
+test('the monitor counts a refusal as a fault only when the market should be open', () => {
+  const pool = { pair: 'NVDA/USDG', session: 'REGULAR', halt: 'NONE', swaps_accepted: false, blocked_reason: { name: 'PolicyBlocked' }, opening_auction_collecting_orders: false };
+  assert.match(refusalFault(pool), /refuses swaps in the REGULAR session: PolicyBlocked/);
+  assert.match(refusalFault({ ...pool, session: 'UNKNOWN' }), /no active interval/);
+  assert.equal(refusalFault({ ...pool, swaps_accepted: true, blocked_reason: null }), null);
+  assert.equal(refusalFault({ ...pool, session: 'CLOSED' }), null);
+  assert.equal(refusalFault({ ...pool, halt: 'HALTED' }), null);
+  assert.equal(refusalFault({ ...pool, blocked_reason: { name: 'AuctionActive' } }), null);
+  assert.equal(refusalFault({ ...pool, opening_auction_collecting_orders: true }), null);
 });

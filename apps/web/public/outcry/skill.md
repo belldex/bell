@@ -31,7 +31,7 @@ The local server reads the public RPC. Set `OUTCRY_RPC_URL` to use your own; `ou
 
 | Tool | Arguments | Answers |
 | --- | --- | --- |
-| `outcry_session` | `pool` (optional) | Market session, halt state, next change, and whether the pool takes swaps now |
+| `outcry_session` | `ticker` (optional) | Market session, halt state, next change, and whether the pool takes swaps now |
 | `outcry_pools` | none | Every BELL pool, with liquidity and state |
 | `outcry_quote` | `token_in`, `token_out`, `amount_in` or `amount_out` | The quote, or the reason the pool refuses |
 | `outcry_will_it_fill` | the same plus `sender` | The trade simulated from that address |

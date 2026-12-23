@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
  * Checks the hosted endpoint from outside, the way an agent uses it. Exits 1 when something an agent relies on is broken.
- *   node scripts/monitor.mjs [--endpoint https://mcp.bellstocks.tech]
+ *   node scripts/monitor.mjs [--endpoint https://mcp.bellstocks.tech] [--grace 600]
+ * --grace is how long, in seconds, a pool may refuse swaps in an open session before it counts: after a session change the pool waits for its checkpoint.
  */
+import { refusalFault } from './monitor-rules.mjs';
+
 const flag = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 const ENDPOINT = flag('endpoint', 'https://mcp.bellstocks.tech');
+const GRACE_MS = Number(flag('grace', '600')) * 1000;
 const KEEPER = '0x14B71d1BA5dE1e718B1f1e05c8ec0333FE1d0079'; // checkpoints the v7.1 pool after each session change
 const RPC = 'https://bellstocks.tech/rpc'; // the public RPC is unreachable from some networks
 const AGENT = 'bell-outcry-monitor'; // the server leaves these calls out of its published counts
@@ -27,7 +31,7 @@ async function call(name, args) {
   return body;
 }
 
-async function check(label, run) {
+async function check(label, run, retryAfterMs = 20_000) {
   // One retry, so a single rate-limited read does not raise an alert.
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -36,7 +40,7 @@ async function check(label, run) {
       return;
     } catch (error) {
       if (attempt === 2) { problems.push(`${label}: ${error.message}`); return; }
-      await new Promise((resolve) => setTimeout(resolve, 20_000));
+      await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
     }
   }
 }
@@ -50,11 +54,16 @@ await check('endpoint answers', async () => {
 await check('session is readable', async () => {
   const { pools } = await call('outcry_session', {});
   if (!pools.length) throw new Error('no pool is listed');
-  // UNKNOWN is a truthful answer about the chain, not a fault of the server: nobody has activated the calendar interval for now.
-  if (pools[0].session === 'UNKNOWN') warnings.push('the on-chain calendar has no active interval for NVDA');
-  if (pools[0].swaps_accepted === false) warnings.push(`swaps are refused: ${pools[0].blocked_reason?.name ?? pools[0].session}`);
+  for (const pool of pools) if (pool.halt !== 'NONE') warnings.push(`${pool.pair} is halted: ${pool.halt}`);
   return pools[0].session;
 });
+
+await check('swaps are taken while the market is open', async () => {
+  const { pools } = await call('outcry_session', {});
+  const faults = pools.map(refusalFault).filter(Boolean);
+  if (faults.length) throw new Error(faults.join('; '));
+  return pools.map((pool) => `${pool.pair} ${pool.swaps_accepted ? 'open' : `closed (${pool.session})`}`).join(', ');
+}, GRACE_MS);
 
 await check('quote agrees with the Uniswap Quoter', async () => {
   const quote = await call('outcry_quote', { token_in: 'USDG', token_out: 'NVDA', amount_in: '0.1' });
@@ -81,7 +90,8 @@ try {
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [KEEPER, 'latest'] }),
   });
   const eth = Number(BigInt((await response.json()).result)) / 1e18;
-  if (eth < 0.0003) warnings.push(`the v7.1 keeper ${KEEPER} holds ${eth} ETH and needs gas`);
+  // Alerts before the pool stops: without gas the keeper cannot checkpoint it after the next session change.
+  if (eth < 0.0003) problems.push(`the v7.1 keeper ${KEEPER} holds ${eth} ETH and needs gas`);
 } catch (error) {
   warnings.push(`the keeper balance could not be read: ${error.message}`);
 }
