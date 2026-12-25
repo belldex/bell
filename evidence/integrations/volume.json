@@ -1,11 +1,11 @@
 {
   "chainId": 4663,
-  "headBlock": 145535287,
+  "headBlock": 146282866,
   "from": {
-    "block": 122114953
+    "block": 122939530
   },
   "days": 30,
-  "time": "2026-12-24T09:17:21.000Z",
+  "time": "2026-12-25T09:28:09.000Z",
   "pools": [
     "NVDA/USDG",
     "ANT/USDG",
@@ -25,8 +25,8 @@
       "pair": "ANT/USDG",
       "poolId": "0x4a956b0c5cd1c87f7480d652099a2f346667b7d978b6d8d6441a1c39664e5940",
       "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
-      "swaps": 4,
-      "usdg": "0.08",
+      "swaps": 3,
+      "usdg": "0.06",
       "outsideSwaps": 0,
       "outsideUsdg": "0"
     },
@@ -34,29 +34,29 @@
       "pair": "NVDA/USDG (v7.1)",
       "poolId": "0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f",
       "poolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
-      "swaps": 134,
-      "usdg": "659.268902",
-      "outsideSwaps": 132,
-      "outsideUsdg": "657.917436"
+      "swaps": 144,
+      "usdg": "744.510516",
+      "outsideSwaps": 142,
+      "outsideUsdg": "743.15905"
     }
   ],
   "poolManager": "0x8b26FEfa276860592D45114Cb30B335DdDd87B56",
   "canonicalPoolManager": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
   "totals": {
     "team": {
-      "swaps": 7,
-      "usdg": "1.451466"
+      "swaps": 6,
+      "usdg": "1.431466"
     },
     "linked": {
       "swaps": 0,
       "usdg": "0"
     },
     "outside": {
-      "swaps": 133,
-      "usdg": "657.937436"
+      "swaps": 143,
+      "usdg": "743.17905"
     }
   },
-  "uniqueOutsideWallets": 32,
+  "uniqueOutsideWallets": 34,
   "wallets": [
     {
       "wallet": "0xb82b0d404281ac2185742eefef48dbc5677b75e5",
@@ -95,6 +95,24 @@
       "tiedTo": []
     },
     {
+      "wallet": "0xaaa4f88ba7ccb9b16cbfac1b6dc53b8f1b793f5d",
+      "kind": "outside",
+      "swaps": 6,
+      "usdg": "46.798193",
+      "firstBlock": 141384925,
+      "lastBlock": 145808608,
+      "tiedTo": []
+    },
+    {
+      "wallet": "0x10dd18a49e6b08ac063c564fd21b576fd7e4742f",
+      "kind": "outside",
+      "swaps": 5,
+      "usdg": "45.916797",
+      "firstBlock": 145699999,
+      "lastBlock": 145709657,
+      "tiedTo": []
+    },
+    {
       "wallet": "0x1049d49b4b94f0cf6503678213933545ad969f9e",
       "kind": "outside",
       "swaps": 5,
@@ -104,12 +122,12 @@
       "tiedTo": []
     },
     {
-      "wallet": "0xaaa4f88ba7ccb9b16cbfac1b6dc53b8f1b793f5d",
+      "wallet": "0x9e95c70d3312fdee46c8cdfa9b0d72ee58220ec2",
       "kind": "outside",
-      "swaps": 3,
-      "usdg": "19.646015",
-      "firstBlock": 141384925,
-      "lastBlock": 141414712,
+      "swaps": 2,
+      "usdg": "12.172639",
+      "firstBlock": 145773279,
+      "lastBlock": 145886634,
       "tiedTo": []
     },
     {
@@ -342,9 +360,9 @@
     {
       "wallet": "0xef4ae5048cdf3c2251bd7250d73e1d5830e21f33",
       "kind": "team",
-      "swaps": 4,
-      "usdg": "0.08",
-      "firstBlock": 122193223,
+      "swaps": 3,
+      "usdg": "0.06",
+      "firstBlock": 123112577,
       "lastBlock": 123384637,
       "tiedTo": [
         "prover wallet"
