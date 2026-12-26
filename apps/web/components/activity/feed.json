@@ -1,9 +1,9 @@
 {
   "chainId": 4663,
-  "headBlock": 145571056,
-  "time": "2026-12-24T10:26:21.000Z",
+  "headBlock": 146972186,
+  "time": "2026-12-26T10:03:49.000Z",
   "days": 14,
-  "totalSwapsInWindow": 136,
+  "totalSwapsInWindow": 146,
   "pools": [
     {
       "pair": "NVDA/USDG",
@@ -22,6 +22,12 @@
     }
   ],
   "daily": [
+    {
+      "day": "2026-12-24",
+      "swaps": 10,
+      "wallets": 3,
+      "usdg": "85.24"
+    },
     {
       "day": "2026-12-23",
       "swaps": 9,
@@ -60,6 +66,126 @@
     }
   ],
   "rows": [
+    {
+      "time": "2026-12-24T20:01:09.000Z",
+      "block": 145886634,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "sell",
+      "usdg": "4.9998",
+      "stock": "0.035416",
+      "wallet": "0x9e95c70d3312fdee46c8cdfa9b0d72ee58220ec2",
+      "team": false,
+      "tx": "0xf2ca11c37b4f9a0a615b6bfb46b1d1f410c89d0a9c7611a51cf855fe1f8953bf"
+    },
+    {
+      "time": "2026-12-24T17:42:50.000Z",
+      "block": 145808608,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "sell",
+      "usdg": "8.6941",
+      "stock": "0.061223",
+      "wallet": "0xaaa4f88ba7ccb9b16cbfac1b6dc53b8f1b793f5d",
+      "team": false,
+      "tx": "0x7501061eee62867846a187c6c7086e866b1132a09ff5606c3c258f4fa376c147"
+    },
+    {
+      "time": "2026-12-24T16:45:29.000Z",
+      "block": 145777026,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "sell",
+      "usdg": "9.3784",
+      "stock": "0.06575",
+      "wallet": "0xaaa4f88ba7ccb9b16cbfac1b6dc53b8f1b793f5d",
+      "team": false,
+      "tx": "0xebeb247a07624e69d5e3facd0132aa84befdfbc92846e195c2a0e6b57abcf008"
+    },
+    {
+      "time": "2026-12-24T16:38:52.000Z",
+      "block": 145773279,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "sell",
+      "usdg": "7.1727",
+      "stock": "0.050083",
+      "wallet": "0x9e95c70d3312fdee46c8cdfa9b0d72ee58220ec2",
+      "team": false,
+      "tx": "0x0c6f5ecf10be87b01c522f056590a3974e7a73042e06daf9d79fa051b702617a"
+    },
+    {
+      "time": "2026-12-24T16:32:23.000Z",
+      "block": 145769669,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "buy",
+      "usdg": "9.0795",
+      "stock": "0.063363",
+      "wallet": "0xaaa4f88ba7ccb9b16cbfac1b6dc53b8f1b793f5d",
+      "team": false,
+      "tx": "0xa42f45aee3e5791d0c780bf3e483e49654b93d66f26f0a3cb1e17b341b527d66"
+    },
+    {
+      "time": "2026-12-24T14:48:32.000Z",
+      "block": 145709657,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "buy",
+      "usdg": "8.853",
+      "stock": "0.062054",
+      "wallet": "0x10dd18a49e6b08ac063c564fd21b576fd7e4742f",
+      "team": false,
+      "tx": "0x972fa3f2230508322a22c661240858f1c1fd20b7bd14730cae7b98a7b9ca8102"
+    },
+    {
+      "time": "2026-12-24T14:43:53.000Z",
+      "block": 145706925,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "buy",
+      "usdg": "9.1733",
+      "stock": "0.064585",
+      "wallet": "0x10dd18a49e6b08ac063c564fd21b576fd7e4742f",
+      "team": false,
+      "tx": "0xd9868c951ae550d84063f843a491cb8da15889bdc6f541eb3042949f6b495c70"
+    },
+    {
+      "time": "2026-12-24T14:35:53.000Z",
+      "block": 145702218,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "sell",
+      "usdg": "8.9965",
+      "stock": "0.063406",
+      "wallet": "0x10dd18a49e6b08ac063c564fd21b576fd7e4742f",
+      "team": false,
+      "tx": "0x326d7d69045bda49b908d1ec03eaeb9e789b2775b415b75cb5448a66011fba3b"
+    },
+    {
+      "time": "2026-12-24T14:33:40.000Z",
+      "block": 145700896,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "buy",
+      "usdg": "8.9485",
+      "stock": "0.063003",
+      "wallet": "0x10dd18a49e6b08ac063c564fd21b576fd7e4742f",
+      "team": false,
+      "tx": "0xfe55f1c6086d94a66d19f5cafffb86830ed0358bfe0e3175d6f5759403d3a81a"
+    },
+    {
+      "time": "2026-12-24T14:32:10.000Z",
+      "block": 145699999,
+      "pair": "NVDA/USDG",
+      "version": "v7.1",
+      "side": "buy",
+      "usdg": "9.9452",
+      "stock": "0.070347",
+      "wallet": "0x10dd18a49e6b08ac063c564fd21b576fd7e4742f",
+      "team": false,
+      "tx": "0xc2a7cd683ae8d88bbb3460856ac729af8666d0de58713eb63b9bf5904b875b1b"
+    },
     {
       "time": "2026-12-23T20:55:05.000Z",
       "block": 145149561,
