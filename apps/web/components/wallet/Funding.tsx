@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { canFund, checkFundingRegion, eligibilityLifetime, type FundingConsent, type FundingRegion } from '@/lib/funding-eligibility';
 import { X } from 'lucide-react';
 import type { Address } from 'viem';
 import type { EvmWalletProvider } from '@/lib/wallet-options';
@@ -14,9 +15,82 @@ const FundingForm = dynamic(() => import('./SpiceFunding'), {
 const FundingContext = createContext<{ open: (amount?: string) => void; revision: number } | null>(null);
 export const useFunding = () => useContext(FundingContext);
 
+function useFundingRegion() {
+  const [result, setResult] = useState<{ region: FundingRegion | 'checking'; checkedAt: number }>({
+    region: 'checking', checkedAt: 0,
+  });
+  const expire = useCallback(() => setResult({ region: 'unknown', checkedAt: 0 }), []);
+  useEffect(() => {
+    let current = true;
+    let timer: number | undefined;
+    void checkFundingRegion().then(result => {
+      if (!current) return;
+      setResult({ region: result, checkedAt: Date.now() });
+      timer = window.setTimeout(expire, eligibilityLifetime);
+    });
+    return () => { current = false; window.clearTimeout(timer); };
+  }, [expire]);
+  return { ...result, expire };
+}
+
+// Both surfaces keep a way to check an existing action even if new funding is unavailable.
+export function FundingButton({ className, amount = '', disabled, onOpen }: {
+  className: string; amount?: string; disabled?: boolean; onOpen?: () => void;
+}) {
+  const funding = useFunding();
+  const { region } = useFundingRegion();
+  if (!funding) return null;
+  return <button type="button" disabled={disabled} className={className}
+    onClick={() => { onOpen?.(); funding.open(amount); }}>
+    {region === 'available' ? `Add ${amount ? amount + ' ' : ''}USDG with Spice Flow` : 'USDG funding status'}
+  </button>;
+}
+
+type Request = { wallet: Address; provider: EvmWalletProvider; amount: string };
+
+function FundingAccess({ request, active, onBusy, onDelivery, onClose }: {
+  request: Request; active: boolean; onBusy: (busy: boolean) => void; onDelivery: () => void; onClose: () => void;
+}) {
+  // Recheck on open. A menu result is never a grant to create a transfer.
+  const { region, checkedAt, expire } = useFundingRegion();
+  const [confirmed, setConfirmed] = useState(false);
+  const [access, setAccess] = useState<FundingConsent | 'status' | null>(null);
+  const revoke = useCallback(() => setAccess('status'), []);
+  useLayoutEffect(() => {
+    if (!active || region !== 'available') {
+      setConfirmed(false);
+      setAccess(previous => previous && 'status');
+    }
+  }, [active, region]);
+
+  if (!access) return <>
+    <p>BELL’s stock-token products are not offered to U.S. persons.</p>
+    {region === 'available' ? <>
+      <label className="flex items-start gap-2 text-ink">
+        <input type="checkbox" className="mt-1" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
+        I confirm I am not a U.S. person and can use these products in my jurisdiction.
+      </label>
+      <button type="button" className="min-h-11 w-full bg-ion text-white disabled:opacity-50"
+        disabled={!confirmed || !active} onClick={() => {
+          if (!confirmed || !active) return;
+          const consent: FundingConsent = { wallet: request.wallet, checkedAt, eligibility_confirmed: true };
+          if (canFund(consent, request.wallet)) setAccess(consent);
+          else expire();
+        }}>Continue to funding</button>
+    </> : <p role="status">{region === 'checking' ? 'Checking your region…' : region === 'restricted'
+      ? 'New funding is unavailable in the United States.'
+      : 'We could not verify your region. Close and reopen to try again.'}</p>}
+    <button type="button" className="min-h-10 underline" onClick={revoke}>Check previous funding</button>
+  </>;
+
+  const consent = active && region === 'available' && access !== 'status' ? access : null;
+  return <FundingForm account={request.wallet} provider={request.provider} initialAmount={consent ? request.amount : ''}
+    consent={consent} onRevoke={revoke} onBusy={onBusy} onDelivery={onDelivery} onClose={onClose} />;
+}
+
 export function FundingProvider({ children }: { children: ReactNode }) {
   const { account, provider, status } = useWallet();
-  const [request, setRequest] = useState<{ wallet: Address; provider: EvmWalletProvider; amount: string } | null>(null);
+  const [request, setRequest] = useState<Request | null>(null);
   const [revision, setRevision] = useState(0);
   const [retain, setRetain] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -29,7 +103,7 @@ export function FundingProvider({ children }: { children: ReactNode }) {
   const active = request && account?.toLowerCase() === request.wallet.toLowerCase() &&
     request.provider === provider && status === 'connected';
   return <FundingContext.Provider value={{ revision, open: (amount = '') => {
-    if (account && provider && !request) setRequest({ wallet: account, provider, amount });
+    if (status === 'connected' && account && provider && !request) setRequest({ wallet: account, provider, amount });
     setHidden(false);
   } }}>
     <div className="contents" inert={!!request && !hidden}>{children}</div>
@@ -40,13 +114,13 @@ export function FundingProvider({ children }: { children: ReactNode }) {
         role="dialog" aria-modal="true" aria-labelledby="fund-title">
         <div className="app-create-modal__header">
           <div><p className="app-create-modal__eyebrow">Spice Flow · Robinhood Chain</p>
-            <h2 id="fund-title" className="app-create-modal__title">Add USDG</h2></div>
+            <h2 id="fund-title" className="app-create-modal__title">USDG funding</h2></div>
           <button autoFocus type="button" className="app-create-modal__close" aria-label="Close funding"
             onClick={close}><X size={18}/></button>
         </div>
         <div className="app-create-modal__body space-y-4 text-sm text-muted" data-lenis-prevent>
           <div hidden={!active} className="space-y-4">
-            <FundingForm account={request.wallet} provider={request.provider} initialAmount={request.amount}
+            <FundingAccess request={request} active={!!active}
               onBusy={setRetain} onDelivery={() => setRevision(v => v + 1)} onClose={close} />
           </div>
           {!active && <p role="alert">Reconnect {shortAddress(request.wallet)} to check the original funding status before trying again.</p>}

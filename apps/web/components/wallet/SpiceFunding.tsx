@@ -7,6 +7,7 @@ import {
 } from '@spicenet-io/spiceflow-ui';
 import { createPublicClient, formatEther, formatUnits, http, isAddressEqual, isHash, type Address } from 'viem';
 import { robinhoodMainnet, shortAddress, useWallet } from '@/lib/wallet';
+import { authorizeFunding, canFund, type FundingConsent } from '@/lib/funding-eligibility';
 import type { EvmWalletProvider } from '@/lib/wallet-options';
 import { delivered, deliverUsdg, eligible, fundingAmount, reviewedFees, rpcOverrides, sourceChains, usdg } from '@/lib/spice-funding';
 
@@ -14,6 +15,8 @@ type Props = {
   account: Address;
   provider: EvmWalletProvider;
   initialAmount: string;
+  consent: FundingConsent | null;
+  onRevoke: () => void;
   onBusy: (busy: boolean) => void;
   onDelivery: () => void;
   onClose: () => void;
@@ -57,8 +60,12 @@ function Session(props: Props) {
     if (!session && available && user && signer) setSession({ id: user.id, signer });
   }, [session, available, user, signer]);
 
+  const same = !!session && !!available && user?.id === session.id && signer?.toLowerCase() === session.signer.toLowerCase();
+  const { consent, onRevoke } = props;
+  useLayoutEffect(() => {
+    if (session && !same) onRevoke();
+  }, [session, same, onRevoke]);
   if (session) {
-    const same = !!available && user?.id === session.id && signer?.toLowerCase() === session.signer.toLowerCase();
     return <>
       <div hidden={!same} className="space-y-4">
         <FundingForm {...props} signer={session.signer} sessionActive={same} />
@@ -77,8 +84,10 @@ function Session(props: Props) {
   }
   if (!ready || !context) return <p role="status">Loading wallet…</p>;
   if (!authenticated) return <>
-    <p>Use {shortAddress(account)} to sign in to Spicenet. Participating apps share your Spicenet account and embedded wallet. Privy creates that wallet if needed.</p>
-    <p>USDG will go to your connected BELL wallet. You confirm any trade separately.</p>
+    {consent ? <>
+      <p>Use {shortAddress(account)} to sign in to Spicenet. Participating apps share your Spicenet account and embedded wallet. Privy creates that wallet if needed.</p>
+      <p>USDG will go to your connected BELL wallet. You confirm any trade separately.</p>
+    </> : <p>Sign in to Spicenet with the original wallet to check a previous transfer.</p>}
     <button type="button" className={primary} onClick={() => login()}>Sign in with wallet</button>
   </>;
   if (!walletsReady || !user) return <p role="status">Restoring your wallets…</p>;
@@ -89,6 +98,7 @@ function Session(props: Props) {
   </>;
   if (!embedded) {
     const exists = user.linkedAccounts.some(w => w.type === 'wallet' && w.connectorType === 'embedded' && w.chainType === 'ethereum');
+    if (!exists && !consent) return <p role="status">Reconnect the Spicenet account used for your previous transfer.</p>;
     return <>
       <p>{exists ? 'Reconnect your existing Spicenet wallet to resume.' : 'Create your linked Spicenet wallet to route funding to BELL.'}</p>
       {exists ? <button className={primary} type="button" onClick={() => void logout()}>Sign out and reconnect</button> :
@@ -103,7 +113,7 @@ function Session(props: Props) {
   return <p role="status">Connecting your funding wallet…</p>;
 }
 
-function FundingForm({ account, signer, provider, initialAmount, onBusy, onDelivery, onClose, sessionActive }:
+function FundingForm({ account, signer, provider, initialAmount, consent, onRevoke, onBusy, onDelivery, onClose, sessionActive }:
   Props & { signer: Address; sessionActive: boolean }) {
   const { wrongChain, switchChain, account: current, provider: connected, status: connection } = useWallet();
   const [amount, setAmount] = useState(initialAmount);
@@ -113,12 +123,20 @@ function FundingForm({ account, signer, provider, initialAmount, onBusy, onDeliv
   const units = fundingAmount(amount);
   const submitting = useRef(false);
   const mounted = useRef(false);
+  const currentConsent = useRef<FundingConsent | null>(null);
+  const admission = useRef<Awaited<ReturnType<typeof authorizeFunding>>>(null);
   const submitted = useRef(false);
   const active = sessionActive && connection === 'connected' && current?.toLowerCase() === account.toLowerCase() && connected === provider;
   useLayoutEffect(() => {
     mounted.current = active;
-    return () => { mounted.current = false; };
-  }, [active]);
+    currentConsent.current = active ? consent : null;
+    return () => { mounted.current = false; currentConsent.current = null; admission.current = null; };
+  }, [active, consent]);
+
+  function denyFunding(): never {
+    onRevoke();
+    throw new Error('Funding eligibility could not be confirmed. Reopen funding to check again.');
+  }
 
   const flow = useAction({
     source, amount: units ? formatUnits(units, 6) : '', amountDirection: 'output',
@@ -126,6 +144,8 @@ function FundingForm({ account, signer, provider, initialAmount, onBusy, onDeliv
     balances: { external: true, embedded: true }, combineSourceBalances: false, sourceChains,
     gasTopUp: 'automatic', feeFunding: source?.chainId === usdg.chainId ? ['input', 'proceeds'] : undefined,
     beforeSubmit: async ({ selectedAsset, feeQuote }) => {
+      admission.current = null;
+      if (!mounted.current || currentConsent.current !== consent || !canFund(consent, account)) denyFunding();
       const asset = selectedAsset?.asset;
       const addresses = await provider.request({ method: 'eth_accounts' });
       if (!mounted.current || !addresses[0] || !isAddressEqual(addresses[0], account) || !asset ||
@@ -137,9 +157,15 @@ function FundingForm({ account, signer, provider, initialAmount, onBusy, onDeliv
           next.gasAmount !== review.gasAmount || next.gasCost !== review.gasCost ||
           next.platform !== review.platform || next.bridge !== review.bridge || next.network !== review.network ||
           next.sponsored !== review.sponsored) throw new Error('Your quote changed. Review the updated amounts.');
+      const permit = await authorizeFunding(consent, account);
+      if (!permit?.(currentConsent.current)) denyFunding();
+      admission.current = permit;
     },
     onSubmit: () => {
       if (!mounted.current) throw new Error('Reconnect the original wallet before funding.');
+      const permit = admission.current;
+      admission.current = null;
+      if (!permit?.(currentConsent.current)) denyFunding();
       submitted.current = true;
       onBusy(true);
     },
@@ -161,7 +187,7 @@ function FundingForm({ account, signer, provider, initialAmount, onBusy, onDeliv
   const signing = status.isExecuting || status.finalizing;
   const checking = status.recoveryChecking || status.pending || status.submissionStatus === 'unknown';
   const locked = signing || checking || !!status.finalizationError || !!status.recoveryError;
-  const ready = active && !!review && !!selected && flow.canExecute && !locked && !fees.isLoading && !quote.isQuoting;
+  const ready = active && canFund(consent, account) && !!review && !!selected && flow.canExecute && !locked && !fees.isLoading && !quote.isQuoting;
   const retain = signing || status.pending || status.submissionStatus === 'unknown' ||
     !!status.finalizationError || (submitted.current && (!!status.recoveryError || status.recoveryChecking));
   useLayoutEffect(() => {
@@ -175,7 +201,7 @@ function FundingForm({ account, signer, provider, initialAmount, onBusy, onDeliv
     setError('');
     try { await flow.submit(); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not submit funding. Check your wallet.'); }
-    finally { submitting.current = false; }
+    finally { submitting.current = false; admission.current = null; }
   }
 
   if (receipt) return <>
@@ -194,43 +220,46 @@ function FundingForm({ account, signer, provider, initialAmount, onBusy, onDeliv
     (selected && units && fees.preview && !review && !fees.isLoading ? 'Choose a balance that covers the delivery and all fees.' : '');
   const quoting = quote.isQuoting || fees.isLoading;
   return <>
-    <label className="block">Pay from
-      <select className={field} disabled={locked || !options.length} value={selected ? assetPositionId(selected) : ''}
-        onChange={event => { setSource(options.find(a => assetPositionId(a) === event.target.value) ?? null); setError(''); }}>
-        <option value="">{options.length ? 'Choose a balance' : assets.loading ? 'Checking balances…' : 'No eligible balances'}</option>
-        {options.map(a => <option key={assetPositionId(a)} value={assetPositionId(a)}>
-          {a.symbol} · {getChainName(a.chainId)} · {formatUnits(a.balance, a.decimals)} · {shortAddress(a.owner!)}
-        </option>)}
-      </select>
-    </label>
-    {!options.length && !assets.loading && <button type="button" disabled={locked} className="underline"
-      onClick={() => void assets.refreshWalletAssets()}>Refresh balances</button>}
-    <label className="block">Receive on Robinhood Chain (USDG)
-      <input className={field + ' num text-lg'} disabled={locked} inputMode="decimal" placeholder="0.00"
-        value={amount} onChange={event => { setAmount(event.target.value); setError(''); }}/>
-    </label>
-    <dl className="space-y-2 text-xs">
-      <div><dt>BELL wallet · receives USDG</dt><dd className="break-all font-mono text-ink">{account}</dd></div>
-      <div><dt>Spicenet wallet · routes funding</dt><dd className="break-all font-mono text-ink">{signer}</dd></div>
-    </dl>
-    {selected && review && !quoting && <div className="space-y-2 border-y border-line py-3 text-xs">
-      <p>From {shortAddress(selected.owner!)} on {getChainName(selected.chainId)}</p>
-      <div className="flex justify-between gap-3 text-sm text-ink"><span>Maximum debit</span>
-        <strong className="break-all text-right">{formatUnits(review.cap, selected.decimals)} {selected.symbol}</strong></div>
-      <p>{review.sponsored ? 'Relayer covers fees' : 'Included in debit'} · Network {usd(review.network)} · Spicenet {usd(review.platform)}
-        {review.bridge > 0n && ' · Bridge ' + usd(review.bridge)}</p>
-      {review.gasAmount > 0n && <p>Also receive {formatEther(review.gasAmount)} ETH for gas. Gas purchase of {usd(review.gasCost)} included above.</p>}
-      {review.gasAmount === 0n && <p>This quote includes no ETH for trading.</p>}
-      {selected.location === 'external' && <p>Your wallet sends the maximum debit to your Spicenet wallet and pays source gas separately. Unused funds can remain there, including wrapped tokens.</p>}
-    </div>}
-    <p className="text-xs">You’ll approve any BELL trade separately. Trading requires ETH on Robinhood Chain.</p>
+    {!consent && !locked && <p role="status">Status only. Reopen funding to check eligibility for a new transfer.</p>}
+    {consent && <>
+      <label className="block">Pay from
+        <select className={field} disabled={locked || !options.length} value={selected ? assetPositionId(selected) : ''}
+          onChange={event => { setSource(options.find(a => assetPositionId(a) === event.target.value) ?? null); setError(''); }}>
+          <option value="">{options.length ? 'Choose a balance' : assets.loading ? 'Checking balances…' : 'No eligible balances'}</option>
+          {options.map(a => <option key={assetPositionId(a)} value={assetPositionId(a)}>
+            {a.symbol} · {getChainName(a.chainId)} · {formatUnits(a.balance, a.decimals)} · {shortAddress(a.owner!)}
+          </option>)}
+        </select>
+      </label>
+      {!options.length && !assets.loading && <button type="button" disabled={locked} className="underline"
+        onClick={() => void assets.refreshWalletAssets()}>Refresh balances</button>}
+      <label className="block">Receive on Robinhood Chain (USDG)
+        <input className={field + ' num text-lg'} disabled={locked} inputMode="decimal" placeholder="0.00"
+          value={amount} onChange={event => { setAmount(event.target.value); setError(''); }}/>
+      </label>
+      <dl className="space-y-2 text-xs">
+        <div><dt>BELL wallet · receives USDG</dt><dd className="break-all font-mono text-ink">{account}</dd></div>
+        <div><dt>Spicenet wallet · routes funding</dt><dd className="break-all font-mono text-ink">{signer}</dd></div>
+      </dl>
+      {selected && review && !quoting && <div className="space-y-2 border-y border-line py-3 text-xs">
+        <p>From {shortAddress(selected.owner!)} on {getChainName(selected.chainId)}</p>
+        <div className="flex justify-between gap-3 text-sm text-ink"><span>Maximum debit</span>
+          <strong className="break-all text-right">{formatUnits(review.cap, selected.decimals)} {selected.symbol}</strong></div>
+        <p>{review.sponsored ? 'Relayer covers fees' : 'Included in debit'} · Network {usd(review.network)} · Spicenet {usd(review.platform)}
+          {review.bridge > 0n && ' · Bridge ' + usd(review.bridge)}</p>
+        {review.gasAmount > 0n && <p>Also receive {formatEther(review.gasAmount)} ETH for gas. Gas purchase of {usd(review.gasCost)} included above.</p>}
+        {review.gasAmount === 0n && <p>This quote includes no ETH for trading.</p>}
+        {selected.location === 'external' && <p>Your wallet sends the maximum debit to your Spicenet wallet and pays source gas separately. Unused funds can remain there, including wrapped tokens.</p>}
+      </div>}
+      <p className="text-xs">You’ll approve any BELL trade separately. Trading requires ETH on Robinhood Chain.</p>
+    </>}
     {message && <p role="alert" className="break-words text-warn">{message.length > 240 || /0x[0-9a-f]{64}|https?:/i.test(message)
       ? 'Unable to complete this request. Check your wallet balance and original funding status.' : message}</p>}
     {status.actionId && <p className="break-all font-mono text-xs">Funding reference · {status.actionId}</p>}
     {status.sourceTransfer && <p className="break-all font-mono text-xs">Source transaction · {status.sourceTransfer.hash}</p>}
     {(signing || checking) && <p role="status">{status.statusMsg || 'Checking funding status…'}</p>}
     {status.finalizationError ? <button type="button" className={primary} disabled={status.finalizing} onClick={flow.retryFinalization}>Check delivery</button>
-      : status.recoveryError || checking ? <button type="button" className={primary} disabled={signing || status.recoveryChecking} onClick={() => void flow.refreshStatus()}>Check funding status</button>
+      : !consent || status.recoveryError || checking ? <button type="button" className={primary} disabled={signing || status.recoveryChecking} onClick={() => void flow.refreshStatus()}>Check funding status</button>
       : <button type="button" className={primary} disabled={!ready} onClick={confirm}>{signing ? 'Funding…' : quoting ? 'Getting quote…' : 'Confirm funding'}</button>}
   </>;
 }

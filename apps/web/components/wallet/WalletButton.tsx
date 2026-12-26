@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Clipboard, ExternalLink, LoaderCircle, LogOut, Wallet, X } from 'lucide-react';
 import { formatEther } from 'viem';
-import { useFunding } from './Funding';
+import { FundingButton, useFunding } from './Funding';
 import { useWallet } from '@/lib/wallet';
 import { detectWallet, detectWallets, onWalletProvidersChange, requestWalletProviders, WALLET_OPTIONS, type WalletId } from '@/lib/wallet-options';
 
@@ -122,8 +122,8 @@ export function WalletButton({ network }: { network?: WalletNetwork } = {}) {
           <div className="app-wallet-popover__network"><span>NETWORK</span><strong>{wrongChain ? 'Unsupported network' : chainName} <small>· {wallet.chainId ?? (chainHex ? parseInt(chainHex, 16) : chainId)}</small></strong></div>
           <div className="app-wallet-popover__balance"><span>WALLET BALANCE</span><strong>{balanceLoading ? 'Reading balance…' : balance === null ? '—' : `${balance} ETH`}</strong><small>Native balance · for network fees</small></div>
           <div className="app-wallet-popover__address"><span>ACCOUNT</span><code>{wallet.account.slice(0, 10)}…{wallet.account.slice(-8)}</code></div>
-          {funding && !network && <button type="button" className="mx-4 mt-3 min-h-10 w-[calc(100%-2rem)] bg-ion font-mono text-xs font-semibold uppercase text-white"
-            onClick={() => { setMenuOpen(false); funding.open(); }}>Add USDG with Spice Flow</button>}
+          {funding && !network && <FundingButton className="mx-4 mt-3 min-h-10 w-[calc(100%-2rem)] bg-ion font-mono text-xs font-semibold uppercase text-white"
+            onOpen={() => setMenuOpen(false)} />}
           {wrongChain && <button type="button" className="app-wallet-popover__switch" onClick={() => void (network && wallet.provider ? network.switchTo(wallet.provider) : wallet.switchChain(4663))}>Switch to {chainName}</button>}
           <div className="app-wallet-popover__actions">
             <button type="button" onClick={() => void copyAddress()}>{copied ? <Check aria-hidden="true" /> : <Clipboard aria-hidden="true" />}{copied ? 'Copied' : 'Copy address'}</button>

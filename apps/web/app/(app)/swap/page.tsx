@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useSharedQuote } from '@/lib/use-shared-quote';
 import { formatUnits, parseUnits } from 'viem';
 import { AlertTriangle, ArrowDownUp, CheckCircle2, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
-import { useFunding } from '@/components/wallet/Funding';
+import { FundingButton, useFunding } from '@/components/wallet/Funding';
 import { makeClients, useWallet } from '@/lib/wallet';
 import { EINSTEIN_HOOK, makeReadClient, MAINNET, V7_MAINNET, displayAmount, fetchAntUpdate, hookAbi, readSwapPools, routerAbi, tokenAbi, v7HookAbi, v7RouterAbi, type LivePool } from '@/lib/mainnet-live';
 import { LogoSelect } from '@/components/ui/LogoSelect';
@@ -305,10 +305,7 @@ function SwapInner() {
           <div className="border border-line bg-bg-1 p-4"><span className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'Estimated output' : 'Estimated input'}</span><p className="num mt-3 truncate text-xl text-ink">{preview && !blocked ? displayAmount(exactInput ? preview.amountOut : preview.amountIn, exactInput ? output.decimals : input.decimals, 10) : '—'}</p><p className="mt-2 truncate text-xs text-dim">{exactInput ? output.symbol : input.symbol}</p></div>
         </div>
         {funding && account && status === 'connected' && input.address.toLowerCase() === MAINNET.usdg &&
-          <button type="button" disabled={busy} className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-ion underline-offset-4 hover:text-white disabled:opacity-50"
-            onClick={() => funding.open(fundingGap)}>
-            {fundingGap ? `Add ${fundingGap} USDG` : 'Add USDG'} with Spice Flow
-          </button>}
+          <FundingButton amount={fundingGap} disabled={busy} className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-ion underline-offset-4 hover:text-white disabled:opacity-50" />}
         {isV7 && <p role="status" className="mt-3 break-words text-xs leading-relaxed text-muted">
           {failed ? 'Unable to read this pool. Retrying automatically.' : !reading ? 'Checking live limits…'
             : reading.reason ?? (quote && !blocked ? 'Router simulation complete.' : `Pool estimate · block ${reading.block.toLocaleString('en-US')}`)}
