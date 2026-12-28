@@ -1,8 +1,8 @@
 import type { EIP1193Provider } from 'viem';
 
-export type WalletId = 'metamask' | 'rabby' | 'coinbase' | 'okx' | 'trust' | 'phantom';
+export type WalletId = 'metamask' | 'rabby' | 'coinbase' | 'okx' | 'trust' | 'phantom' | 'bitget';
 export type EvmWalletProvider = EIP1193Provider & Record<string, unknown>;
-export type WalletOption = { id: WalletId; name: string; icon: string; installUrl: string };
+export type WalletOption = { id: WalletId; name: string; icon: string; installUrl: string; onlyWhenDetected?: boolean };
 
 
 export const WALLET_OPTIONS: WalletOption[] = [
@@ -12,6 +12,8 @@ export const WALLET_OPTIONS: WalletOption[] = [
   { id: 'okx', name: 'OKX Wallet', icon: '/wallets/okx.svg', installUrl: 'https://www.okx.com/web3' },
   { id: 'trust', name: 'Trust Wallet', icon: '/wallets/trust.png', installUrl: 'https://trustwallet.com/download' },
   { id: 'phantom', name: 'Phantom', icon: '/wallets/phantom.svg', installUrl: 'https://phantom.app/download' },
+  // Shown inside Bitget Wallet only. Its own EIP-6963 icon is used; the file is a neutral fallback.
+  { id: 'bitget', name: 'Bitget Wallet', icon: '/wallets/generic.svg', installUrl: 'https://web3.bitget.com/en/wallet-download', onlyWhenDetected: true },
 ];
 
 type ProviderDetail = { info: { uuid: string; name: string; rdns: string }; provider: EvmWalletProvider };
@@ -56,20 +58,32 @@ function injectedProviders(): EvmWalletProvider[] {
 
 function matches(provider: EvmWalletProvider, id: WalletId) {
   const p = provider as Record<string, unknown>;
+  if (id === 'bitget') return p.isBitKeep === true;
   if (id === 'rabby') return p.isRabby === true;
   if (id === 'phantom') return p.isPhantom === true;
   if (id === 'coinbase') return p.isCoinbaseWallet === true || p.isCoinbaseBrowser === true;
   if (id === 'okx') return p.isOkxWallet === true;
   if (id === 'trust') return p.isTrust === true || p.isTrustWallet === true;
-  return p.isMetaMask === true && !p.isRabby && !p.isPhantom && !p.isCoinbaseWallet && !p.isOkxWallet && !p.isTrust;
+  return p.isMetaMask === true && !p.isRabby && !p.isPhantom && !p.isCoinbaseWallet && !p.isOkxWallet && !p.isTrust && !p.isBitKeep;
 }
 
 export function detectWallet(id: WalletId): EvmWalletProvider | null {
+  if (id === 'bitget' && typeof window !== 'undefined') {
+    const own = (window as unknown as { bitkeep?: { ethereum?: EvmWalletProvider } }).bitkeep?.ethereum;
+    if (own) return own;
+  }
   for (const detail of announced) {
     const identity = `${detail.info.rdns} ${detail.info.name}`.toLowerCase();
     if (identity.includes(id) || (id === 'coinbase' && identity.includes('coinbase'))) return detail.provider;
   }
   return injectedProviders().find((provider) => matches(provider, id)) ?? null;
+}
+
+/** The icon the wallet announces about itself, else the bundled one. */
+export function walletIcon(option: WalletOption): string {
+  if (option.id !== 'bitget') return option.icon;
+  const own = announced.find(({ info }) => /bitget|bitkeep/i.test(`${info.rdns} ${info.name}`));
+  return (own?.info as { icon?: string } | undefined)?.icon ?? option.icon;
 }
 
 export function detectWallets(): WalletId[] {

@@ -555,6 +555,7 @@
   .app-contracts-search { width: 100%; min-width: 0; }
 }
 @media (max-width: 540px) {
+  .app-wallet-options { grid-template-columns: 1fr; }
   .app-market-time > span:first-child { display: none; }
   .app-market-time > span:last-child { padding: 4px 6px; }
   .app-terminal-bar { min-height: 52px; gap: 8px; padding-inline: 15px; }

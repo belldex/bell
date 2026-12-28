@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Clipboard, ExternalLink, LoaderCircle, LogOut, Wallet, X } from 'lucide-react';
 import { formatEther } from 'viem';
 import { useWallet } from '@/lib/wallet';
-import { detectWallet, detectWallets, onWalletProvidersChange, requestWalletProviders, WALLET_OPTIONS, type WalletId } from '@/lib/wallet-options';
+import { detectWallet, detectWallets, onWalletProvidersChange, requestWalletProviders, WALLET_OPTIONS, walletIcon, type WalletId } from '@/lib/wallet-options';
 
 /** A page that runs on another chain than the app passes it here. */
 export type WalletNetwork = { id: number; name: string; switchTo: (provider: NonNullable<ReturnType<typeof useWallet>['provider']>) => Promise<void> };
@@ -104,7 +104,7 @@ export function WalletButton({ network }: { network?: WalletNetwork } = {}) {
         </button>
       ) : (
         <button type="button" onClick={() => { setMenuOpen((open) => !open); setModalOpen(false); }} className={`app-wallet-trigger app-wallet-trigger--connected${wrongChain ? ' app-wallet-trigger--wrong' : ''}`} aria-haspopup="true" aria-expanded={menuOpen}>
-          {connectedOption ? <img src={connectedOption.icon} alt="" className="app-wallet-trigger__logo" /> : <Wallet className="app-wallet-trigger__icon" aria-hidden="true" />}
+          {connectedOption ? <img src={walletIcon(connectedOption)} alt="" className="app-wallet-trigger__logo" /> : <Wallet className="app-wallet-trigger__icon" aria-hidden="true" />}
           <span className="app-wallet-trigger__address">{wallet.account!.slice(0, 6)}…{wallet.account!.slice(-4)}</span>
           <ChevronDown className={`app-wallet-trigger__chevron${menuOpen ? ' is-open' : ''}`} aria-hidden="true" />
         </button>
@@ -113,7 +113,7 @@ export function WalletButton({ network }: { network?: WalletNetwork } = {}) {
       {menuOpen && connected && wallet.account && (
         <div className="app-wallet-popover" role="dialog" aria-label="Connected wallet details">
           <div className="app-wallet-popover__identity">
-            {connectedOption && <img src={connectedOption.icon} alt="" />}
+            {connectedOption && <img src={walletIcon(connectedOption)} alt="" />}
             <div><span>Connected with</span><strong>{connectedOption?.name ?? 'EVM Wallet'}</strong></div>
             <span className="app-wallet-popover__connected">Connected</span>
           </div>
@@ -134,16 +134,16 @@ export function WalletButton({ network }: { network?: WalletNetwork } = {}) {
             <header className="app-wallet-modal__header"><div><span>CONNECT TO BELL</span><h2 id="wallet-modal-title">Choose a wallet</h2></div><button type="button" aria-label="Close wallet picker" onClick={() => setModalOpen(false)}><X aria-hidden="true" /></button></header>
             <p className="app-wallet-modal__description">Connect an EVM wallet to {chainName}. Your wallet stays in control of every transaction.</p>
             <div className="app-wallet-options">
-              {WALLET_OPTIONS.map((option) => {
+              {WALLET_OPTIONS.filter((option) => !option.onlyWhenDetected || detected.includes(option.id)).map((option) => {
                 const isDetected = detected.includes(option.id);
                 const isPending = pending === option.id;
                 return isDetected ? (
                   <button key={option.id} type="button" className="app-wallet-option" disabled={pending !== null} onClick={() => void selectWallet(option.id)}>
-                    <img src={option.icon} alt="" /><span>{option.name}</span><small>{isPending ? <LoaderCircle className="app-spin" aria-label="Connecting" /> : 'Available'}</small>
+                    <img src={walletIcon(option)} alt="" /><span>{option.name}</span><small>{isPending ? <LoaderCircle className="app-spin" aria-label="Connecting" /> : 'Available'}</small>
                   </button>
                 ) : (
                   <a key={option.id} className="app-wallet-option app-wallet-option--install" href={option.installUrl} target="_blank" rel="noreferrer noopener">
-                    <img src={option.icon} alt="" /><span>{option.name}</span><small>Install <ExternalLink aria-hidden="true" /></small>
+                    <img src={walletIcon(option)} alt="" /><span>{option.name}</span><small>Install <ExternalLink aria-hidden="true" /></small>
                   </a>
                 );
               })}

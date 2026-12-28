@@ -40,6 +40,12 @@ function SwapInner() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [actionType, setActionType] = useState<SwapActionType>('swap');
   const [showModal, setShowModal] = useState(false);
+  const [eligible, setEligible] = useState(false);
+  useEffect(() => { try { setEligible(localStorage.getItem('bell.eligibility') === '1'); } catch { /* storage may be unavailable */ } }, []);
+  const confirmEligible = (value: boolean) => {
+    setEligible(value);
+    try { if (value) localStorage.setItem('bell.eligibility', '1'); else localStorage.removeItem('bell.eligibility'); } catch { /* storage may be unavailable */ }
+  };
 
   useEffect(() => {
     let active = true;
@@ -185,7 +191,7 @@ function SwapInner() {
   };
 
   const approve = async () => {
-    if (blocked || wrongChain || !account || !input || approvalAmount <= 0n || !provider) return;
+    if (!eligible || blocked || wrongChain || !account || !input || approvalAmount <= 0n || !provider) return;
     if (balance !== null && balance < approvalAmount) { setError(`Insufficient ${input.symbol} balance for the quoted maximum input.`); return; }
     setActionType('approve');
     setShowModal(true);
@@ -214,7 +220,7 @@ function SwapInner() {
   };
 
   const swap = async () => {
-    if (blocked || wrongChain || needsApproval || allowance === null || !account || !pool || !input || !quote || !provider) return;
+    if (!eligible || blocked || wrongChain || needsApproval || allowance === null || !account || !pool || !input || !quote || !provider) return;
     if (Date.now() - quote.stamp > 25_000) { setError('Quote expired. Request a fresh quote before submitting.'); return; }
     const anchored = quoteSourceForPhase(pool.policy.phase) === 'anchor';
     const onchainFeed = quoteSourceForPhase(pool.policy.phase) === 'chainlink-feed';
@@ -304,8 +310,12 @@ function SwapInner() {
             : reading.reason ?? (quote && !blocked ? 'Router simulation complete.' : `Pool estimate · block ${reading.block.toLocaleString('en-US')}`)}
         </p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><label className="font-mono text-[10px] uppercase text-dim">Max slippage</label><div className="flex gap-2">{[[10, '0.1%'], [50, '0.5%'], [100, '1%']].map(([bps, label]) => <button key={bps} type="button" aria-pressed={slippage === bps} onClick={() => { setSlippage(Number(bps)); setQuote(null); }} className={`border px-3 py-2 font-mono text-xs ${slippage === bps ? 'border-ion text-ion' : 'border-line text-muted'}`}>{label}</button>)}</div></div>
-        <div className="mt-5 space-y-2">{status !== 'connected' ? <button type="button" onClick={() => void connect()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90">Connect wallet</button> : wrongChain ? <button type="button" onClick={() => void switchChain(4663)} className="min-h-11 w-full border border-warn px-5 font-mono text-xs uppercase tracking-[0.08em] text-warn">Switch to Robinhood Chain</button> : pool.funded === false ? <button type="button" disabled className="min-h-11 w-full border border-line px-5 font-mono text-xs uppercase tracking-[0.08em] text-dim">Pool has no liquidity</button> : isV7 && (blocked || allowance === null) ? <button type="button" disabled className="min-h-11 w-full border border-line px-4 text-sm text-dim">{failed ? 'Quote unavailable' : !reading ? 'Checking pool…' : !reading.policy.canSwap ? (reading.policy.mode === 3 ? 'Waiting for pool recovery' : 'Policy blocks this swap') : !rawSpecified ? 'Enter a valid amount' : reading.reason ? 'Adjust amount' : walletError ? 'Refresh wallet balance' : 'Checking allowance…'}</button> : needsApproval ? <button type="button" disabled={busy} onClick={() => void approve()} className="min-h-11 w-full border border-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-ion transition-colors hover:bg-ion/10 disabled:opacity-50">{busy ? 'Approving…' : `Approve ${input.symbol}`}</button> : <button type="button" disabled={busy || rawSpecified <= 0n || pool.lifecycle === 3} onClick={() => void requestQuote()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-dim disabled:opacity-100">{pool.lifecycle === 3 ? 'Waiting for verified price' : busy ? 'Working…' : rawSpecified <= 0n ? 'Enter an amount' : quote ? 'Refresh quote' : 'Simulate swap'}</button>}
-          {quote && !blocked && !needsApproval && <button type="button" disabled={busy || (balance !== null && balance < quote.maxIn)} onClick={() => void swap()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:opacity-50">Swap on Mainnet</button>}
+        <label className="mt-5 flex items-start gap-3 border border-line bg-bg-1 p-3 text-xs leading-relaxed text-muted">
+          <input type="checkbox" checked={eligible} onChange={(e) => confirmEligible(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-ion)]"/>
+          <span>I am not a U.S. person, and I am not in a place where the stock token issuer excludes these tokens. Stock token products are not offered to U.S. persons.</span>
+        </label>
+        <div className="mt-3 space-y-2">{status !== 'connected' ? <button type="button" onClick={() => void connect()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90">Connect wallet</button> : wrongChain ? <button type="button" onClick={() => void switchChain(4663)} className="min-h-11 w-full border border-warn px-5 font-mono text-xs uppercase tracking-[0.08em] text-warn">Switch to Robinhood Chain</button> : pool.funded === false ? <button type="button" disabled className="min-h-11 w-full border border-line px-5 font-mono text-xs uppercase tracking-[0.08em] text-dim">Pool has no liquidity</button> : isV7 && (blocked || allowance === null) ? <button type="button" disabled className="min-h-11 w-full border border-line px-4 text-sm text-dim">{failed ? 'Quote unavailable' : !reading ? 'Checking pool…' : !reading.policy.canSwap ? (reading.policy.mode === 3 ? 'Waiting for pool recovery' : 'Policy blocks this swap') : !rawSpecified ? 'Enter a valid amount' : reading.reason ? 'Adjust amount' : walletError ? 'Refresh wallet balance' : 'Checking allowance…'}</button> : needsApproval ? <button type="button" disabled={busy || !eligible} onClick={() => void approve()} className="min-h-11 w-full border border-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-ion transition-colors hover:bg-ion/10 disabled:opacity-50">{busy ? 'Approving…' : `Approve ${input.symbol}`}</button> : <button type="button" disabled={busy || rawSpecified <= 0n || pool.lifecycle === 3} onClick={() => void requestQuote()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-dim disabled:opacity-100">{pool.lifecycle === 3 ? 'Waiting for verified price' : busy ? 'Working…' : rawSpecified <= 0n ? 'Enter an amount' : quote ? 'Refresh quote' : 'Simulate swap'}</button>}
+          {quote && !blocked && !needsApproval && <button type="button" disabled={busy || !eligible || (balance !== null && balance < quote.maxIn)} onClick={() => void swap()} className="min-h-11 w-full border border-ion bg-ion px-5 font-mono text-xs uppercase tracking-[0.08em] text-bg-0 transition-opacity hover:opacity-90 disabled:opacity-50">Swap on Mainnet</button>}
         </div>
         {needsApproval && !blocked && (
           <p className="mt-3 text-xs leading-relaxed text-dim">
