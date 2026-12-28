@@ -16,6 +16,7 @@ The earlier deposit-address contracts (`contracts/src/machines`) are built and t
 
 - **Closing Bell (v5):** close registry `0x60550cab912Ec7132CeDab638d258F349f4AEa58`, page `/v5/`, evidence `evidence/v5/deploy.json`.
 - **Nest (v6, deployed 2026-12-09):** factory `0x59962Fa1933e9A853dE86b60335a44776f4A0448`, router `0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd`, page `/nest/`, evidence `evidence/nest/deploy.json`.
+- **Nest (v6.1, deployed 2026-12-22):** factory `0xc3E16189A573959CE2Ac9acFc94FB77139d8B122`, router `0x5f81D0E08D276BB0e48B10bA3dC93548E5CfA61e`, evidence `evidence/nest/deploy-v61.json`. The keeper, web page and Outcry use v6.1; the v6 claims and statements stay as history.
 - **Perps (first real-money cycle 2026-12-14):** clearinghouse `0xf1d93a2b2a87a869dc371e692f982242d01faa66`, vault `0x4f0d188391dcfcc40906fcc7e8375606774aaf70`, markets GRI-H100, GRI-B200, GRI-4090, page `/perps/`, evidence `evidence/perps/proof.json`.
 
 ## BELL v7.1 Canonical Uniswap v4 State (verified 2026-12-19)

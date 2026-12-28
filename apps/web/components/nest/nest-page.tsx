@@ -10,6 +10,11 @@ import "../v5/v5.css";
 import "./nest.css";
 
 const REPO = "https://github.com/belldex/bell/blob/main";
+// Source: evidence/nest/deploy-v61.json. The claims and statements on this page come from v6 (nest-proof.json).
+const V61 = [
+  ["NestFactoryV61", "0xc3E16189A573959CE2Ac9acFc94FB77139d8B122"],
+  ["NestCloseRouterV61", "0x5f81D0E08D276BB0e48B10bA3dC93548E5CfA61e"],
+] as const;
 const EXPLORER = proof.chain.explorer;
 
 const SECTIONS = [
@@ -168,11 +173,30 @@ export function NestPage() {
             <p className="up-sec__lede">
               Compiled with IPFS CBOR metadata under <code>[profile.nest]</code> and verified <code>exact_match</code> on Sourcify v2 (<code>N1</code>). No owner, no proxy, no pause switch, no admin key.
             </p>
+            <p className="up-sec__lede">
+              <b>New Nests use v6.1.</b> It fixes a rounding case in the v6 close router that could leave a batch stuck, refuses empty batches, and lets only the keeper submit until the last three minutes before the close. <code>NestAccount</code> is unchanged. The nine claims below were proven on v6.
+            </p>
+            <div className="up-table" style={{ marginBottom: 24 }}>
+              <table>
+                <thead>
+                  <tr><th>V6.1 CONTRACT</th><th>ADDRESS (ROBINHOOD CHAIN 4663)</th><th>SOURCIFY V2</th></tr>
+                </thead>
+                <tbody>
+                  {V61.map(([name, address]) => (
+                    <tr key={address}>
+                      <td><code>{name}</code></td>
+                      <td><A path={`address/${address}`}>{address}</A></td>
+                      <td><span className="nest-badge nest-badge--ok">exact_match</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {proof.deployments && (
               <div className="up-table" style={{ marginBottom: 24 }}>
                 <table>
                   <thead>
-                    <tr><th>CONTRACT</th><th>ADDRESS (ROBINHOOD CHAIN 4663)</th><th>SOURCIFY V2</th></tr>
+                    <tr><th>V6 CONTRACT</th><th>ADDRESS (ROBINHOOD CHAIN 4663)</th><th>SOURCIFY V2</th></tr>
                   </thead>
                   <tbody>
                     <tr>
@@ -319,6 +343,8 @@ export function NestPage() {
               <a className="up-btn" href={`${REPO}/contracts/src/nest/NestFactory.sol`} target="_blank" rel="noreferrer">NestFactory.sol</a>
               <a className="up-btn" href={`${REPO}/contracts/src/nest/NestAccount.sol`} target="_blank" rel="noreferrer">NestAccount.sol</a>
               <a className="up-btn" href={`${REPO}/contracts/src/nest/NestCloseRouter.sol`} target="_blank" rel="noreferrer">NestCloseRouter.sol</a>
+              <a className="up-btn" href={`${REPO}/contracts/src/nest/NestFactoryV61.sol`} target="_blank" rel="noreferrer">NestFactoryV61.sol</a>
+              <a className="up-btn" href={`${REPO}/contracts/src/nest/NestCloseRouterV61.sol`} target="_blank" rel="noreferrer">NestCloseRouterV61.sol</a>
               <a className="up-btn" href={`${REPO}/scripts/nest/verify-nest.mjs`} target="_blank" rel="noreferrer">verify-nest.mjs</a>
             </div>
           </div>

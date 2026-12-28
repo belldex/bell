@@ -91,6 +91,18 @@
       "name": "NestCloseRouter",
       "address": "0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd",
       "source": "https://sourcify.dev/server/v2/contract/4663/0x81E59CfE85AD2a3a4D756BD45c46e1e2E20E5Cfd"
+    },
+    {
+      "module": "nest",
+      "name": "NestFactoryV61",
+      "address": "0xc3e16189a573959ce2ac9acfc94fb77139d8b122",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0xc3e16189a573959ce2ac9acfc94fb77139d8b122"
+    },
+    {
+      "module": "nest",
+      "name": "NestCloseRouterV61",
+      "address": "0x5f81D0E08D276BB0e48B10bA3dC93548E5CfA61e",
+      "source": "https://sourcify.dev/server/v2/contract/4663/0x5f81D0E08D276BB0e48B10bA3dC93548E5CfA61e"
     }
   ],
   "modules": [

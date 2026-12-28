@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { privateKeyToAccount } from 'viem/accounts';
 import { tick, session } from '../src/close-bell.mjs';
 import deploy from '../../../evidence/v5/deploy.json' with { type: 'json' };
-import nestDeploy from '../../../evidence/nest/deploy.json' with { type: 'json' };
+import nestDeploy from '../../../evidence/nest/deploy-v61.json' with { type: 'json' };
 
 const DEPLOYER_KEY = '0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const BUYER_KEY = '0xabcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
@@ -33,6 +33,7 @@ function makeHarness({
   nvdaSampleCount = 3n,
   antSampleCount = 3n,
   antSampleAt = 0,
+  lastExecutedDay = 0,
 } = {}) {
   const writes = [];
   const defaultBal = {
@@ -51,6 +52,10 @@ function makeHarness({
     readContract: async ({ address, functionName, args = [] }) => {
       const a = address.toLowerCase();
       if (functionName === 'currentInterval') return { phase: 2 };
+      if (functionName === 'cycleTradingDay') return 20261211;
+      if (functionName === 'CLOSE_REGISTRY') return '0x000000000000000000000000000000000000c105';
+      if (functionName === 'hasActivePlan') return false;
+      if (functionName === 'lastExecutedDay') return lastExecutedDay;
       if (functionName === 'nestCount') return nestCount;
       if (functionName === 'nestAt') return Number(args[0]) === 0 ? NEST_1 : NEST_2;
       if (functionName === 'batches') {
@@ -135,6 +140,30 @@ describe('close-bell Cloudflare worker with v6 Nest', () => {
     const result = await tick({ RPC_URL: baseEnv.RPC_URL, CLOSE_DAYS: 'market', SIMULATION_SENDER: deployerAddr }, { client: h.client, wallet: h.wallet, log: () => {} });
     expect(result).toContain('Nest submitBatch NVDA: simulated');
     expect(h.writes).toHaveLength(0);
+  });
+
+  it('sells NVDA for a waiting team Nest only until that Nest has bought', async () => {
+    const timestamp = Date.parse('2026-12-23T20:51:00Z') / 1000;
+    const close = timestamp + 540;
+    const run = async (lastExecutedDay: number) => {
+      const h = makeHarness({
+        timestamp, nvdaCloseTime: close, antCloseTime: close, lastExecutedDay,
+        allowances: { [`${NVDA_TOKEN}:${deployerAddr}:${NVDA.address}`]: 10n ** 18n },
+      });
+      await tick(
+        { ...baseEnv, CLOSE_DAYS: 'market', CLOSE_MODE: 'execute', NEST_SELL_FOR: NEST_1, NEST_SELL_SINCE: '20261223' },
+        { client: h.client, wallet: h.wallet, log: () => {} },
+      );
+      return h.writes;
+    };
+
+    const waiting = await run(20261215);
+    expect(waiting[0]).toMatchObject({ to: NVDA.address, fn: 'submitOrder' });
+    expect(waiting[0].args.slice(0, 2)).toEqual([false, 10n ** 15n]);
+    expect(waiting[1]).toMatchObject({ to: nestDeploy.router, fn: 'submitBatch' });
+
+    const bought = await run(20261223);
+    expect(bought.map((w) => w.fn)).not.toContain('submitOrder');
   });
 
   it('skips ANT counterparty sell on NEST_FALLBACK_ANT_DAYS while submitting both Nest batches', async () => {

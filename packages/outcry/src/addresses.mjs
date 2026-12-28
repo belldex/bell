@@ -1,4 +1,4 @@
-// Every contract Outcry reads. Sources: deployments/v7/mainnet-4663.json, evidence/v5/deploy.json, evidence/nest/deploy.json.
+// Every contract Outcry reads. Sources: deployments/v7/mainnet-4663.json, evidence/v5/deploy.json, evidence/nest/deploy-v61.json.
 export const CHAIN_ID = 4663;
 export const PUBLIC_RPC = 'https://rpc.mainnet.chain.robinhood.com';
 // BELL's own read-only door to the same chain. It serves no logs and accepts nothing that changes state.
@@ -29,4 +29,7 @@ export const CLOSING_AUCTIONS = {
 };
 
 // The factories outcry_nest looks in, the one in use first. Older ones carry legacy: true.
-export const NEST_FACTORIES = [{ address: '0x59962Fa1933e9A853dE86b60335a44776f4A0448', legacy: false }];
+export const NEST_FACTORIES = [
+  { address: '0xc3E16189A573959CE2Ac9acFc94FB77139d8B122', legacy: false }, // v6.1
+  { address: '0x59962Fa1933e9A853dE86b60335a44776f4A0448', legacy: true }, // v6
+];

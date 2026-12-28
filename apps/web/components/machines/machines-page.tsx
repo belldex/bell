@@ -154,7 +154,7 @@ export function MachinesPage() {
                 BELL Nest is LIVE on HEPH&apos;s Bazaar, with the second payment as its proof transaction.
               </p>
               <p className="mc-note">
-                At the 23 Dec 2026 close (4:02 pm ET) the Nest bought 0.000429 NVDA for 0.06 USDG by its plan. The NVDA seller was also a BELL team wallet, so the machine, the Nest and the seller are all ours.
+                At the 23 Dec 2026 close (4:02 pm ET) the Nest bought 0.000429 NVDA for 0.06 USDG by its plan. The NVDA seller was also a BELL team wallet, so the machine, the Nest and the seller are all ours. That pilot ran on a v6 Nest; new Nests are on v6.1.
               </p>
               <div className="mc-links">
                 <a className="mc-btn mc-btn--solid" href={`${EXPLORER}/tx/${PAY_TX}`} target="_blank" rel="noreferrer">First payment</a>

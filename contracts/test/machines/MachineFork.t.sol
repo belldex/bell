@@ -53,7 +53,7 @@ contract MachineForkTest {
 
     address constant USDG = 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168;
     address constant NVDA = 0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC;
-    address constant NEST_FACTORY = 0x59962Fa1933e9A853dE86b60335a44776f4A0448;
+    address constant NEST_FACTORY = 0xc3E16189A573959CE2Ac9acFc94FB77139d8B122;
     address constant HEPH_REGISTRY = 0x45A173603b6b71B307Ccf709Bd0fB0723F715b31;
     // A real HEPH machine (registered 140,546,723) and its owner; the owner equals the operator in HEPH's registry.
     address constant MACHINE = 0x45cb7160cAB7B85454391eDE1a5B04f4Cae08C40;

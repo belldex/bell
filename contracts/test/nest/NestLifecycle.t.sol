@@ -161,7 +161,7 @@ contract NestLifecycleTest is NestTestBase {
     uint64 internal constant DAY1_OPEN = 1796653800;
     uint64 internal constant DAY1_CLOSE = 1796677200;
 
-    function setUp() public {
+    function setUp() public virtual {
         vm.warp(DAY1_OPEN - 3 days);
 
         usdg = new TestToken("USDG (BELL test)", "USDG", 6, address(this), 0);

@@ -17,6 +17,9 @@ export function buildProofs() {
   const nest = json('evidence/nest/deploy.json');
   add('nest', 'NestFactory', nest.factory);
   add('nest', 'NestCloseRouter', nest.router);
+  const v61 = json('evidence/nest/deploy-v61.json');
+  add('nest', 'NestFactoryV61', v61.factory);
+  add('nest', 'NestCloseRouterV61', v61.router);
 
   const modules = MODULES.filter((m) => existsSync(root(`evidence/${m}/proof.json`))).map((m) => ({
     module: m,

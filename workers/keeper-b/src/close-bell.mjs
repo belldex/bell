@@ -13,9 +13,10 @@ import { createPublicClient, createWalletClient, http, parseAbi, parseUnits, for
 import { privateKeyToAccount } from 'viem/accounts';
 import { buildCalendarActivation } from './calendar-maintenance.mjs';
 import { buildAntUpdate } from './ant-update.mjs';
+import { orderNests } from './nest-order.mjs';
 import { EARLY_CLOSES, HOLIDAYS, etWallTimeToUnix } from '../../../scripts/calendar/et-market-calendar.mjs';
 import deploy from '../../../evidence/v5/deploy.json' with { type: 'json' };
-import nestDeploy from '../../../evidence/nest/deploy.json' with { type: 'json' };
+import nestDeploy from '../../../evidence/nest/deploy-v61.json' with { type: 'json' };
 import specialist from '../../../evidence/v5/specialist-v2-4663-v5test.json' with { type: 'json' };
 import rootsNvda from '../../../evidence/deploy/calendar-roots-NVDA.json' with { type: 'json' };
 import rootsAnt from '../../../evidence/deploy/calendar-roots-ANT.json' with { type: 'json' };
@@ -27,6 +28,7 @@ const AUCTION = parseAbi([
   'function submitOrder(bool,uint128,uint160) returns (uint32)',
   'function claimUnfilled(uint64,uint32)',
   'function cycleId() view returns (uint64)',
+  'function cycleTradingDay(uint64) view returns (uint32)',
   'function closeTime() view returns (uint64)',
   'function currentStage() view returns (uint8)',
   'function cycleSummary(uint64) view returns (uint64,uint64,uint8,uint160,uint128,bool)',
@@ -68,6 +70,8 @@ const LOCKED_STAGE = 3;
 const BUY = parseUnits('1', 6);
 const SPECIALIST_BUY = parseUnits('0.05', 6);
 const ANT_SELL = parseUnits('0.002', 18);
+const NEST_SELL = parseUnits('0.001', 18);
+const NEST_ACCOUNT = parseAbi(['function lastExecutedDay(address) view returns (uint32)']);
 const Q96 = 2n ** 96n;
 const limitX96 = (usd) => (BigInt(Math.round(usd * 1e6)) * Q96) / 10n ** 18n;
 const price18ToQ96 = (price18) => (price18 * Q96) / 10n ** 30n; // 18-dec stock vs 6-dec USDG
@@ -202,6 +206,16 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
     }
   }
 
+  // One team NVDA sell so a named team Nest's buy has a counterparty. Off unless both vars are set, and it stops by itself once
+  // that Nest has bought NVDA on or after NEST_SELL_SINCE (YYYYMMDD).
+  const sellFor = recurring ? env.NEST_SELL_FOR : null;
+  const sellSince = Number(env.NEST_SELL_SINCE ?? 0);
+  const nestStillWaiting = async () => Number(await read(sellFor, NEST_ACCOUNT, 'lastExecutedDay', [nvda])) < sellSince;
+  const approveNestSell = () => allowanceFor(deployer, nvda, NVDA.address, NEST_SELL, 'approve NVDA (Nest counterparty)');
+  if (sellFor && sellSince && now < s.close - 600) {
+    actions.push(async () => ((await nestStillWaiting()) ? approveNestSell() : null));
+  }
+
   if (!recurring && now < s.close - 600) {
     actions.push(async () => {
       if ((await read(usdg, ERC, 'balanceOf', [buyer.address])) >= BUY) return null;
@@ -256,6 +270,19 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
       });
     }
 
+    if (sellFor && sellSince) {
+      actions.push(async () => {
+        if (!nvdaRef[2] || nvdaRef[0] === 0n || (await read(NVDA.address, AUCTION, 'currentStage')) !== OPEN_STAGE) return null;
+        if (!(await nestStillWaiting()) || (await read(nvda, ERC, 'balanceOf', [deployer.address])) < NEST_SELL) return null;
+        const cycle = await read(NVDA.address, AUCTION, 'cycleId');
+        const book = await mine(NVDA.address, cycle);
+        if (book.some((x) => !x.isBuyer && !x.cancelled && x.owner.toLowerCase() === deployer.address.toLowerCase())) return null;
+        const limit = price18ToQ96((nvdaRef[0] * 9990n) / 10000n);
+        return (await approveNestSell())
+          ?? { label: 'Nest counterparty NVDA sell', ...call(deployer, NVDA.address, AUCTION, 'submitOrder', [false, NEST_SELL, limit]) };
+      });
+    }
+
     // 3. v6 Nest aggregated batch submission per asset (NVDA + ANT)
     if (nestRouter && nestFactory) {
       for (const [symbol, a, ref] of [['NVDA', NVDA, nvdaRef], ['ANT', ANT, antRef]]) {
@@ -271,7 +298,11 @@ export async function tick(env, { log = console.log, client, wallet, sleep = (ms
             const depAnt = await read(ant, ERC, 'balanceOf', [deployer.address]);
             if (!hasSeller && depAnt >= ANT_SELL) return null;
           }
-          const nests = await loadNests();
+          const tradingDay = Number(await read(a.address, AUCTION, 'cycleTradingDay', [cycle]));
+          const { ordered: nests, dust } = await orderNests({
+            read, router: nestRouter, usdg, asset: a.config.baseToken, tradingDay, nests: await loadNests(),
+          });
+          if (dust.length) log(`${s.day} Nest ${symbol}: left out ${dust.length} order(s) under 0.01 USDG: ${dust.join(', ')}`);
           if (nests.length === 0) return null;
           const refQ96 = price18ToQ96(ref[0]);
           const buyLimit = (refQ96 * 10140n) / 10000n;

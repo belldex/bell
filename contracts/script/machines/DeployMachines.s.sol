@@ -26,7 +26,7 @@ contract DeployMachines {
 
     address internal constant USDG = 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168;
     address internal constant HEPH_REGISTRY = 0x45A173603b6b71B307Ccf709Bd0fB0723F715b31;
-    address internal constant NEST_FACTORY = 0x59962Fa1933e9A853dE86b60335a44776f4A0448;
+    address internal constant NEST_FACTORY = 0xc3E16189A573959CE2Ac9acFc94FB77139d8B122;
 
     uint256 internal constant MIN_SWEEP = 1e6; // 1 USDG
     uint256 internal constant MAX_PER_DAY = 25e6; // 25 USDG per machine per UTC day

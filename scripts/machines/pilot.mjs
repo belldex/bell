@@ -52,7 +52,7 @@ const FACTORY = '0x664dccfb9f0884b867559712ea4983e4815dc89d';
 const REGISTRY = '0x45A173603b6b71B307Ccf709Bd0fB0723F715b31';
 const PAYMASTER = '0xa1739BC3CAd77BE357b687c6328801a884180973';
 const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
-const NEST_FACTORY = '0x59962Fa1933e9A853dE86b60335a44776f4A0448';
+const NEST_FACTORY = '0xc3E16189A573959CE2Ac9acFc94FB77139d8B122';
 const VENDOR_ID = stringToHex('bell-nest', { size: 32 });
 
 const chain = { id: Number(arg('chain-id', '4663')), name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [rpc] } } };

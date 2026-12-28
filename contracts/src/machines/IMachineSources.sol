@@ -28,7 +28,7 @@ interface IHephAccount {
     function owner() external view returns (address);
 }
 
-/// @notice The live BELL NestFactory (0x59962fa1933e9a853de86b60335a44776f4a0448).
+/// @notice The live BELL NestFactory, v6.1 (0xc3e16189a573959ce2ac9acfc94fb77139d8b122).
 interface INestFactoryView {
     function nestOf(address owner) external view returns (address);
 }

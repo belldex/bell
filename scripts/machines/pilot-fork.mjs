@@ -22,7 +22,7 @@ const PORT = 8598;
 const LOCAL = `http://127.0.0.1:${PORT}`;
 const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
 const NVDA = '0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC';
-const NEST_FACTORY = '0x59962Fa1933e9A853dE86b60335a44776f4A0448';
+const NEST_FACTORY = '0xc3E16189A573959CE2Ac9acFc94FB77139d8B122';
 const PAYER = '0x8366a39CC670B4001A1121B8F6A443A643e40951';
 const anvil = spawn(process.env.ANVIL_BIN || 'C:/Users/sifaq/.foundry/bin/anvil.exe', ['--fork-url', upstream, '--port', String(PORT), '--compute-units-per-second', '25', '--retries', '10', '--fork-retry-backoff', '2000', '--silent'], { stdio: 'ignore' });
 const stop = () => { try { anvil.kill(); } catch { /* gone */ } };
