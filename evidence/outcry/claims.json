@@ -2,7 +2,7 @@
   "module": "outcry",
   "version": "1.0.0",
   "chainId": 4663,
-  "ranAt": "2026-12-23T21:34:29.332Z",
+  "ranAt": "2026-12-28T07:11:14.819Z",
   "method": "Mainnet history and local Anvil forks of it. Nothing was sent to mainnet.",
   "claims": [
     {
@@ -151,6 +151,19 @@
           "match": true
         }
       ]
+    },
+    {
+      "id": "C8",
+      "title": "A wallet the team does not control swaps on mainnet from an Outcry ticket",
+      "verdict": "PASS",
+      "tx": "0x78aae4fb7d75be148ff5dfeaf183c99409b11ca6a30ab444310b6cca2cd1d8e1",
+      "block": 148153399,
+      "sender": "0x5c61fc0e1cadeebd05c35ebc98776e2c48164840",
+      "team_wallet": false,
+      "router_swap": true,
+      "paid": "1 USDG",
+      "received": "0.007049585187679948 NVDA",
+      "ticket_origin": "as reported by the sender: the chain does not show which tool built a transaction"
     }
   ]
 }

@@ -123,7 +123,10 @@ if (getAddress(key) !== getAddress(sessionAddr) || (await read(account, abi.acco
   await step('set the session key (14 days)', account, abi.account, 'setSessionKey', [sessionAddr, Number(now + SESSION_DAYS), 0]);
 } else console.log('skip  session key already set');
 const allocated = await read(account, abi.account, 'allocatedDaily');
-if ((await read(account, abi.account, 'dailyLimit')) < allocated + daily) await step('set the account daily limit', account, abi.account, 'setDailyLimit', [allocated + daily]);
+// The Nest vendor's own share is already inside `allocated` on a rerun (a new Nest address), so count it once.
+const [, ours] = await read(account, abi.account, 'vendorLimits', [VENDOR_ID]);
+const needed = allocated - ours + daily;
+if ((await read(account, abi.account, 'dailyLimit')) < needed) await step('set the account daily limit', account, abi.account, 'setDailyLimit', [needed]);
 if ((await read(account, abi.account, 'sessionGasBudget')) < GAS_BUDGET / 3n) await step('set the session gas budget', account, abi.account, 'setSessionGasBudget', [GAS_BUDGET]);
 const have = await read(USDG, abi.erc20, 'balanceOf', [account]);
 if (!existingCode && have < float) await step('fund the machine with USDG', USDG, abi.erc20, 'transfer', [account, float - have]);

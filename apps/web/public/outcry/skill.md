@@ -71,6 +71,8 @@ AGENT_PRIVATE_KEY=0x... node swap-example.mjs --not-us-person          # shows t
 AGENT_PRIVATE_KEY=0x... node swap-example.mjs --not-us-person --send   # sends it
 ```
 
+Keys kept in an encrypted keystore (Foundry's, for one) work too: replace `AGENT_PRIVATE_KEY=0x...` with `--keystore <file or name>`. The password is asked for, or read from `--password-file <path>`.
+
 Use a wallet of your own with a little ETH for gas and some USDG on Robinhood Chain. `--amount` is in USDG (default 1).
 
 ## Good to know

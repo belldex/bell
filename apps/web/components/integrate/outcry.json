@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T21:34:29.332Z",
+  "ranAt": "2026-12-28T07:11:14.820Z",
   "claims": [
     {
       "id": "C1",
@@ -35,6 +35,12 @@
       "id": "C7",
       "title": "outcry_session matches the calendar contract on both sides of every session change, Dec 17 to 23",
       "verdict": "PASS"
+    },
+    {
+      "id": "C8",
+      "title": "A wallet the team does not control swaps on mainnet from an Outcry ticket",
+      "verdict": "PASS",
+      "tx": "0x78aae4fb7d75be148ff5dfeaf183c99409b11ca6a30ab444310b6cca2cd1d8e1"
     }
   ],
   "quotes": {
