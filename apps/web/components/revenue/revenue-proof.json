@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 147581377,
-  "endTime": "2026-12-27T09:02:02Z",
+  "endBlock": 148271098,
+  "endTime": "2026-12-28T09:59:00Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -97,7 +97,7 @@
     "unclassifiedCount": 39,
     "sentOutOfServiceAddressUsdg": "441.000000",
     "specialistRewardPoolUsdg": "0.050000",
-    "bellBurned": "21292922.310758309506902737"
+    "bellBurned": "22292922.310758309506902737"
   },
   "counted": [
     {
@@ -917,10 +917,20 @@
       "time": "2026-12-22T18:42:20Z",
       "raw": "1000000000000000000000000",
       "bell": "1000000.000000000000000000"
+    },
+    {
+      "from": "0xb430e09e1d17f0224ef394efae69171862871f15",
+      "fromLabel": null,
+      "to": "0x000000000000000000000000000000000000dead",
+      "tx": "0xe5f69e0bc6ff3e921c192dc29ee32a87345814cfb16b89b85a2885d5b25d1dd9",
+      "block": 147733304,
+      "time": "2026-12-27T14:52:36Z",
+      "raw": "1000000000000000000000000",
+      "bell": "1000000.000000000000000000"
     }
   ],
   "summary": [
-    "Snapshot: block 147581377, 2026-12-27 09:02:02 UTC",
+    "Snapshot: block 148271098, 2026-12-28 09:59:00 UTC",
     "Pools created: 9 × 49 USDG = 441.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
     "Total protocol revenue: 441.00 USDG",
