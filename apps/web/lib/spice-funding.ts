@@ -9,13 +9,18 @@ import {
 export const usdg = {
   address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', chainId: 4663, symbol: 'USDG', decimals: 6,
 } as const;
+// Some networks redirect Robinhood's RPC host, so the page reaches the chain through our own /rpc
+// (functions/rpc.js). The dev server on localhost has no such route and uses the public host.
+export const robinhoodRpc = (at?: { hostname: string; origin: string }) =>
+  at && at.hostname !== 'localhost' && at.hostname !== '127.0.0.1' ? `${at.origin}/rpc` : 'https://rpc.mainnet.chain.robinhood.com';
+
 export const rpcOverrides: Record<number, string> = {
   1: 'https://ethereum-rpc.publicnode.com',
   56: 'https://bsc-dataseed.bnbchain.org',
   137: 'https://polygon.drpc.org',
   143: 'https://rpc.monad.xyz',
   4114: 'https://rpc.mainnet.citrea.xyz',
-  4663: 'https://rpc.mainnet.chain.robinhood.com',
+  4663: robinhoodRpc(typeof window === 'undefined' ? undefined : window.location),
   8453: 'https://mainnet.base.org',
   42161: 'https://arb1.arbitrum.io/rpc',
   99901: 'https://rpc.elysium.kinetiq.xyz',

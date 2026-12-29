@@ -5,6 +5,7 @@ import { getTokenByAddress } from '@spicenet-io/spiceflow-core';
 import { decodeFunctionData, encodeAbiParameters, encodeEventTopics, erc20Abi, getAddress, zeroAddress } from 'viem';
 import {
   deliverUsdg, delivered, eligible, fundingAmount, fundingCap, overFundingCap, reviewedFees, sourceChains, usdg,
+  robinhoodRpc,
 } from '../lib/spice-funding.ts';
 
 const account = '0x' + 'ab'.repeat(20);
@@ -145,4 +146,10 @@ test('one funding delivers at most 500 USDG', () => {
   const build = value => deliverUsdg(account, signer).build(value, { beneficiary: account, chainId: usdg.chainId, executor: signer });
   assert.equal(build(fundingCap).calls.length, 1);
   assert.throws(() => build(fundingCap + 1n));
+});
+
+test('on the site, Robinhood is reached through our own /rpc; the dev server uses the public host', () => {
+  assert.equal(robinhoodRpc({ hostname: 'bellstocks.tech', origin: 'https://bellstocks.tech' }), 'https://bellstocks.tech/rpc');
+  assert.equal(robinhoodRpc({ hostname: 'localhost', origin: 'http://localhost:5173' }), 'https://rpc.mainnet.chain.robinhood.com');
+  assert.equal(robinhoodRpc(), 'https://rpc.mainnet.chain.robinhood.com');
 });

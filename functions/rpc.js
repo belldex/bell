@@ -1,15 +1,16 @@
-// Read-only door to Robinhood Chain mainnet on our own domain. Some networks redirect the public RPC
-// host, which leaves the page unable to read anything. Wallets keep sending through their own RPC, so
-// nothing that changes state is accepted here.
+// Door to Robinhood Chain mainnet on our own domain. Some networks redirect the public RPC host, which
+// leaves the page unable to reach the chain. It serves reads, and passes on transactions that a wallet has
+// already signed: the Spice Flow funding wallet sends from the page. It holds no key and cannot sign.
 const PUBLIC_UPSTREAM = 'https://rpc.mainnet.chain.robinhood.com';
 const MAX_CALLS = 100;
 const MAX_BYTES = 64 * 1024;
-const READS = new Set([
+const SERVED = new Set([
   'eth_blockNumber', 'eth_call', 'eth_chainId', 'eth_estimateGas', 'eth_feeHistory', 'eth_gasPrice', 'eth_getBalance',
   'eth_getBlockByHash', 'eth_getBlockByNumber', 'eth_getCode', 'eth_getTransactionByHash', 'eth_getTransactionCount',
   'eth_getTransactionReceipt', 'eth_maxPriorityFeePerGas', 'net_version',
   // Runs calls and returns what they would do. Outcry builds its tickets with it; nothing is stored or sent.
   'eth_simulateV1',
+  'eth_sendRawTransaction',
 ]);
 
 const refuse = (status, message) => Response.json({ error: message }, { status });
@@ -28,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   }
   const calls = Array.isArray(body) ? body : [body];
   if (!calls.length || calls.length > MAX_CALLS) return refuse(400, 'too many calls');
-  if (!calls.every((call) => call && READS.has(call.method))) return refuse(403, 'only reads are served');
+  if (!calls.every((call) => call && SERVED.has(call.method))) return refuse(403, 'only reads and signed transactions are served');
   const upstream = await fetch(env.PERPS_RPC_UPSTREAM || PUBLIC_UPSTREAM, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
