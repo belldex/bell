@@ -1,6 +1,6 @@
 # Indexer, Terminal, and Aggregator Submission Status
 
-Updated 22 December 2026 UTC. Each status records the last observed response. Only the destination can confirm routing approval.
+Updated 29 December 2026 UTC. Each status records the last observed response. Only the destination can confirm routing approval.
 
 | Target | Official path / current requirement | Status | Next evidence |
 | --- | --- | --- | --- |
@@ -8,11 +8,16 @@ Updated 22 December 2026 UTC. Each status records the last observed response. On
 | GeckoTerminal | [NVDA/USDG v7.1](https://www.geckoterminal.com/robinhood/pools/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) on Robinhood Chain | INDEXED | The [pool API](https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f) returned the exact pool ID, both tokens and DEX ID `uniswap-v4-robinhood`. |
 | fomo | Submission/contact route not yet confirmed. | PREPARED | Identify an official project-integration form/contact before sending the pack. |
 | GMGN | Official site exposes listing/social workflows, but suitability for a Robinhood Chain v4 pool is not established. | PREPARED | Confirm the exact official integration route and requested fields. |
-| 1inch | `bd@1inch.com` + support thread with Bruno | SUBMITTED (18 DEC), UPDATED (21 DEC) | Sent full BELL v7.1 canonical pool details (`BellSharedHook`, `NVDA/USDG`, `BellSharedLens`, live depth/volume, DefiLlama/DEX Screener/GeckoTerminal links) to `bd@1inch.com` and updated Bruno's thread on 18 Dec 2026 UTC. On 21 Dec a short update with the rebalanced depth went to `bd@1inch.com`, repeating the question about the depth or volume level at which Pathfinder schedules a review. Awaiting BD reply. |
-| 0x | [Custom v4 hook request](https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request) · ticket `#10609` | V7.1 FOLLOW-UP SENT | Await a reply on the existing ticket about the shared hook and future pools. |
+| 1inch | `bd@1inch.com` + support thread with Bruno | SUBMITTED (18 DEC), UPDATED (21 DEC) | Sent full BELL v7.1 canonical pool details (`BellSharedHook`, `NVDA/USDG`, `BellSharedLens`, live depth/volume, DefiLlama/DEX Screener/GeckoTerminal links) to `bd@1inch.com` and updated Bruno's thread on 18 Dec 2026 UTC. On 21 Dec a short update with the rebalanced depth went to `bd@1inch.com`, repeating the question about the depth or volume level at which Pathfinder schedules a review. A note about Outcry went to Bruno on 23 Dec. Awaiting reply. |
+| 0x | [Custom v4 hook request](https://0x.portal.usepylon.com/forms/custom-uniswap-v4-hook-request) · ticket `#10609` | V7.1 FOLLOW-UP SENT (17 DEC), UPDATED (23 DEC) | Await a reply on the existing ticket about the shared hook, future pools and Outcry. |
 | KyberSwap | Official integration route and support status not yet confirmed. | PREPARED | Confirm supported chain and custom-hook requirements before submission. |
 | Odos | Official integration route and support status not yet confirmed. | PREPARED | Confirm supported chain and custom-hook requirements before submission. |
 | Uniswap v4 Hook Routing Allowlist | [Uniswap Labs form](https://developers.uniswap.org/hook-allowlist) | IN REVIEW (18 DEC), UPDATED (21 DEC) | Uniswap Labs confirmed the review of `BellSharedHook` (reference `70007869080`; review can take several weeks). A factual update with the 21 Dec rebalance went to Uniswap Labs on 21 Dec 2026. Await next steps. [Hooklist metadata](https://github.com/Uniswap/hooklist/issues/12420) is a separate process. |
+| Uniswap Hooklist | [ANT PR #12388](https://github.com/Uniswap/hooklist/pull/12388), [NVDA PR #12389](https://github.com/Uniswap/hooklist/pull/12389), [v7.1 issue #12420](https://github.com/Uniswap/hooklist/issues/12420) | OPEN (checked 29 Dec) | Await maintainer review. |
+| DefiLlama | [BELL Pools](https://defillama.com/protocol/bell-pools): TVL adapters #22686 and #22751, fees and revenue #11921 | MERGED (fees on 23 Dec) | None required. |
+| MCP Registry and npm | `tech.bellstocks/outcry` and `bell-outcry` | LISTED (23 Dec) | None required. |
+| HEPH Bazaar | [BELL Nest](https://www.hephfleet.tech/bazaar/bell-nest) | LISTED (22 Dec) | Listing update for the v6.1 Nest. |
+| Bitget Wallet | dApp listing and `$BELL` token listing | SUBMITTED (28 Dec), UNDER REVIEW | Await Bitget's review. |
 
 Official references used for this status: [DEX Screener automatic token listing](https://docs.dexscreener.com/token-listing), [GeckoTerminal token-information form](https://www.geckoterminal.com/update-token-info), [GeckoTerminal API](https://api.geckoterminal.com/docs/index.html), [1inch custom-hook routing explanation](https://help.1inch.com/en/articles/16881967-why-1inch-may-not-route-through-certain-liquidity-pools), [0x custom v4 hook request](https://docs.0x.org/liquidity-integration/liquidity-integrations), and [Uniswap hook routing allowlist](https://developers.uniswap.org/hook-allowlist). DEX Screener documents that tokens become listed automatically when a pool exists and has at least one transaction; check the live API before filing a manual request.
 
@@ -90,3 +95,7 @@ At [block 140,379,523](https://robinhoodchain.blockscout.com/block/140379523) (1
 - 22 Dec 2026 · DefiLlama fees and revenue: follow-up comment on PR #11921 after the maintainer asked (17 Dec) to be pinged once outside trading ran for several days: 92 swaps in 7 days, 89 from 31 wallets not on the team list and without direct transfers with team wallets (506.8 USDG), on three trading days (17, 18 and 21 Dec); wallet funding is not traced, so independence is not claimed. https://github.com/DefiLlama/dimension-adapters/pull/11921#issuecomment-7934370461
 - 22 Dec 2026 · HEPH · Bazaar application (BELL Nest, `/nest/machines/`) and a follow-up message with the pilot proof transaction. No reply yet.
 - 22 Dec 2026 · HEPH · BELL Nest listed on the Bazaar (https://www.hephfleet.tech/bazaar/bell-nest) after a 0.25 USDG payment through the listing from the team's machine: https://robinhoodchain.blockscout.com/tx/0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b
+- 23 Dec 2026 · DefiLlama merged the fees and revenue adapter, PR https://github.com/DefiLlama/dimension-adapters/pull/11921.
+- 23 Dec 2026 · Outcry: published to npm (`bell-outcry@1.0.0`) and the MCP Registry (`tech.bellstocks/outcry`). Notes about it went to 1inch (reply to Bruno), 0x (ticket `#10609`), HEPH and Harmonic.
+- 28 Dec 2026 · Bitget Wallet: dApp listing and `$BELL` token listing submitted; both show "Under review".
+- 29 Dec 2026 · Read-only check: hooklist PRs #12388 and #12389 and issue #12420 are still open.

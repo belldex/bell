@@ -145,8 +145,10 @@ Both classes are **fixed at creation** and hashed into `configHash`. A pool cann
 | **Nest for Machines** | A HEPH robot pays USDG straight into its owner's own Nest. Listed on [HEPH's Bazaar](https://www.hephfleet.tech/bazaar/bell-nest). | [`/nest/machines`](https://bellstocks.tech/nest/machines/) | No new contract |
 | **Perps** | Long or short the price of a GPU hour (GRI-H100, B200, 4090). Orders fill at a later price. | [`/perps`](https://bellstocks.tech/perps/) | Clearinghouse [`0xf1d9…aa66`](https://robinhoodchain.blockscout.com/address/0xf1d93a2b2a87a869dc371e692f982242d01faa66), vault [`0x4f0d…af70`](https://robinhoodchain.blockscout.com/address/0x4f0d188391dcfcc40906fcc7e8375606774aaf70) |
 | **Activity** | Latest swaps in the BELL pools, read from chain events and refreshed daily. | [`/activity`](https://bellstocks.tech/activity/) | n/a |
+| **Outcry** | MCP server for AI agents: market session, quotes, will-it-fill, depth, and unsigned transactions the agent signs itself. It holds no key. | `https://mcp.bellstocks.tech/mcp` · [how to use](https://bellstocks.tech/outcry/skill.md) · `npx -y bell-outcry` | No new contract; [claims 8/8](evidence/outcry/claims.json) |
+| **Spice Flow funding** | Add USDG to your own wallet on Robinhood Chain by paying from another chain, up to 500 USDG per funding. Funding is provided by Spicenet; funds in transit are held in Spicenet escrow. Not offered in the U.S. | Swap form and wallet menu on [`/swap`](https://bellstocks.tech/swap/) | Spicenet's contracts |
 
-Nest for Machines has run with a team-owned machine and a team-owned Nest: payments of [2 USDG](https://robinhoodchain.blockscout.com/tx/0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e) and [0.25 USDG](https://robinhoodchain.blockscout.com/tx/0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b). BELL is independent and not affiliated with HEPH or Robinhood. Stock tokens are not offered to U.S. persons.
+Nest for Machines has run with a team-owned machine and a team-owned Nest: payments of [2 USDG](https://robinhoodchain.blockscout.com/tx/0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e) and [0.25 USDG](https://robinhoodchain.blockscout.com/tx/0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b). The 23 Dec close bought 0.000429 NVDA for 0.06 USDG into that Nest, with a team wallet selling ([`0x856a8f67…421e`](https://robinhoodchain.blockscout.com/tx/0x856a8f67d7e7f922be0ac45277e980db5f40bb37f6769271483217410e60421e)). BELL is independent and not affiliated with HEPH or Robinhood. Stock tokens are not offered to U.S. persons.
 
 ---
 
@@ -162,7 +164,7 @@ Per-pool policy surface: lifecycle, mode, phase, effective caps, rolling room, c
 Four steps: pair → pool class → seed → review. Shows the predicted hook address, pool id, tick range and the exact caps that will be bound before you sign. Approvals and the atomic `createAndSeed` are separate wallet confirmations.
 
 ### 4. Swap (`/swap`)
-Dual-stack exact-input and exact-output quoting and execution — routing v7.1 pools through `BellSharedLens` / `BellSharedRouter` and legacy pools through `BellRouter` — with slippage bounds and allowance-driven approvals. A pool with no liquidity disables the action and says why.
+Dual-stack exact-input and exact-output quoting and execution — routing v7.1 pools through `BellSharedLens` / `BellSharedRouter` and legacy pools through `BellRouter` — with slippage bounds and allowance-driven approvals. A pool with no liquidity disables the action and says why. The swap form asks for a U.S. persons eligibility confirmation, Bitget Wallet is supported, and missing USDG can be added with Spice Flow.
 
 ### 5. Positions (`/positions`)
 Your position NFTs, verified against the live pool directory. Add liquidity, remove in kind with a nonzero minimum on both legs, and collect fees — all sent directly from your wallet.

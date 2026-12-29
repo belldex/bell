@@ -1,6 +1,24 @@
-# BELL: Current State (Updated 2026-12-22)
+# BELL: Current State (Updated 2026-12-29)
 
 Single source of truth. Mainnet claims below are checked against deployment evidence and live chain reads.
+
+## Spice Flow funding (live 2026-12-29)
+
+The swap form and wallet menu can add USDG on Robinhood Chain from another chain through Spicenet's Spice Flow. The funds go to the user's own wallet.
+BELL's screen limits each funding to 500 USDG and states: "Funding is provided by Spicenet. Funds in transit are held in Spicenet escrow." It is not offered in the U.S.;
+the check reads Cloudflare's country signal on the server. Robinhood Chain calls during funding go through `bellstocks.tech/rpc`, which holds no key.
+Live test on 2026-12-29 from a team wallet: 0.1 USDG, Base transaction `0x0b56eaa2bf500c3080cdd5c84973bdf18ee2ac5e28b052131fc449cefd63dc2e`, delivery on Robinhood Chain
+[`0x470bacf7…ab6f`](https://robinhoodchain.blockscout.com/tx/0x470bacf7ae705f41cb380affe1e78df49ab7c72976a220d70738730f7b3fab6f).
+
+## Outcry: MCP server (open for testing, 2026-12-23)
+
+Hosted at `https://mcp.bellstocks.tech/mcp`, on npm as `bell-outcry`, in the MCP Registry as `tech.bellstocks/outcry`. It reads the deployed contracts and returns unsigned
+transactions; it holds no key and never sends. All 8 claims pass (`evidence/outcry/claims.json`, run 2026-12-28): claim 8 is a 1 USDG swap on mainnet by a wallet the team does not control;
+that the transaction came from an Outcry ticket is as reported by the sender. Guide: `apps/web/public/outcry/skill.md`.
+
+## Wallets
+
+Bitget Wallet is detected by the web app. A dApp listing and a `$BELL` token listing were submitted to Bitget on 2026-12-28 and are under review.
 
 ## Nest for Machines (listed on HEPH's Bazaar, 2026-12-22)
 
@@ -9,7 +27,8 @@ the owner lists the Nest as a payment address on the machine, and the robot pays
 Run on mainnet on 2026-12-22 with a team-owned machine (`0xddC69B799360bdFf98fADfF416386C6AB05D980A`) and a team-owned Nest: 2 USDG, payment tx
 `0x17bb7f4a025559d40cd0ae8dbf1fe0a8d714a4e3453dd591ac2269f3a8f0033e`. A second payment of 0.25 USDG went through the Bazaar listing, tx
 `0xc861fd405bdb83ad32946d5082f5744cd09fd4a22d0b6e59a4c242f461801b9b`. That proves the path; it is not outside use. HEPH listed it as BELL Nest: https://www.hephfleet.tech/bazaar/bell-nest.
-A close buy from these payments is not recorded yet.
+The 2026-12-23 close bought 0.000429 NVDA for 0.06 USDG into that Nest, with a team wallet selling ([`0x856a8f67…421e`](https://robinhoodchain.blockscout.com/tx/0x856a8f67d7e7f922be0ac45277e980db5f40bb37f6769271483217410e60421e)).
+On 2026-12-28 the team's v6.1 Nest `0x6DBb7ec986889e61C51B74f3B64C6BA778aCE740` was allowed on the machine and paid 0.1 USDG.
 The earlier deposit-address contracts (`contracts/src/machines`) are built and tested but not deployed and are an optional layer.
 
 ## Also live on mainnet
@@ -26,7 +45,7 @@ BELL v7.1 is live on Robinhood Chain Mainnet (`4663`) directly on the canonical 
 - **Shared Hook (`BellSharedHook`, mask `0x2cc0`):** `0xD43DaE57533E3623bE30eBe4B5806C3BB8d5eCC0` (session-aware LP fees `0.05% / 0.30% / 0.50% / 1.00%`, 24-hour seasoned depth-scaled flow caps, empty `hookData`, no `beforeRemoveLiquidity` callback).
 - **Factory / Router / Lens:** `BellSharedFactory` (`0x1564ebA555b7a55FFd9A475bdB609fCf21065C84`), `BellSharedRouter` (`0x388Ca6BCd0CDe4239CD8b9781ba468B1Ced7ABD5`), `BellSharedLens` (`0x9917d5E200c71Aa979717CB7B4A2B916BCE0d853`).
 - **Live Canonical Pool (`NVDA/USDG`):** `0x9d13e95307b27c65bb33224ae33e66e773a8d25dfe367e6926a6ac13ee62b69f`. Initially seeded on 17 Dec (`#4519327`, `±3%`), then fully exited and rebalanced on 18 Dec to balanced `±6%` NFT `#4528257` (`226680..227880`, `L = 293,309,937,091,213`). Verified at block `141,546,819` (`19 Dec 2026 00:52 UTC`) with `$184.71` 24h organic volume (`22 buys / 8 sells`, `11` unique traders). On 21 Dec it was rebalanced again to `±6%` NFT `#4549286` (`226200..227460`, `L = 341,706,883,882,785`, about $132.44 to $150.23): the old NFT `#4528257` was burned, 100 USDG bought 0.711 NVDA in the Uniswap v3 NVDA/USDG pool (0.05%) at an average of about $140.70, and the new NFT was minted from the wallet (burn [`0xcc56d205…58b4`](https://robinhoodchain.blockscout.com/tx/0xcc56d20590d654d942cfd51aba1c8d37532d82612c02673bfca2aa4a37fd58b4), buy [`0x235d6742…724e`](https://robinhoodchain.blockscout.com/tx/0x235d67429cde0156b767e81260c42543a9f7eb1edd96470b88ad6ea8e320724e), mint [`0x61871e3a…0f19`](https://robinhoodchain.blockscout.com/tx/0x61871e3ad97e25a7a3f283b7fda11deb16cab6d0d2883c06dd0bc6d284480f19), block `143,026,176`). Depth read right after (21 Dec 2026): 1% about `20.3` buy / `20.5` sell USDG and 5% about `100.4` buy / `105.6` sell USDG (`9.999999 USDG` per-trade cap).
-- **Public Indexing & Integrations:** DefiLlama TVL adapter (`PR #22751`) merged and live (`$206.87` Robinhood Chain TVL with live `USDG + NVDA` breakdown), auto-indexed on DEX Screener and GeckoTerminal. Pending external reviews: DefiLlama Fees (`#11921`, `APPROVED`), Uniswap Hooklist (`#12420`), Uniswap Labs Hook Routing Allowlist, 0x (`#10609`), and 1inch (`bd@1inch.com`, submitted 18 Dec). Full log in `docs/integrations/submission-status.md` and `docs/v7-allowlist-submissions.md`.
+- **Public Indexing & Integrations:** DefiLlama TVL adapter (`PR #22751`) merged and live (`$206.87` Robinhood Chain TVL with live `USDG + NVDA` breakdown), auto-indexed on DEX Screener and GeckoTerminal. DefiLlama fees and revenue (`#11921`) merged on 23 Dec. Pending external reviews: Uniswap Hooklist (`#12388`, `#12389`, `#12420`), Uniswap Labs Hook Routing Allowlist, 0x (`#10609`), and 1inch (`bd@1inch.com`, submitted 18 Dec). Full log in `docs/integrations/submission-status.md` and `docs/v7-allowlist-submissions.md`.
 - **Operations & Web:** Site hosted on Cloudflare Pages (`https://bellstocks.tech`) with dual-stack `/pools`, `/swap` (pre-approval quotes), `/positions` (one-sided LP exits), `/integrate` (daily depth & per-pool 30d volume), and `/revenue`. Cloudflare Worker `bell-keeper-b` runs in v7.1 lean-gas mode (`306881e`: `NVDA` PQ calendar + `BellSharedHook` auto-recovery + Closing Bell; legacy/ANT/Base experiment crons paused, ~90% lower daily gas burn). Repository consolidated onto `main` (`0803259`).
 
 ---
