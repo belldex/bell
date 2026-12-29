@@ -9,7 +9,7 @@ import { createPublicClient, formatEther, formatUnits, http, isAddressEqual, isH
 import { robinhoodMainnet, shortAddress, useWallet } from '@/lib/wallet';
 import { authorizeFunding, canFund, type FundingConsent } from '@/lib/funding-eligibility';
 import type { EvmWalletProvider } from '@/lib/wallet-options';
-import { delivered, deliverUsdg, eligible, fundingAmount, reviewedFees, rpcOverrides, sourceChains, usdg } from '@/lib/spice-funding';
+import { delivered, deliverUsdg, eligible, fundingAmount, fundingCapMessage, overFundingCap, reviewedFees, rpcOverrides, sourceChains, usdg } from '@/lib/spice-funding';
 
 type Props = {
   account: Address;
@@ -213,7 +213,7 @@ function FundingForm({ account, signer, provider, initialAmount, consent, onRevo
   </>;
 
   const message = error || status.finalizationError || status.recoveryError || status.error ||
-    (amount && !units ? 'Enter a positive USDG amount with up to six decimals.' : '') ||
+    (amount && !units ? (overFundingCap(amount) ? fundingCapMessage : 'Enter a positive USDG amount with up to six decimals.') : '') ||
     (source && !selected && !assets.loading ? 'Select an available wallet balance.' : '') ||
     fees.error || quote.quoteError || (!selected && assets.error) ||
     (flow.amount.isInsufficientBalance ? 'Insufficient balance including fees.' : '') ||
@@ -233,7 +233,7 @@ function FundingForm({ account, signer, provider, initialAmount, consent, onRevo
       </label>
       {!options.length && !assets.loading && <button type="button" disabled={locked} className="underline"
         onClick={() => void assets.refreshWalletAssets()}>Refresh balances</button>}
-      <label className="block">Receive on Robinhood Chain (USDG)
+      <label className="block">Receive on Robinhood Chain (USDG, up to 500)
         <input className={field + ' num text-lg'} disabled={locked} inputMode="decimal" placeholder="0.00"
           value={amount} onChange={event => { setAmount(event.target.value); setError(''); }}/>
       </label>

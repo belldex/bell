@@ -22,9 +22,20 @@ export const rpcOverrides: Record<number, string> = {
 };
 export const sourceChains = Object.keys(rpcOverrides).map(Number);
 
-export function fundingAmount(text: string) {
+// Most USDG one funding may deliver. A limit of this screen only: Spicenet's contracts do not know it.
+export const fundingCap = parseUnits('500', usdg.decimals);
+export const fundingCapMessage = 'Each funding is limited to 500 USDG.';
+
+function parsedAmount(text: string) {
   if (!/^\d{1,18}(?:\.\d{1,6})?$/.test(text)) return 0n;
   return parseUnits(text, usdg.decimals);
+}
+
+export const overFundingCap = (text: string) => parsedAmount(text) > fundingCap;
+
+export function fundingAmount(text: string) {
+  const amount = parsedAmount(text);
+  return amount > fundingCap ? 0n : amount;
 }
 
 export function eligible(asset: Asset, account: Address, embedded: Address) {
@@ -52,7 +63,7 @@ export function deliverUsdg(account: Address, signer: Address): Action {
   return {
     input: usdg, beneficiary: account, key: account.toLowerCase(), executor: 'embedded',
     build(amount, { beneficiary, chainId, executor }) {
-      if (amount <= 0n || chainId !== usdg.chainId || !isAddressEqual(beneficiary, account) ||
+      if (amount <= 0n || amount > fundingCap || chainId !== usdg.chainId || !isAddressEqual(beneficiary, account) ||
           !isAddressEqual(executor, signer) || isAddressEqual(account, signer)) {
         throw new Error('Reconnect your BELL wallet and review the delivery.');
       }

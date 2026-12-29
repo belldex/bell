@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { getTokenByAddress } from '@spicenet-io/spiceflow-core';
 import { decodeFunctionData, encodeAbiParameters, encodeEventTopics, erc20Abi, getAddress, zeroAddress } from 'viem';
 import {
-  deliverUsdg, delivered, eligible, fundingAmount, reviewedFees, sourceChains, usdg,
+  deliverUsdg, delivered, eligible, fundingAmount, fundingCap, overFundingCap, reviewedFees, sourceChains, usdg,
 } from '../lib/spice-funding.ts';
 
 const account = '0x' + 'ab'.repeat(20);
@@ -36,8 +36,8 @@ test('the USDG destination matches BELL production wiring and the Spice Flow reg
 test('funding accepts exact USDG units and rejects inputs that would require rounding', () => {
   assert.equal(fundingAmount('12.345678'), amount);
   assert.equal(fundingAmount('0.000001'), 1n);
-  assert.equal(fundingAmount('999999999999999999.999999'), 10n ** 24n - 1n);
-  for (const text of ['', '0', '0.000000', '-1', '1.0000001', '1e3', '3,000', ' 1', '1000000000000000000']) {
+  assert.equal(fundingAmount('499.999999'), fundingCap - 1n);
+  for (const text of ['', '0', '0.000000', '-1', '1.0000001', '1e2', '3,000', ' 1', '999999999999999999.999999']) {
     assert.equal(fundingAmount(text), 0n, text);
   }
 });
@@ -134,4 +134,15 @@ test('only successful USDG transfers from the routing signer to this trader coun
   assert.equal(delivered({ status: 'success', logs: unrelated }, account, signer), 0n);
   assert.equal(delivered({ status: 'success', logs: [valid, ...unrelated] }, account, signer), amount);
   assert.equal(delivered({ status: 'success', logs: [transfer(signer, account, 1n)] }, account, signer), 1n);
+});
+
+test('one funding delivers at most 500 USDG', () => {
+  assert.equal(fundingAmount('500'), fundingCap);
+  assert.equal(fundingAmount('500.000001'), 0n);
+  assert.equal(overFundingCap('500'), false);
+  assert.equal(overFundingCap('500.000001'), true);
+  assert.equal(overFundingCap('abc'), false);
+  const build = value => deliverUsdg(account, signer).build(value, { beneficiary: account, chainId: usdg.chainId, executor: signer });
+  assert.equal(build(fundingCap).calls.length, 1);
+  assert.throws(() => build(fundingCap + 1n));
 });

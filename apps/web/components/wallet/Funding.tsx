@@ -119,6 +119,7 @@ export function FundingProvider({ children }: { children: ReactNode }) {
             onClick={close}><X size={18}/></button>
         </div>
         <div className="app-create-modal__body space-y-4 text-sm text-muted" data-lenis-prevent>
+          <p className="text-ink">Funding is provided by Spicenet. Funds in transit are held in Spicenet escrow.</p>
           <div hidden={!active} className="space-y-4">
             <FundingAccess request={request} active={!!active}
               onBusy={setRetain} onDelivery={() => setRevision(v => v + 1)} onClose={close} />
