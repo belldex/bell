@@ -1,9 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { canFund, checkFundingRegion, eligibilityLifetime, type FundingConsent, type FundingRegion } from '@/lib/funding-eligibility';
-import { X } from 'lucide-react';
+import { ArrowRight, Info, Wallet, X } from 'lucide-react';
 import type { Address } from 'viem';
 import type { EvmWalletProvider } from '@/lib/wallet-options';
 import { useWallet, shortAddress } from '@/lib/wallet';
@@ -48,6 +49,26 @@ export function FundingButton({ className, amount = '', disabled, onOpen }: {
 
 type Request = { wallet: Address; provider: EvmWalletProvider; amount: string };
 
+const spicenetWordmark = <Image src="/assets/brands/powered-by-spicenet.svg" alt="Powered by SpiceNet" width={108} height={22} unoptimized />;
+
+// Where the money goes, in one line: the user pays elsewhere and the USDG lands in the wallet they trade with.
+function FundingRoute({ wallet }: { wallet: Address }) {
+  const stop = 'flex min-w-0 flex-col items-center gap-1.5 text-center';
+  const mark = 'flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-bg-1 text-ink';
+  const title = 'text-xs font-semibold text-ink';
+  const note = 'font-mono text-[10px] uppercase text-muted';
+  return <ol aria-label="Funding route" className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-1 border border-line bg-bg-0 px-2 py-4">
+    <li className={stop}><span className={mark}><Wallet size={17} aria-hidden /></span>
+      <span className={title}>You pay</span><span className={note}>Another chain</span></li>
+    <ArrowRight size={14} className="mt-3 text-muted" aria-hidden />
+    <li className={stop}><span className={mark}><Image src="/assets/brands/spicenet-mark.svg" alt="" width={22} height={22} unoptimized /></span>
+      <span className={title}>Spicenet</span><span className={note}>Routes it</span></li>
+    <ArrowRight size={14} className="mt-3 text-muted" aria-hidden />
+    <li className={stop}><span className={mark}><Image src="/assets/tokens/usdg.png" alt="" width={24} height={24} className="rounded-full" unoptimized /></span>
+      <span className={title}>USDG</span><span className={note}>{shortAddress(wallet)}</span></li>
+  </ol>;
+}
+
 function FundingAccess({ request, active, onBusy, onDelivery, onClose }: {
   request: Request; active: boolean; onBusy: (busy: boolean) => void; onDelivery: () => void; onClose: () => void;
 }) {
@@ -64,13 +85,13 @@ function FundingAccess({ request, active, onBusy, onDelivery, onClose }: {
   }, [active, region]);
 
   if (!access) return <>
-    <p>BELL’s stock-token products are not offered to U.S. persons.</p>
+    <p className="text-xs">BELL’s stock-token products are not offered to U.S. persons.</p>
     {region === 'available' ? <>
-      <label className="flex items-start gap-2 text-ink">
-        <input type="checkbox" className="mt-1" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
+      <label className="flex cursor-pointer items-start gap-3 border border-line p-3 text-ink has-[:checked]:border-ion">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-ion)]" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />
         I confirm I am not a U.S. person and can use these products in my jurisdiction.
       </label>
-      <button type="button" className="min-h-11 w-full bg-ion text-white disabled:opacity-50"
+      <button type="button" className="min-h-11 w-full bg-ion font-mono text-xs font-bold uppercase text-white disabled:cursor-not-allowed disabled:opacity-50"
         disabled={!confirmed || !active} onClick={() => {
           if (!confirmed || !active) return;
           const consent: FundingConsent = { wallet: request.wallet, checkedAt, eligibility_confirmed: true };
@@ -80,7 +101,7 @@ function FundingAccess({ request, active, onBusy, onDelivery, onClose }: {
     </> : <p role="status">{region === 'checking' ? 'Checking your region…' : region === 'restricted'
       ? 'New funding is unavailable in the United States.'
       : 'We could not verify your region. Close and reopen to try again.'}</p>}
-    <button type="button" className="min-h-10 underline" onClick={revoke}>Check previous funding</button>
+    <button type="button" className="mx-auto block min-h-10 text-xs underline underline-offset-4 hover:text-ink" onClick={revoke}>Check previous funding</button>
   </>;
 
   const consent = active && region === 'available' && access !== 'status' ? access : null;
@@ -114,12 +135,15 @@ export function FundingProvider({ children }: { children: ReactNode }) {
         role="dialog" aria-modal="true" aria-labelledby="fund-title">
         <div className="app-create-modal__header">
           <div><p className="app-create-modal__eyebrow">Spice Flow · Robinhood Chain</p>
-            <h2 id="fund-title" className="app-create-modal__title">USDG funding</h2></div>
+            <h2 id="fund-title" className="app-create-modal__title">USDG funding</h2>
+            <div className="mt-2">{spicenetWordmark}</div></div>
           <button autoFocus type="button" className="app-create-modal__close" aria-label="Close funding"
             onClick={close}><X size={18}/></button>
         </div>
         <div className="app-create-modal__body space-y-4 text-sm text-muted" data-lenis-prevent>
-          <p className="text-ink">Funding is provided by Spicenet. Funds in transit are held in Spicenet escrow.</p>
+          <FundingRoute wallet={request.wallet} />
+          <p className="flex items-start gap-2 text-xs text-ink"><Info size={14} className="mt-0.5 shrink-0 text-muted" aria-hidden />
+            Funding is provided by Spicenet. Funds in transit are held in Spicenet escrow.</p>
           <div hidden={!active} className="space-y-4">
             <FundingAccess request={request} active={!!active}
               onBusy={setRetain} onDelivery={() => setRevision(v => v + 1)} onClose={close} />
