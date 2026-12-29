@@ -311,7 +311,7 @@ function SwapInner() {
           <div className="border border-line bg-bg-1 p-4"><span className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'Estimated output' : 'Estimated input'}</span><p className="num mt-3 truncate text-xl text-ink">{preview && !blocked ? displayAmount(exactInput ? preview.amountOut : preview.amountIn, exactInput ? output.decimals : input.decimals, 10) : '—'}</p><p className="mt-2 truncate text-xs text-dim">{exactInput ? output.symbol : input.symbol}</p></div>
         </div>
         {funding && account && status === 'connected' && input.address.toLowerCase() === MAINNET.usdg &&
-          <FundingButton amount={fundingGap} disabled={busy} className="mt-2 min-h-9 text-sm font-semibold text-ink underline decoration-ion underline-offset-4 hover:text-white disabled:opacity-50" />}
+          <FundingButton amount={fundingGap} disabled={busy} className="mt-3 w-full" />}
         {isV7 && <p role="status" className="mt-3 break-words text-xs leading-relaxed text-muted">
           {failed ? 'Unable to read this pool. Retrying automatically.' : !reading ? 'Checking live limits…'
             : reading.reason ?? (quote && !blocked ? 'Router simulation complete.' : `Pool estimate · block ${reading.block.toLocaleString('en-US')}`)}

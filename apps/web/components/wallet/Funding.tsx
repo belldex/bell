@@ -34,6 +34,10 @@ function useFundingRegion() {
   return { ...result, expire };
 }
 
+// Chains the card shows by logo. The rest of the supported list is counted beside them.
+const shownChains = ['base', 'arbitrum', 'ethereum', 'bnb', 'polygon'];
+const moreChains = 3; // Monad, Citrea and Elysium
+
 // Both surfaces keep a way to check an existing action even if new funding is unavailable.
 export function FundingButton({ className, amount = '', disabled, onOpen }: {
   className: string; amount?: string; disabled?: boolean; onOpen?: () => void;
@@ -41,9 +45,39 @@ export function FundingButton({ className, amount = '', disabled, onOpen }: {
   const funding = useFunding();
   const { region } = useFundingRegion();
   if (!funding) return null;
-  return <button type="button" disabled={disabled} className={className}
-    onClick={() => { onOpen?.(); funding.open(amount); }}>
-    {region === 'available' ? `Add ${amount ? amount + ' ' : ''}USDG with Spice Flow` : 'USDG funding status'}
+  const open = () => { onOpen?.(); funding.open(amount); };
+  if (region !== 'available') {
+    return <button type="button" disabled={disabled} onClick={open}
+      className={`${className} block min-h-9 text-left text-sm font-semibold text-ink underline decoration-ion underline-offset-4 disabled:opacity-50`}>
+      USDG funding status
+    </button>;
+  }
+  const chip = 'h-5 w-5 rounded-full border border-bg-1 bg-bg-0';
+  return <button type="button" disabled={disabled} onClick={open}
+    className={`${className} group block border border-line-strong bg-bg-1 p-3 text-left transition-colors hover:border-ion disabled:cursor-not-allowed disabled:opacity-50`}>
+    <span className="flex items-center gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line-strong bg-bg-0">
+        <Image src="/assets/brands/spicenet-mark.svg" alt="" width={20} height={20} unoptimized />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-ink">Add {amount ? amount + ' ' : ''}USDG with Spice Flow</span>
+        <span className="block text-xs text-muted">Pay from another chain</span>
+      </span>
+      <ArrowRight size={16} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden />
+    </span>
+    <span className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2.5 font-mono text-[10px] uppercase text-muted">
+      <span className="flex items-center" aria-hidden>
+        <span className="flex -space-x-1">
+          {shownChains.map(name => <Image key={name} src={`/assets/chains/${name}.png`} alt="" width={20} height={20} className={chip} unoptimized />)}
+        </span>
+        <span className="ml-2">+{moreChains}</span>
+      </span>
+      <span className="flex items-center gap-1.5" aria-hidden>
+        <ArrowRight size={11} />
+        <Image src="/assets/tokens/usdg.png" alt="" width={20} height={20} className="rounded-full" unoptimized />
+        <span className="text-ink">USDG</span>
+      </span>
+    </span>
   </button>;
 }
 
