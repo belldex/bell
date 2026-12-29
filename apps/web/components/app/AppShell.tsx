@@ -7,6 +7,7 @@ import { BellWordmark } from '@/components/ui/Logo';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, BriefcaseBusiness, ChartNoAxesColumnIncreasing, Plus, Menu, ShieldCheck, X, BellRing } from 'lucide-react';
+import { FundingProvider } from '@/components/wallet/Funding';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { PhaseBadge } from '@/components/ui/primitives';
 import { MainnetStatusBanner } from '@/components/app/MainnetStatusBanner';
@@ -123,7 +124,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     (href === '/protocol' && ['/privacy', '/terms', '/cookies'].some((legal) => path === legal || path === `${legal}/`));
 
   return (
-    <WalletProvider>
+    <WalletProvider><FundingProvider>
       <SmoothScroll enabled>
         <div className="app-shell">
           <a className="app-skip-link" href="#main">Skip to content</a>
@@ -211,6 +212,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </SmoothScroll>
-    </WalletProvider>
+    </FundingProvider></WalletProvider>
   );
 }

@@ -292,6 +292,27 @@ pnpm --filter @bell/web dev
 
 Serves on `http://localhost:3100`, pointed at Robinhood Chain mainnet 4663.
 
+#### Fund a wallet with Spice Flow
+
+BELL’s stock-token products are not offered to U.S. persons. To start a new transfer from either entry point, users outside the United States must confirm they are not U.S. persons and are eligible in their jurisdiction. The confirmation applies to the connected wallet for this dialog only. The check expires after five minutes.
+
+The static web app needs the repository’s Cloudflare Pages Functions. Run the web build and then Pages from the repository root for local checks on Spicenet’s approved localhost origin.
+
+```bash
+pnpm --filter @bell/web build
+./workers/keeper-b/node_modules/.bin/wrangler pages dev apps/web/out --port 5173
+```
+
+`POST /funding-region` uses Cloudflare’s `request.cf.country` and returns a non-cacheable decision without the visitor’s IP or country. Local emulation can supply synthetic location data. A static server alone cannot verify location. Missing, restricted or expired eligibility blocks new funding. **Check previous funding** remains available without a declaration. The app checks the region again before submission. This applies to BELL’s funding interface only and does not verify a user’s legal status or change onchain access.
+
+Connect your wallet and choose **Add USDG with Spice Flow** in the wallet menu or on the swap form when paying in USDG. The swap form suggests the gap between your USDG balance and the selected input or estimated maximum. Review the amount, source wallet, fees and any gas purchase. External funding first transfers the maximum debit to the linked Spicenet wallet. Unused funds may remain there.
+
+The destination is the connected BELL wallet on Robinhood Chain (4663). Eligible balances on Ethereum, Base, Arbitrum One, BNB Smart Chain, Polygon, Monad, Citrea and Elysium depend on available routes. On Robinhood Chain, USDG held in the linked Spicenet wallet can be delivered to the BELL wallet. USDG already in the BELL wallet is available to trade directly.
+
+Funding verifies the USDG transfer receipt and refreshes BELL's balance. Any swap needs its own quote, approval when required, and confirmation. Keep ETH on Robinhood Chain for the trade if the quote includes no gas. Closing a pending funding dialog preserves the original action for status checks. Reconnect the same accounts to resume.
+
+Spicenet manages the shared Privy app and its allowed origins. The approved production origins are `https://bellstocks.tech` and `https://www.bellstocks.tech`. No Privy secret belongs in the web app. The integration uses the public SDK and requires no changes to BELL contracts.
+
 ### 5. Run the worker locally
 
 ```bash

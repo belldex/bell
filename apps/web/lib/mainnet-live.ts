@@ -12,6 +12,7 @@ import v7Deployment from '../../../deployments/v7/mainnet-4663.json';
 
 export const MAINNET = {
   chainId: deployment.chainId,
+  usdg: deployment.feeToken.toLowerCase() as Address,
   factory: deployment.poolFactory as Address,
   router: deployment.router as Address,
   weth: deployment.weth as Address,
