@@ -2,8 +2,8 @@
   "chainId": 4663,
   "explorer": "https://robinhoodchain.blockscout.com",
   "usdg": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  "endBlock": 148271098,
-  "endTime": "2026-12-28T09:59:00Z",
+  "endBlock": 148988108,
+  "endTime": "2026-12-29T09:46:04Z",
   "feeAddresses": [
     {
       "address": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
@@ -94,7 +94,7 @@
       "usdg": "0.000518"
     },
     "revenueUsdg": "441.000518",
-    "unclassifiedCount": 39,
+    "unclassifiedCount": 41,
     "sentOutOfServiceAddressUsdg": "441.000000",
     "specialistRewardPoolUsdg": "0.050000",
     "bellBurned": "22292922.310758309506902737"
@@ -274,6 +274,15 @@
       "time": "2026-12-23T21:02:07Z",
       "raw": "42",
       "usdg": "0.000042"
+    },
+    {
+      "to": "0x58cd82a008cb9a6c0c605991b40a09bd6aa1a6fc",
+      "from": "0x5f81d0e08d276bb0e48b10ba3dc93548e5cfa61e",
+      "tx": "0xc416089b0a7d48b45bb6878d8b0909601ea122a8fda855c15182a7bdc0ed5d40",
+      "block": 148614599,
+      "time": "2026-12-28T21:02:06Z",
+      "raw": "14",
+      "usdg": "0.000014"
     },
     {
       "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
@@ -562,6 +571,15 @@
       "time": "2026-12-23T21:02:09Z",
       "raw": "84958",
       "usdg": "0.084958"
+    },
+    {
+      "to": "0x6c3659988bd5f9e94f927b3fd7d0ee3746f8d399",
+      "from": "0xeed1b85802a020037c0f96140a27c545f3e0ed3e",
+      "tx": "0xc67f8dd92249a414f628a8f7960411bceebdeabb26e005ec89153291ca81512c",
+      "block": 148614617,
+      "time": "2026-12-28T21:02:08Z",
+      "raw": "29299",
+      "usdg": "0.029299"
     }
   ],
   "pools": [
@@ -930,11 +948,11 @@
     }
   ],
   "summary": [
-    "Snapshot: block 148271098, 2026-12-28 09:59:00 UTC",
+    "Snapshot: block 148988108, 2026-12-29 09:46:04 UTC",
     "Pools created: 9 × 49 USDG = 441.00 USDG",
     "Upstairs fees: 0.00 USDG from 1 block",
     "Total protocol revenue: 441.00 USDG",
-    "Unclassified transfers: 39, not counted",
+    "Unclassified transfers: 41, not counted",
     "Page: https://www.bellstocks.tech/revenue"
   ]
 }
