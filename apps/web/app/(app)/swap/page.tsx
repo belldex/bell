@@ -38,12 +38,15 @@ function SwapInner() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [discoveryWarning, setDiscoveryWarning] = useState('');
+  const [unavailablePool, setUnavailablePool] = useState<{ key: string; label: string } | null>(null);
   const [walletError, setWalletError] = useState('');
   const [txHash, setTxHash] = useState<`0x${string}` | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [actionType, setActionType] = useState<SwapActionType>('swap');
   const [showModal, setShowModal] = useState(false);
   const [eligible, setEligible] = useState(false);
+  const manualSelection = useRef<{ request: string | null; poolId: string } | null>(null);
   useEffect(() => { try { setEligible(localStorage.getItem('bell.eligibility') === '1'); } catch { /* storage may be unavailable */ } }, []);
   const confirmEligible = (value: boolean) => {
     setEligible(value);
@@ -53,23 +56,33 @@ function SwapInner() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    readSwapPools().then((items) => {
+    clearQuote();
+    readSwapPools().then((result) => {
       if (!active) return;
+      const items = result.pools;
       const requestedPoolId = params.get('poolId')?.toLowerCase();
-      if (requestedPoolId && !items.some(item => item.poolId.toLowerCase() === requestedPoolId)) {
-        setPool(null);
-        setPools([]);
-        setError('The requested pool could not be loaded. Refresh to try again.');
-        return;
-      }
-      setPools(items);
       const requestedHook = params.get('hook')?.toLowerCase();
-      setPool((current) => {
-        if (requestedPoolId) return items.find((item) => item.poolId.toLowerCase() === requestedPoolId) ?? items[0] ?? null;
-        if (requestedHook) return items.find((item) => item.hook.toLowerCase() === requestedHook) ?? items[0] ?? null;
-        if (current) return items.find((item) => item.poolId.toLowerCase() === current.poolId.toLowerCase()) ?? items[0] ?? null;
-        return items[0] ?? null;
-      });
+      const request = requestedPoolId ?? requestedHook ?? null;
+      const manualPoolId = manualSelection.current?.request === request ? manualSelection.current.poolId : null;
+      const wanted = manualPoolId ?? requestedPoolId ?? requestedHook ?? selectedPool?.poolId.toLowerCase() ?? unavailablePool?.key;
+      const match = wanted
+        ? items.find((item) => requestedHook && !requestedPoolId && !manualPoolId ? item.hook.toLowerCase() === wanted : item.poolId.toLowerCase() === wanted)
+        : undefined;
+      setPools(items);
+      setDiscoveryWarning(result.complete ? '' : `Pool discovery is incomplete. ${result.warnings.join(' ')}`);
+      if (wanted && !match && (selectedPool || unavailablePool || !result.complete)) {
+        setPool(null);
+        setUnavailablePool({ key: wanted, label: selectedPool ? `${selectedPool.legs[0].symbol} / ${selectedPool.legs[1].symbol}` : wanted });
+        setError('');
+      } else if (wanted && !match && (requestedPoolId || requestedHook)) {
+        setPool(null);
+        setUnavailablePool(null);
+        setError('The requested pool was not found in the complete directory.');
+      } else {
+        setPool(match ?? items[0] ?? null);
+        setUnavailablePool(null);
+        setError('');
+      }
     }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Could not read Mainnet pool state'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -93,14 +106,17 @@ function SwapInner() {
   const activeRouter = pool?.routerAddress ?? MAINNET.router;
   const context = [account, wrongChain, pool?.poolId, direction, exactInput, rawSpecified, slippage, refreshKey, fundingRevision, pool?.policy.phase, pool?.policy.canSwap].join(':');
   // Only the router simulation authorizes the submit button. A Lens estimate never does.
-  const quote = simulation?.context === context && (!isV7 || reading?.estimate) ? simulation : null;
+  const quote = !loading && !unavailablePool && simulation?.context === context && (!isV7 || reading?.estimate) ? simulation : null;
+  const activeSwap = useRef<{ context: string; quote: typeof quote } | null>(null);
+  activeSwap.current = { context, quote };
+  const clearQuote = () => { activeSwap.current = null; setQuote(null); };
   const preview = quote ?? reading?.estimate;
   const blocked = isV7 && (!reading?.estimate || !reading.policy.canSwap || !reading.funded || pool?.lifecycle === 3);
   const approvalAmount = preview?.maxIn ?? (exactInput && !isV7 ? rawSpecified : 0n);
-  useEffect(() => { setQuote(null); }, [context]);
+  useEffect(() => { clearQuote(); }, [context]);
   useEffect(() => {
     if (!simulation) return;
-    const timer = setTimeout(() => setQuote(null), Math.max(0, simulation.stamp + 25000 - Date.now()));
+    const timer = setTimeout(() => clearQuote(), Math.max(0, simulation.stamp + 25000 - Date.now()));
     return () => clearTimeout(timer);
   }, [simulation]);
   const budget = exactInput ? rawSpecified : approvalAmount;
@@ -153,13 +169,13 @@ function SwapInner() {
   };
 
   const requestQuote = async () => {
-    if (blocked) return;
+    if (blocked || loading || unavailablePool) return;
     if (!pool || !input || !output || rawSpecified <= 0n) throw new Error(`Enter a valid ${exactInput ? 'input' : 'output'} amount`);
     if (pool.lifecycle === 3) { setError('This pool is staged. Refresh its policy state; swaps unlock when the factory activates it.'); return; }
     if (wrongChain) throw new Error('Switch your wallet to Robinhood Chain Mainnet first');
     const anchored = quoteSourceForPhase(pool.policy.phase) === 'anchor';
     const onchainFeed = quoteSourceForPhase(pool.policy.phase) === 'chainlink-feed';
-    setBusy(true); setError(''); setMessage(anchored ? 'Simulating against the verified weekend reference and live pool state…' : onchainFeed ? 'Checking fresh Chainlink feed rounds onchain and simulating…' : 'Simulating against the live router…'); setQuote(null); setTxHash(null);
+    setBusy(true); setError(''); setMessage(anchored ? 'Simulating against the verified weekend reference and live pool state…' : onchainFeed ? 'Checking fresh Chainlink feed rounds onchain and simulating…' : 'Simulating against the live router…'); clearQuote(); setTxHash(null);
     try {
       if (!provider || !account) throw new Error('Connect your Robinhood Chain wallet first');
       const { publicClient: connectedClient } = makeClients(provider);
@@ -196,7 +212,7 @@ function SwapInner() {
   };
 
   const approve = async () => {
-    if (!eligible || blocked || wrongChain || !account || !input || approvalAmount <= 0n || !provider) return;
+    if (!eligible || blocked || loading || unavailablePool || wrongChain || !account || !input || approvalAmount <= 0n || !provider) return;
     if (balance !== null && balance < approvalAmount) { setError(`Insufficient ${input.symbol} balance for the quoted maximum input.`); return; }
     setActionType('approve');
     setShowModal(true);
@@ -225,7 +241,7 @@ function SwapInner() {
   };
 
   const swap = async () => {
-    if (!eligible || blocked || wrongChain || needsApproval || allowance === null || !account || !pool || !input || !quote || !provider) return;
+    if (!eligible || blocked || loading || unavailablePool || wrongChain || needsApproval || allowance === null || !account || !pool || !input || !quote || !provider) return;
     if (Date.now() - quote.stamp > 25_000) { setError('Quote expired. Request a fresh quote before submitting.'); return; }
     const anchored = quoteSourceForPhase(pool.policy.phase) === 'anchor';
     const onchainFeed = quoteSourceForPhase(pool.policy.phase) === 'chainlink-feed';
@@ -255,12 +271,13 @@ function SwapInner() {
             oracleUpdates: updates,
           };
       const simulation: any = await walletProvider.simulateContract({ address: activeRouter, abi: activeAbi, functionName: 'swap', args: [request], account } as any);
+      if (activeSwap.current?.context !== context || activeSwap.current.quote !== quote) return;
       setMessage('Confirm swap in your wallet…');
       const hash = await walletClient.writeContract(simulation.request as any);
       setTxHash(hash); setMessage('Swap submitted. Waiting for Mainnet confirmation…');
       const receipt = await walletProvider.waitForTransactionReceipt({ hash });
       if (receipt.status !== 'success') throw new Error('Swap transaction reverted');
-      setMessage(`Swap confirmed in block ${receipt.blockNumber}.`); setQuote(null); await loadWalletState();
+      setMessage(`Swap confirmed in block ${receipt.blockNumber}.`); clearQuote(); await loadWalletState();
     } catch (e) { const err = e as Error & { shortMessage?: string }; setError(err.shortMessage ?? err.message ?? 'Swap failed'); setMessage(''); }
     finally { setBusy(false); }
   };
@@ -286,28 +303,37 @@ function SwapInner() {
     finally { setBusy(false); }
   };
 
+  const choosePool = (poolId: string) => {
+    const next = pools.find((item) => item.poolId === poolId);
+    if (!next) return;
+    manualSelection.current = { request: params.get('poolId')?.toLowerCase() ?? params.get('hook')?.toLowerCase() ?? null, poolId: next.poolId.toLowerCase() };
+    setPool(next); setUnavailablePool(null); clearQuote(); setError('');
+  };
+
   return <div className="app-swap-page app-content-frame space-y-7">
     <header>
       <p className="font-mono text-xs uppercase tracking-[0.14em] text-ion">Swap · BELL Mainnet</p>
       <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink">Quote, approve, and swap through BellRouter.</h1>
       <p className="mt-3 max-w-3xl text-base text-muted">Every swap is simulated against the deployed hook before your wallet signs it. Fees, flow limits, pause state and closure budgets are enforced onchain.</p>
     </header>
-    {error && !pool && <p role="alert" className="text-sm text-warn">{error} <button type="button" className="underline" onClick={() => { setError(''); setRefreshKey(v => v + 1); }}>Refresh</button></p>}
+    {discoveryWarning && <p role="alert" className="border border-warn/40 bg-warn/5 p-4 text-sm text-warn">{discoveryWarning} <button type="button" className="underline" onClick={() => { clearQuote(); setRefreshKey((value) => value + 1); }}>Retry</button></p>}
+    {error && !pool && <p role="alert" className="text-sm text-warn">{error} <button type="button" className="underline" onClick={() => { clearQuote(); setError(''); setRefreshKey(v => v + 1); }}>Refresh</button></p>}
     {loading && pools.length === 0 && !error && <AppLoadingState label="Reading the live pool directory" variant="cards" />}
-    {!loading && pools.length === 0 && !error && <section className="border border-line bg-surface p-7"><h2 className="font-display text-2xl text-ink">Pick a pool to trade</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">This screen reads the live factory directory. Create a pool first and it appears here with its liquidity, fee and limits ready to trade.</p><Link href="/create" className="mt-5 inline-flex border border-ion/40 px-4 py-3 font-mono text-xs uppercase text-ion">Create a pool</Link></section>}
+    {!loading && unavailablePool && <section className="border border-warn/40 bg-surface p-7"><h2 className="font-display text-2xl text-ink">Selected pool unavailable</h2><p className="mt-2 break-all text-sm text-muted">{unavailablePool.label} could not be verified. Your entered amount is retained, but a quote or swap requires a successful pool read.</p><button type="button" className="mt-4 border border-warn/50 px-4 py-2 text-sm text-warn" onClick={() => { clearQuote(); setRefreshKey((value) => value + 1); }}>Retry selected pool</button>{pools.length > 0 && <div className="mt-5"><label id="swap-available-pool-label" className="text-xs text-muted">Choose another visible pool</label><LogoSelect id="swap-available-pool" labelId="swap-available-pool-label" value={unavailablePool.key} options={[{ value: unavailablePool.key, label: unavailablePool.label, detail: 'UNAVAILABLE' }, ...pools.map((item) => ({ value: item.poolId, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}`, detail: 'VISIBLE', symbols: [item.legs[0].symbol, item.legs[1].symbol] }))]} onChange={choosePool}/></div>}</section>}
+    {!loading && pools.length === 0 && !error && !discoveryWarning && !unavailablePool && <section className="border border-line bg-surface p-7"><h2 className="font-display text-2xl text-ink">Pick a pool to trade</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">This screen reads the live factory directory. Create a pool first and it appears here with its liquidity, fee and limits ready to trade.</p><Link href="/create" className="mt-5 inline-flex border border-ion/40 px-4 py-3 font-mono text-xs uppercase text-ion">Create a pool</Link></section>}
     {pools.length > 0 && pool && input && output && <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
       <section className="border border-line bg-surface p-5 sm:p-7">
         <label id="swap-live-pool-label" className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Live pool</label>
-        <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.poolId} className="mt-2" options={pools.map(item => item.poolId === pool.poolId ? pool : item).map((item) => ({ value: item.poolId, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}${item.stack === 'v7.1' ? ' (v7.1)' : ''}`, detail: `${item.stack === 'v7.1' ? 'Canonical v4' : item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.poolId === pool.poolId && isV7 && !reading ? (failed ? 'UNAVAILABLE' : 'CHECKING') : item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={(poolId) => { setPool(pools.find((item) => item.poolId === poolId) ?? null); setQuote(null); setError(''); }}/>
+        <LogoSelect id="swap-live-pool" labelId="swap-live-pool-label" value={pool.poolId} className="mt-2" options={pools.map(item => item.poolId === pool.poolId ? pool : item).map((item) => ({ value: item.poolId, label: `${item.legs[0].symbol} / ${item.legs[1].symbol}${item.stack === 'v7.1' ? ' (v7.1)' : ''}`, detail: `${item.stack === 'v7.1' ? 'Canonical v4' : item.poolClass === 0 ? 'Checked price' : 'Market price'} · ${item.poolId === pool.poolId && isV7 && !reading ? (failed ? 'UNAVAILABLE' : 'CHECKING') : item.lifecycle === 3 ? 'STAGED' : item.funded === false ? 'NO LIQUIDITY' : item.policy.flags & 2 ? 'OWN-MARKET FALLBACK' : item.policy.canSwap ? 'TRADABLE' : 'POLICY BLOCKED'}`, symbols: [item.legs[0].symbol, item.legs[1].symbol] }))} onChange={choosePool}/>
         {pool.hook === EINSTEIN_HOOK && <p className="mt-4 border border-line bg-bg-1 p-3 text-sm text-muted">This pool is very thin. Swap about 0.01 to 0.02 USDG; much larger amounts are rejected. You also need a little ETH on Robinhood Chain for gas.</p>}
         {pool.lifecycle === 3 && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">Pool is staged and not tradable yet. Refresh its policy state to check whether the factory has activated it.</p>}
         {pool.funded === false && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">No liquidity is active at the current price. Existing positions may be outside their range. Check Positions or select another pool.</p>}
         {protectionFallback && <p className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn">External price protection is currently unavailable. This pool is using its AMM price with a 1% fee and the strictest flow caps. The pool price can diverge from the stock price.</p>}
         {needsPolicyCheckpoint && <div className="mt-4 border border-warn/40 bg-warn/5 p-3 text-sm text-warn"><p>{(pool.policy.reasonBits & (1n << 12n)) !== 0n ? 'Recovery in progress. The keeper checks the pool automatically. Two checkpoints at least 60 seconds apart are required.' : 'The hook needs to commit the scheduled CLOSED state before swaps can use the closed-session fallback.'}</p>{account && !wrongChain && <button type="button" disabled={busy} onClick={() => void checkpointPolicy()} className="mt-3 min-h-10 border border-warn/50 px-3 font-mono text-[10px] uppercase disabled:opacity-50">{busy ? 'Working…' : 'Checkpoint policy'}</button>}</div>}
-        <div className="mt-5 flex gap-2" role="group" aria-label="Swap amount mode"><button type="button" aria-pressed={exactInput} onClick={() => { setExactInput(true); setAmount(''); setQuote(null); }} className={`border px-3 py-2 font-mono text-[10px] uppercase ${exactInput ? 'border-ion text-ion' : 'border-line text-muted'}`}>Exact input</button><button type="button" aria-pressed={!exactInput} onClick={() => { setExactInput(false); setAmount(''); setQuote(null); }} className={`border px-3 py-2 font-mono text-[10px] uppercase ${!exactInput ? 'border-ion text-ion' : 'border-line text-muted'}`}>Exact output</button></div>
+        <div className="mt-5 flex gap-2" role="group" aria-label="Swap amount mode"><button type="button" aria-pressed={exactInput} onClick={() => { setExactInput(true); setAmount(''); clearQuote(); }} className={`border px-3 py-2 font-mono text-[10px] uppercase ${exactInput ? 'border-ion text-ion' : 'border-line text-muted'}`}>Exact input</button><button type="button" aria-pressed={!exactInput} onClick={() => { setExactInput(false); setAmount(''); clearQuote(); }} className={`border px-3 py-2 font-mono text-[10px] uppercase ${!exactInput ? 'border-ion text-ion' : 'border-line text-muted'}`}>Exact output</button></div>
         <div className="mt-4 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <div className="border border-line bg-bg-1 p-4"><label htmlFor="swap-amount" className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'You pay' : 'You receive'}</label><div className="mt-2 flex items-center gap-2"><input id="swap-amount" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')); setQuote(null); }} placeholder="0.0" className="num min-w-0 flex-1 bg-transparent text-2xl text-ink outline-none"/><b className="shrink-0 text-sm text-ink">{exactInput ? input.symbol : output.symbol}</b></div><p className="mt-2 truncate text-xs text-dim">Balance {balance === null ? 'connect wallet' : `${displayAmount(balance, input.decimals)} ${input.symbol}`}</p></div>
-          <button type="button" onClick={() => { setDirection((v) => !v); setQuote(null); }} aria-label="Reverse swap direction" className="mx-auto my-1 sm:my-0 grid h-10 w-10 place-items-center self-center border border-line text-ion transition-transform hover:border-ion rotate-90 sm:rotate-0"><ArrowDownUp size={16}/></button>
+          <div className="border border-line bg-bg-1 p-4"><label htmlFor="swap-amount" className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'You pay' : 'You receive'}</label><div className="mt-2 flex items-center gap-2"><input id="swap-amount" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')); clearQuote(); }} placeholder="0.0" className="num min-w-0 flex-1 bg-transparent text-2xl text-ink outline-none"/><b className="shrink-0 text-sm text-ink">{exactInput ? input.symbol : output.symbol}</b></div><p className="mt-2 truncate text-xs text-dim">Balance {balance === null ? 'connect wallet' : `${displayAmount(balance, input.decimals)} ${input.symbol}`}</p></div>
+          <button type="button" onClick={() => { setDirection((v) => !v); clearQuote(); }} aria-label="Reverse swap direction" className="mx-auto my-1 sm:my-0 grid h-10 w-10 place-items-center self-center border border-line text-ion transition-transform hover:border-ion rotate-90 sm:rotate-0"><ArrowDownUp size={16}/></button>
           <div className="border border-line bg-bg-1 p-4"><span className="font-mono text-[10px] uppercase text-dim">{exactInput ? 'Estimated output' : 'Estimated input'}</span><p className="num mt-3 truncate text-xl text-ink">{preview && !blocked ? displayAmount(exactInput ? preview.amountOut : preview.amountIn, exactInput ? output.decimals : input.decimals, 10) : '—'}</p><p className="mt-2 truncate text-xs text-dim">{exactInput ? output.symbol : input.symbol}</p></div>
         </div>
         {funding && account && status === 'connected' && input.address.toLowerCase() === MAINNET.usdg &&
@@ -316,7 +342,7 @@ function SwapInner() {
           {failed ? 'Unable to read this pool. Retrying automatically.' : !reading ? 'Checking live limits…'
             : reading.reason ?? (quote && !blocked ? 'Router simulation complete.' : `Pool estimate · block ${reading.block.toLocaleString('en-US')}`)}
         </p>}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><label className="font-mono text-[10px] uppercase text-dim">Max slippage</label><div className="flex gap-2">{[[10, '0.1%'], [50, '0.5%'], [100, '1%']].map(([bps, label]) => <button key={bps} type="button" aria-pressed={slippage === bps} onClick={() => { setSlippage(Number(bps)); setQuote(null); }} className={`border px-3 py-2 font-mono text-xs ${slippage === bps ? 'border-ion text-ion' : 'border-line text-muted'}`}>{label}</button>)}</div></div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><label className="font-mono text-[10px] uppercase text-dim">Max slippage</label><div className="flex gap-2">{[[10, '0.1%'], [50, '0.5%'], [100, '1%']].map(([bps, label]) => <button key={bps} type="button" aria-pressed={slippage === bps} onClick={() => { setSlippage(Number(bps)); clearQuote(); }} className={`border px-3 py-2 font-mono text-xs ${slippage === bps ? 'border-ion text-ion' : 'border-line text-muted'}`}>{label}</button>)}</div></div>
         <label className="mt-5 flex items-start gap-3 border border-line bg-bg-1 p-3 text-xs leading-relaxed text-muted">
           <input type="checkbox" checked={eligible} onChange={(e) => confirmEligible(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-ion)]"/>
           <span>I am not a U.S. person, and I am not in a place where the stock token issuer excludes these tokens. Stock token products are not offered to U.S. persons.</span>
@@ -379,7 +405,7 @@ function SwapInner() {
         <section className="border border-line bg-surface p-5">
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Onchain policy</h2>
-            <button type="button" onClick={() => { setQuote(null); setError(''); setRefreshKey((v) => v + 1); }} className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase text-muted transition-colors hover:text-ink"><RefreshCw size={12}/>Refresh</button>
+            <button type="button" onClick={() => { clearQuote(); setError(''); setRefreshKey((v) => v + 1); }} className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase text-muted transition-colors hover:text-ink"><RefreshCw size={12}/>Refresh</button>
           </div>
           <p className="mt-3 text-lg text-ink">{isV7 && !reading ? (failed ? 'Policy unavailable' : 'Checking policy…') : pool.lifecycle === 3 ? 'Staged · swaps unavailable' : pool.policy.canSwap ? 'Currently tradable' : 'Policy blocks this swap'}</p>
           <dl className="mt-4 divide-y divide-line text-sm">
