@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, RefreshCw } from 'lucide-react';
-import { readLivePools, type LivePool } from '@/lib/mainnet-live';
+import { readPoolDiscovery, type LivePool } from '@/lib/mainnet-live';
 import { AppLoadingState } from '@/components/app/AppLoadingState';
 import { TokenPair } from '@/components/ui/TokenLogo';
 import { Button } from '@/components/ui/primitives';
@@ -131,11 +131,12 @@ export default function PoolsPage() {
   const [pools, setPools] = useState<LivePool[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState('');
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
     setLoading(true);
-    readLivePools().then((items) => { if (active) { setPools(items); setError(null); } })
+    readPoolDiscovery().then((result) => { if (active) { setPools(result.pools); setWarning(result.complete ? '' : `Pool discovery is incomplete. ${result.warnings.join(' ')}`); setError(null); } })
       .catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Could not read Mainnet pools'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -149,7 +150,7 @@ export default function PoolsPage() {
     </header>
 
     <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface p-4 text-sm text-muted" role="status" aria-live="polite">
-      <span>{loading ? 'Reading the live pool directory' : `${pools.length} live pool${pools.length === 1 ? '' : 's'} on Robinhood Chain`}</span>
+      <span>{loading ? 'Reading the live pool directory' : `${pools.length} visible pool${pools.length === 1 ? '' : 's'} on Robinhood Chain${warning ? ' · incomplete list' : ''}`}</span>
       <Button variant="outline" size="sm" disabled={loading} onClick={() => setRevision((v) => v + 1)}>
         <RefreshCw className={`h-4 w-4${loading ? ' animate-spin' : ''}`} /> Refresh
       </Button>
@@ -157,8 +158,9 @@ export default function PoolsPage() {
 
     {loading && pools.length === 0 && <AppLoadingState label="Reading the live pool directory" variant="cards" />}
     {error && <div className="border border-down/40 bg-down/5 p-5 text-sm text-down" role="alert">Could not read live pools: {error}</div>}
+    {warning && <div className="border border-warn/40 bg-warn/5 p-5 text-sm text-warn" role="alert">{warning} Retry with Refresh.</div>}
 
-    {!loading && !error && pools.length === 0 && <section className="app-pools-empty" aria-labelledby="pools-empty-title">
+    {!loading && !error && !warning && pools.length === 0 && <section className="app-pools-empty" aria-labelledby="pools-empty-title">
       <div className="app-pools-empty__copy">
         <p className="app-pools-empty__eyebrow">LIVE FACTORY DIRECTORY</p>
         <h2 id="pools-empty-title">Your pool will appear here.</h2>

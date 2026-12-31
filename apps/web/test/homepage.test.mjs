@@ -65,7 +65,7 @@ test('app shell exposes wallet, Mainnet status, accessible navigation and live a
 test('live pool directory reads the Worker API and has an honest empty state', async () => {
   const pools = await read('../app/(app)/pools/page.tsx');
   const adapter = await read('../lib/mainnet-live.ts');
-  assert.match(pools, /readLivePools\(/);
+  assert.match(pools, /readPoolDiscovery\(/);
   assert.match(pools, /Your pool will appear here/);
   assert.match(pools, /Verify this pool/);
   assert.match(adapter, /replace\(\/\\\/quote\$\/.*\/pools/);
@@ -77,7 +77,7 @@ test('live pool directory reads the Worker API and has an honest empty state', a
 
 test('pool detail is resolved from Mainnet events and links to the selected live swap', async () => {
   const detail = await read('../app/(app)/pool/page.tsx');
-  assert.match(detail, /readLivePools\(/);
+  assert.match(detail, /readPoolDiscovery\(/);
   assert.match(detail, /Pool not found on Mainnet/);
   assert.match(detail, /swap\?hook=\$\{pool\.hook\}/);
   assert.match(detail, /getPolicy|policy\./);

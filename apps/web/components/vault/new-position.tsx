@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { encodeAbiParameters, keccak256, parseAbi, parseAbiItem, parseEventLogs, parseUnits, type Address } from 'viem';
 import { Button } from '@/components/ui/primitives';
 import { makeClients, useWallet } from '@/lib/wallet';
-import { MAINNET, readLivePools } from '@/lib/mainnet-live';
+import { MAINNET, readPoolDiscovery } from '@/lib/mainnet-live';
 
 // @ts-expect-error The same tick and liquidity arithmetic the pool creation flow uses.
 import { deriveLiquidityForSeed, deriveTickBounds } from '../../../../scripts/deploy/mainnet-pool-config.mjs';
@@ -22,26 +22,30 @@ const slot0Abi = parseAbi(['function extsload(bytes32) view returns (bytes32)'])
 const KEY_TYPE = { type: 'tuple', components: [{ name: 'currency0', type: 'address' }, { name: 'currency1', type: 'address' }, { name: 'fee', type: 'uint24' }, { name: 'tickSpacing', type: 'int24' }, { name: 'hooks', type: 'address' }] } as const;
 
 type Key = { currency0: Address; currency1: Address; fee: number; tickSpacing: number; hooks: Address };
-type Pool = { name: string; key: Key; tokens: [{ symbol: string; decimals: number }, { symbol: string; decimals: number }] };
+type Pool = { id: string; name: string; key: Key; tokens: [{ symbol: string; decimals: number }, { symbol: string; decimals: number }] };
 
 /** Opens a new position in an existing public BELL pool with USDG on one side, so that it can go into the vault. */
 export function NewPosition({ onMinted }: { onMinted: (tokenId: string) => void }) {
   const wallet = useWallet();
   const ready = Boolean(wallet.provider && wallet.account && wallet.chainId === MAINNET.chainId);
   const [pools, setPools] = useState<Pool[]>([]);
-  const [chosen, setChosen] = useState(0);
+  const [chosenId, setChosenId] = useState('');
   const [amounts, setAmounts] = useState<[string, string]>(['', '']);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [discoveryWarning, setDiscoveryWarning] = useState('');
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     if (!ready) return;
     const { publicClient } = makeClients(wallet.provider!);
     (async () => {
-      const listed = await readLivePools().catch(() => []);
-      const found: Pool[] = listed
+      const discovery = await readPoolDiscovery();
+      setDiscoveryWarning(discovery.complete ? '' : `Pool discovery is incomplete. ${discovery.warnings.join(' ')}`);
+      const found: Pool[] = discovery.pools
         .filter((p) => p.liquidityMode === 0 && p.legs.some((l) => l.symbol === 'USDG'))
         .map((p) => ({
+          id: `${p.stack ?? 'legacy'}:${p.poolId}`,
           name: `${p.legs[0].symbol}/${p.legs[1].symbol}`,
           key: { currency0: p.token0, currency1: p.token1, fee: 0x800000, tickSpacing: p.tickSpacing, hooks: p.hook },
           tokens: [p.legs[0], p.legs[1]],
@@ -53,16 +57,18 @@ export function NewPosition({ onMinted }: { onMinted: (tokenId: string) => void 
           decimals: await publicClient.readContract({ address, abi: erc20, functionName: 'decimals' }),
         })));
         if (!found.some((p) => p.key.hooks.toLowerCase() === key.hooks.toLowerCase())) {
-          found.unshift({ name: `${tokens[0].symbol}/${tokens[1].symbol}`, key, tokens: [tokens[0], tokens[1]] });
+          found.unshift({ id: `reference:${key.hooks}`, name: `${tokens[0].symbol}/${tokens[1].symbol}`, key, tokens: [tokens[0], tokens[1]] });
         }
       } catch { /* the reference position is gone: the listed pools remain */ }
       setPools(found);
+      setChosenId((current) => current || found[0]?.id || '');
     })().catch((e) => setMessage(String(e?.shortMessage ?? e?.message ?? e)));
-  }, [ready, wallet.provider]);
+  }, [ready, wallet.provider, revision]);
 
-  const pool = pools[chosen];
+  const pool = pools.find((item) => item.id === chosenId);
 
   const mint = async () => {
+    if (!pool) { setMessage('Selected pool unavailable. Retry pool discovery.'); return; }
     setBusy(true);
     try {
       const { publicClient, walletClient } = makeClients(wallet.provider!);
@@ -116,7 +122,8 @@ export function NewPosition({ onMinted }: { onMinted: (tokenId: string) => void 
     <section className="vlt-step">
       <header><span>0</span><h2>No position yet? Open one</h2></header>
       <p className="vlt-small">Add liquidity to an existing pool with USDG on one side. You need both tokens and a little ETH for gas. The range is about 45% below to 80% above the price now. Skip this if you already have a position.</p>
-      <label>Pool<select value={chosen} onChange={(e) => setChosen(Number(e.target.value))} disabled={!pools.length}>{pools.length ? pools.map((p, i) => <option key={p.key.hooks} value={i}>{p.name}</option>) : <option>connect your wallet</option>}</select></label>
+      {discoveryWarning && <p className="vlt-small" role="alert">{discoveryWarning} <button type="button" className="underline" onClick={() => setRevision((value) => value + 1)}>Retry</button></p>}
+      <label>Pool<select value={chosenId} onChange={(e) => setChosenId(e.target.value)} disabled={!pools.length}>{chosenId && !pool && <option value={chosenId}>Selected pool unavailable</option>}{pools.length ? pools.map((p) => <option key={p.id} value={p.id}>{p.name}</option>) : !chosenId && <option value="">{ready ? 'No pools available' : 'Connect your wallet'}</option>}</select></label>
       <div className="vlt-row">
         <label>Up to {pool?.tokens[0].symbol ?? 'token 1'}<input inputMode="decimal" value={amounts[0]} onChange={(e) => setAmounts([e.target.value, amounts[1]])} /></label>
         <label>Up to {pool?.tokens[1].symbol ?? 'token 2'}<input inputMode="decimal" value={amounts[1]} onChange={(e) => setAmounts([amounts[0], e.target.value])} /></label>

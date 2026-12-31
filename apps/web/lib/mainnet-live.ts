@@ -266,59 +266,77 @@ export async function readV7Pools(): Promise<LivePool[]> {
       };
     }));
     return orderPools(items);
-  } catch {
-    return [];
+  } catch (error) {
+    throw new Error('Could not read canonical pools', { cause: error });
   }
 }
 
-export async function readLivePools(): Promise<LivePool[]> {
+async function readLegacyPools(): Promise<LivePool[]> {
   const url = MAINNET.quoteUrl.replace(/\/quote$/, '/pools');
-  const [v7Pools, legacyResult] = await Promise.all([
-    readV7Pools(),
-    (async (): Promise<LivePool[]> => {
-      try {
-        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
-        const body = await response.json();
-        if (!response.ok) throw new Error(body?.error ?? `Pool directory returned HTTP ${response.status}`);
-        if (Number(body.chainId) !== MAINNET.chainId || !Array.isArray(body.pools)) throw new Error('Pool directory returned an invalid Mainnet response');
-        return body.pools.map((pool: any) => ({
-          ...pool,
-          lifecycle: Number(pool.lifecycle ?? 2),
-          directoryBlockNumber: body.blockNumber === undefined ? undefined : BigInt(body.blockNumber),
-          createdAtBlock: pool.createdAtBlock === undefined ? undefined : BigInt(pool.createdAtBlock),
-          tradeCap: pool.tradeCap.map(BigInt), windowCap: pool.windowCap.map(BigInt),
-          poolLiquidity: pool.poolLiquidity === null || pool.poolLiquidity === undefined ? null : BigInt(pool.poolLiquidity),
-          poolSqrtPriceX96: pool.poolSqrtPriceX96 === null || pool.poolSqrtPriceX96 === undefined ? null : BigInt(pool.poolSqrtPriceX96),
-          poolTick: pool.poolTick === null || pool.poolTick === undefined ? null : Number(pool.poolTick),
-          funded: typeof pool.funded === 'boolean' ? pool.funded : null,
-          policy: {
-            ...pool.policy,
-            flags: Number(pool.policy.flags ?? 0),
-            reasonBits: BigInt(pool.policy.reasonBits), validUntil: BigInt(pool.policy.validUntil),
-            effectiveTradeCap: pool.policy.effectiveTradeCap.map(BigInt),
-            effectiveWindowCap: pool.policy.effectiveWindowCap.map(BigInt),
-            rollingRemaining: pool.policy.rollingRemaining.map(BigInt),
-            closureRemaining: pool.policy.closureRemaining.map(BigInt),
-          },
-        })) as LivePool[];
-      } catch (directoryError) {
-        // A connected wallet may provide a working chain RPC even when the public directory index
-        // cannot serve historical event logs. Keep the fallback read-only and verify each hook live.
-        const provider = getActiveWalletProvider() ?? getInjectedWalletProvider();
-        if (!provider) throw directoryError;
-        const { publicClient: client } = makeClients(provider);
-        if (await client.getChainId() !== MAINNET.chainId) throw directoryError;
-        const logs = await client.getLogs({ address: MAINNET.factory, event: poolCreated, fromBlock: MAINNET.deploymentBlock, toBlock: 'latest' });
-        const unique = [...new Map(logs.map((log) => [String(log.args.hook).toLowerCase(), log])).values()];
-        const directoryBlockNumber = await client.getBlockNumber();
-        return Promise.all(unique.map(async (log) => (
-          { ...await readHookPool(client, log.args.hook as Address, log.args.poolId as `0x${string}`), createdAtBlock: log.blockNumber, directoryBlockNumber }
-        )));
-      }
-    })().then((pools) => ({ ok: true as const, pools })).catch((error) => ({ ok: false as const, error })),
-  ]);
-  if (!legacyResult.ok && v7Pools.length === 0) throw legacyResult.error;
-  return dedupePools([...v7Pools, ...(legacyResult.ok ? legacyResult.pools : [])]);
+  try {
+    const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body?.error ?? `Pool directory returned HTTP ${response.status}`);
+    if (Number(body.chainId) !== MAINNET.chainId || !Array.isArray(body.pools)) throw new Error('Pool directory returned an invalid Mainnet response');
+    return body.pools.map((pool: any) => ({
+      ...pool,
+      lifecycle: Number(pool.lifecycle ?? 2),
+      directoryBlockNumber: body.blockNumber === undefined ? undefined : BigInt(body.blockNumber),
+      createdAtBlock: pool.createdAtBlock === undefined ? undefined : BigInt(pool.createdAtBlock),
+      tradeCap: pool.tradeCap.map(BigInt), windowCap: pool.windowCap.map(BigInt),
+      poolLiquidity: pool.poolLiquidity === null || pool.poolLiquidity === undefined ? null : BigInt(pool.poolLiquidity),
+      poolSqrtPriceX96: pool.poolSqrtPriceX96 === null || pool.poolSqrtPriceX96 === undefined ? null : BigInt(pool.poolSqrtPriceX96),
+      poolTick: pool.poolTick === null || pool.poolTick === undefined ? null : Number(pool.poolTick),
+      funded: typeof pool.funded === 'boolean' ? pool.funded : null,
+      policy: {
+        ...pool.policy,
+        flags: Number(pool.policy.flags ?? 0),
+        reasonBits: BigInt(pool.policy.reasonBits), validUntil: BigInt(pool.policy.validUntil),
+        effectiveTradeCap: pool.policy.effectiveTradeCap.map(BigInt),
+        effectiveWindowCap: pool.policy.effectiveWindowCap.map(BigInt),
+        rollingRemaining: pool.policy.rollingRemaining.map(BigInt),
+        closureRemaining: pool.policy.closureRemaining.map(BigInt),
+      },
+    })) as LivePool[];
+  } catch (directoryError) {
+    // A connected wallet may provide a working chain RPC even when the public directory index
+    // cannot serve historical event logs. Keep the fallback read-only and verify each hook live.
+    const provider = getActiveWalletProvider() ?? getInjectedWalletProvider();
+    if (!provider) throw directoryError;
+    const { publicClient: client } = makeClients(provider);
+    if (await client.getChainId() !== MAINNET.chainId) throw directoryError;
+    const logs = await client.getLogs({ address: MAINNET.factory, event: poolCreated, fromBlock: MAINNET.deploymentBlock, toBlock: 'latest' });
+    const unique = [...new Map(logs.map((log) => [String(log.args.hook).toLowerCase(), log])).values()];
+    const directoryBlockNumber = await client.getBlockNumber();
+    return Promise.all(unique.map(async (log) => (
+      { ...await readHookPool(client, log.args.hook as Address, log.args.poolId as `0x${string}`), createdAtBlock: log.blockNumber, directoryBlockNumber }
+    )));
+  }
+}
+
+export type PoolDiscovery = { pools: LivePool[]; complete: boolean; warnings: string[] };
+
+export async function readPoolDiscovery(): Promise<PoolDiscovery> {
+  const [canonical, legacy] = await Promise.allSettled([readV7Pools(), readLegacyPools()]);
+  const warnings = [
+    ...(canonical.status === 'rejected' ? ['Canonical pool discovery failed.'] : []),
+    ...(legacy.status === 'rejected' ? ['Legacy pool discovery failed.'] : []),
+  ];
+  return {
+    pools: dedupePools([
+      ...(canonical.status === 'fulfilled' ? canonical.value : []),
+      ...(legacy.status === 'fulfilled' ? legacy.value : []),
+    ]),
+    complete: warnings.length === 0,
+    warnings,
+  };
+}
+
+/** Kept for consumers that only need the readable pools. */
+export async function readLivePools(): Promise<LivePool[]> {
+  const result = await readPoolDiscovery();
+  if (!result.complete && result.pools.length === 0) throw new Error(result.warnings.join(' '));
+  return result.pools;
 }
 
 /**
@@ -372,11 +390,14 @@ async function readEinsteinPool(): Promise<LivePool> {
 
 export const EINSTEIN_HOOK = einsteinPool.hook;
 
-export async function readSwapPools(): Promise<LivePool[]> {
-  const [listed, einstein] = await Promise.allSettled([readLivePools(), readEinsteinPool()]);
-  if (listed.status === 'rejected' && einstein.status === 'rejected') throw listed.reason;
-  return dedupePools([
-    ...(listed.status === 'fulfilled' ? listed.value : []),
-    ...(einstein.status === 'fulfilled' ? [einstein.value] : []),
-  ]);
+export async function readSwapPools(): Promise<PoolDiscovery> {
+  const [listed, einstein] = await Promise.all([readPoolDiscovery(), readEinsteinPool().then((pool) => ({ pool })).catch(() => ({ pool: null }))]);
+  return {
+    pools: dedupePools([
+      ...listed.pools,
+      ...(einstein.pool ? [einstein.pool] : []),
+    ]),
+    complete: listed.complete && einstein.pool !== null,
+    warnings: [...listed.warnings, ...(einstein.pool === null ? ['Einstein pool discovery failed.'] : [])],
+  };
 }
